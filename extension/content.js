@@ -788,313 +788,66 @@
       transform: translateY(0);
     }
 
-    /* ── Section Info Trigger & Popover (Koneczny Explanations) ── */
-    .section-info-trigger {
+    /* ── „Dlaczego taki wynik?” — ikona ⓘ i tooltip na hover (services/whyTooltip.js) ── */
+    .why-tip-trigger {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #ffffff;
-      padding: 1px 7px;
-      border-radius: 12px;
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-      line-height: 1.25;
-      margin-left: 4px;
-      transition: all 0.18s ease;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-      user-select: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(226, 232, 240, 0.55);
+      background: rgba(15, 23, 42, 0.55);
+      color: #e2e8f0;
+      font: italic 700 10px/1 Georgia, "Times New Roman", serif;
+      cursor: help;
+      margin-left: 2px;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .section-info-trigger:hover,
-    .section-info-trigger.active-trigger {
+    .why-tip-trigger:hover,
+    .why-tip-trigger:focus-visible,
+    .why-tip-trigger[aria-expanded="true"] {
       background: #38bdf8;
+      border-color: #38bdf8;
       color: #0f172a;
-      border-color: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
-      transform: scale(1.06);
+      outline: none;
     }
-    .section-info-trigger .trigger-icon {
-      font-size: 10px;
-      font-weight: 900;
-    }
-    .section-info-trigger .trigger-text {
-      font-size: 9.5px;
-      letter-spacing: 0.02em;
-    }
-    .header-info-trigger {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #94a3b8;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 600;
-      margin-left: 0;
-    }
-    .header-info-trigger:hover {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: #38bdf8;
-      color: #ffffff;
-    }
-
-    .koneczny-info-popover {
+    .koneczny-why-tooltip {
       position: absolute;
       z-index: 99999;
-      width: min(500px, calc(100% - 24px));
-      max-width: 520px;
-      max-height: calc(100% - 36px);
+      width: min(380px, calc(100% - 24px));
+      max-height: min(420px, calc(100% - 40px));
       overflow-y: auto;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(30, 41, 59, 0.97) 100%);
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 24px rgba(56, 189, 248, 0.25);
-      backdrop-filter: blur(16px);
-      color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 12px;
-      line-height: 1.5;
-      pointer-events: auto;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      animation: koneczny-popover-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .koneczny-info-popover::-webkit-scrollbar { width: 5px; }
-    .koneczny-info-popover::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 4px; }
-    .koneczny-info-popover::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 4px; }
-    .koneczny-info-popover::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
-
-    @keyframes koneczny-popover-in {
-      from { opacity: 0; transform: translateY(6px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .koneczny-info-popover .popover-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      margin-bottom: 10px;
-    }
-    .koneczny-info-popover .popover-title-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex: 1;
-      flex-wrap: wrap;
-    }
-    .koneczny-info-popover .popover-icon-badge {
-      width: 22px; height: 22px;
-      border-radius: 6px;
-      background: rgba(56, 189, 248, 0.2);
-      border: 1px solid #38bdf8;
-      color: #38bdf8;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 800;
-      flex-shrink: 0;
-    }
-    .koneczny-info-popover .popover-section-tag {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
-      font-weight: 700;
-    }
-    .koneczny-info-popover .popover-result-badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-    }
-    .koneczny-info-popover .popover-close-btn {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 14px;
-      line-height: 1;
-      display: flex; align-items: center; justify-content: center;
-      transition: all 0.15s ease;
-    }
-    .koneczny-info-popover .popover-close-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-    }
-    .koneczny-info-popover .popover-section-block {
-      margin-bottom: 12px;
-    }
-    .koneczny-info-popover .popover-block-title {
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #38bdf8;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .koneczny-info-popover .popover-why-text {
-      font-size: 11.5px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
       color: #e2e8f0;
-      line-height: 1.5;
-      background: rgba(0, 0, 0, 0.28);
-      padding: 9px 11px;
-      border-radius: 8px;
-      border-left: 3px solid #38bdf8;
-    }
-    .koneczny-info-popover .popover-contrast-text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 11.5px;
-      color: #f8fafc;
-      line-height: 1.55;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      border-left: 3.5px solid #f59e0b;
-      padding: 9px 12px;
-      border-radius: 8px;
-    }
-    .koneczny-info-popover .popover-contrast-text strong {
-      color: #fbbf24;
-    }
-    .koneczny-info-popover .dominant-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-top: 4px;
-    }
-    .koneczny-info-popover .dominant-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .koneczny-info-popover .dominant-name {
-      font-weight: 700;
-      color: #f8fafc;
-      font-size: 11px;
-    }
-    .koneczny-info-popover .dominant-pct {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-    .koneczny-info-popover .dominant-desc {
-      font-size: 11px;
-      color: #94a3b8;
       line-height: 1.45;
     }
-    
-    /* ── NotebookLM Grounded Quotation Cards ── */
-    .koneczny-info-popover .notebook-quote-container {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      margin-top: 5px;
-    }
-    .koneczny-info-popover .notebook-quote-card {
-      background: rgba(16, 185, 129, 0.07);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      border-left: 3.5px solid #10b981;
-      border-radius: 8px;
-      padding: 9px 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      position: relative;
-    }
-    .koneczny-info-popover .notebook-quote-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .koneczny-info-popover .notebook-quote-badge {
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      background: #10b981;
-      color: #0f172a;
-      padding: 2px 6px;
-      border-radius: 4px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .koneczny-info-popover .notebook-quote-context {
-      font-size: 10px;
-      color: #94a3b8;
-      font-family: monospace;
-    }
-    .koneczny-info-popover .notebook-quote-body {
-      font-size: 11.5px;
-      font-style: italic;
-      color: #f1f5f9;
-      line-height: 1.6;
-      font-family: "Georgia", -apple-system, BlinkMacSystemFont, "Segoe UI", serif;
-      word-break: break-word;
-    }
-    .koneczny-info-popover .notebook-quote-footer {
-      margin-top: 6px;
-      padding-top: 5px;
-      border-top: 1px dashed rgba(16, 185, 129, 0.22);
-      font-size: 10px;
-      color: #34d399;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    /* Fallback example styles */
-    .koneczny-info-popover .examples-container {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 4px;
-    }
-    .koneczny-info-popover .example-item {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 11px;
-      color: #e2e8f0;
-      line-height: 1.4;
-    }
-    .koneczny-info-popover .example-num {
-      background: #10b981;
-      color: #0f172a;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-    .koneczny-info-popover .example-text {
-      font-style: italic;
-    }
-    .koneczny-info-popover .popover-footer {
-      font-size: 9.5px;
-      color: #64748b;
-      text-align: right;
-      border-top: 1px dashed rgba(255, 255, 255, 0.08);
-      padding-top: 6px;
-      margin-top: 8px;
-    }
+    .koneczny-why-tooltip[hidden] { display: none; }
+    .koneczny-why-tooltip .why-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .koneczny-why-tooltip .why-section { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
+    .koneczny-why-tooltip .why-badge { font-weight: 700; color: #f8fafc; border: 1px solid; border-radius: 10px; padding: 0 7px; }
+    .koneczny-why-tooltip .why-sub { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #38bdf8; margin: 8px 0 3px; }
+    .koneczny-why-tooltip .why-rule { margin: 0; padding-left: 16px; color: #f1f5f9; }
+    .koneczny-why-tooltip .why-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .koneczny-why-tooltip .why-evidence { background: rgba(255, 255, 255, 0.04); border-left: 2px solid #10b981; border-radius: 4px; padding: 4px 7px; }
+    .koneczny-why-tooltip .why-evidence-counter { border-left-color: #f59e0b; }
+    .koneczny-why-tooltip .why-ev-head { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #94a3b8; }
+    .koneczny-why-tooltip .why-ev-ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .koneczny-why-tooltip .why-ev-score { font-weight: 800; color: #f8fafc; }
+    .koneczny-why-tooltip .why-ev-q { color: #f8fafc; font-weight: 600; }
+    .koneczny-why-tooltip .why-ev-expl { color: #94a3b8; font-size: 10.5px; }
+    .koneczny-why-tooltip .why-intensity { margin-top: 6px; color: #cbd5e1; }
+    .koneczny-why-tooltip .why-muted { color: #94a3b8; font-style: italic; }
+    .koneczny-why-tooltip .why-empty { margin-top: 6px; color: #94a3b8; font-style: italic; }
+    .koneczny-why-tooltip .why-foot { margin-top: 8px; font-size: 9.5px; color: #64748b; }
+    .chip-row { scroll-behavior: auto; }
   `;
 
   let lastAnalysisResultData = null;
@@ -1141,7 +894,7 @@
         </div>
       </div>
       <div class="content" id="koneczny-content"></div>
-      <div id="koneczny-section-info-popover" class="koneczny-info-popover" style="display: none;"></div>
+      <div id="koneczny-why-tooltip" class="koneczny-why-tooltip" role="tooltip" hidden></div>
     </div>
   `;
 
@@ -1349,10 +1102,9 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      const popover = shadow.getElementById('koneczny-section-info-popover');
-      if (popover && popover.style.display !== 'none') {
-        popover.style.display = 'none';
-        content.querySelectorAll('.section-info-trigger').forEach(b => b.classList.remove('active-trigger'));
+      const whyTip = shadow.getElementById('koneczny-why-tooltip');
+      if (whyTip && !whyTip.hidden) {
+        whyTip.hidden = true;
         return;
       }
       if (panel && panel.classList.contains('fullscreen')) {
@@ -3573,847 +3325,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    const INDICATOR_NAME_MAP = {
-      // Legal dualism & pluralism
-      PRIVATE_RIGHTS_SPHERE: 'Ochrona Sfery Praw Prywatnych',
-      FAMILY_AUTONOMY: 'Autonomia Rodziny',
-      PROPERTY_PROTECTION: 'Ochrona Własności Prywatnej',
-      NATURAL_INHERITANCE: 'Dziedziczenie Majątkowe',
-      POWER_LIMITS: 'Ograniczenie Władzy Państwowej Prawem',
-      private_law_autonomy: 'Autonomia Prawa Prywatnego',
-      monism_of_public_law_absence: 'Brak Monizmu Prawa Publicznego',
-      state_subjection_to_law: 'Podporządkowanie Państwa Prawu',
-      law_diversity_tolerance: 'Poszanowanie Różnorodności Prawa',
-      INDEPENDENT_SOURCES: 'Niezależność Źródeł Prawa',
-      LEGAL_DIVERSITY: 'Różnorodność Systemów Prawnych',
-      // Church independence & sacrality
-      STATE_CHURCH_SEPARATION: 'Rozdział Kościoła i Państwa',
-      NO_CAESAROPAPISM: 'Brak Cezaropapizmu',
-      church_state_separation: 'Niezależność Kościoła od Państwa',
-      priest_as_official_absence: 'Brak Duchowieństwa jako Urzędników',
-      religious_instrumentalization_absence: 'Brak Instrumentalizacji Religii',
-      SACRAL_LAW_SOURCE: 'Sakralne Źródło Prawa',
-      STATE_CHURCH_UNITY: 'Jedność Państwa i Kościoła',
-      APOSTASY_PUNISHMENT: 'Karanie Apostazji',
-      // Admin responsibility & public morality
-      personal_liability_for_damages: 'Osobista Odpowiedzialność Urzędnika',
-      independent_administrative_judiciary: 'Niezawisłe Sądownictwo Urzędnicze',
-      bureaucratic_excess_absence: 'Brak Przerostu Biurokracji',
-      kormlenie_system_absence: 'Brak Systemu Kormilenia (Urzędu jako Łupu)',
-      statolatry_absence: 'Brak Statolatrii (Deifikacji Państwa)',
-      camp_system_absence: 'Brak Ustroju Obozowego',
-      two_consciences_rejection: 'Odrzucenie „Dwóch Sumień” w Polityce',
-      state_bound_by_decalogue: 'Państwo Podlega Normom Moralnym',
-      politics_as_ethical_domain: 'Polityka jako Dziedzina Etyczna',
-      // Personalism & conscience
-      personalism_sovereignty: 'Godność i Suwerenność Osoby Ludzkiej',
-      ethics_above_law: 'Prymat Etyki nad Prawem Stanowionym',
-      conscience_as_supreme_judge: 'Sumienie jako Najwyższa Instancja',
-      no_state_above_ethics: 'Brak Statolatrii',
-      no_camp_rule_coercion: 'Brak Przymusu Obozowego',
-      // Organism vs mechanism
-      society_as_organism: 'Społeczeństwo jako Żywy Organizm',
-      mechanism_absence: 'Odrzucenie Mechanistycznego Traktowania Ludzi',
-      // Family & property
-      family_privacy_protection: 'Nienaruszalność i Prywatność Rodziny',
-      private_property_inviolability: 'Nienaruszalność Własności Prywatnej',
-      arbitrary_expropriation_absence: 'Brak Arbitralnych Wywłaszczeń'
-    };
-
-    function getAnalyzedSourceText() {
-      if (window.konecznyResults && typeof window.konecznyResults.source_text === 'string' && window.konecznyResults.source_text.trim().length > 30) {
-        return window.konecznyResults.source_text;
-      }
-      if (data && typeof data.source_text === 'string' && data.source_text.trim().length > 30) {
-        return data.source_text;
-      }
-      if (typeof window.konecznyResults?.tekst_źródłowy === 'string' && window.konecznyResults.tekst_źródłowy.trim().length > 30) {
-        return window.konecznyResults.tekst_źródłowy;
-      }
-      const cleanExtracted = extractCleanText();
-      if (typeof cleanExtracted === 'string' && cleanExtracted.trim().length > 30) {
-        return cleanExtracted;
-      }
-      const docNode = document.querySelector('.mw-parser-output, #mw-content-text, article, main, [role="main"], body');
-      if (docNode) {
-        const docText = extractTextFromNode(docNode);
-        if (docText.trim().length > 50) return docText;
-      }
-      return '';
-    }
-
-    function isBoilerplateSentence(s) {
-      if (!s || typeof s !== 'string') return true;
-      const lower = s.toLowerCase();
-      const junkPatterns = [
-        'appearance hide',
-        'standard wide color',
-        'from wikipedia',
-        'free encyclopedia',
-        'this article needs',
-        'needs more citations',
-        'needs additional citations',
-        'article talk read',
-        'edit view history',
-        'languages article',
-        'save tools',
-        'tools save',
-        'hide text small standard',
-        'jump to navigation',
-        'jump to search',
-        'z wikipedii',
-        'wolnej encyklopedii',
-        'ten artykuł',
-        'aus wikipedia',
-        'der freien enzyklopädie',
-        'dieser artikel',
-        'main article',
-        'see also',
-        'external links',
-        'retrieved from',
-        'pobrano z',
-        'kategorie:',
-        'category:',
-        'all rights reserved',
-        'privacy policy',
-        'terms of use',
-        'polityka prywatności',
-        'download as pdf',
-        'printable version',
-        'cite this page',
-        'what links here',
-        'special pages',
-        'permanent link',
-        'small standard large',
-        'automatic light dark',
-        'standard wide color',
-        'appearance hide'
-      ];
-      if (junkPatterns.some(j => lower.includes(j))) return true;
-
-      // Sprawdzenie zagęszczenia specyficznych słów interfejsu Wikipedii
-      const uiTokens = ['talk read', 'read edit', 'view history', 'save tools', 'appearance hide', 'automatic light', 'needs more citations', 'wikipedia'];
-      let tokenMatches = 0;
-      for (const tok of uiTokens) {
-        if (lower.includes(tok)) tokenMatches++;
-      }
-      return tokenMatches >= 2;
-    }
-
-    function cleanSentence(s) {
-      if (!s || typeof s !== 'string') return '';
-      return s
-        .replace(/\[\d+\]/g, '')
-        .replace(/\[[a-z\s]+\]/gi, (match) => {
-          const inner = match.slice(1, -1).toLowerCase();
-          if (['edit', 'edytuj', 'bearbeiten', 'citation needed', 'odp.', 'przypis', 'link'].some(k => inner.includes(k))) return '';
-          return match;
-        })
-        .replace(/\((?:listen|anhören)ⓘ\/?;?[^)]*\)/gi, '')
-        .replace(/https?:\/\/\S+/gi, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function extractVerbatimQuotes(sourceText, sectionKey, activeKey, dominantIndicator, count = 2) {
-      if (!sourceText || typeof sourceText !== 'string' || sourceText.trim().length < 30) {
-        return [];
-      }
-
-      // Normalizacja tekstu
-      const cleanText = sourceText.replace(/\r\n/g, '\n').replace(/\t/g, ' ');
-
-      // Podział tekstu na zdania (z zachowaniem interpunkcji)
-      const rawSentences = cleanText
-        .split(/(?<=[.!?])\s+(?=[A-ZŁŚĆŹŻA-Z0-9„"«(])/g)
-        .map(s => cleanSentence(s))
-        .filter(s => s.length >= 40 && !isBoilerplateSentence(s) && !s.startsWith('^') && !s.startsWith('http') && !s.startsWith('<!--') && !s.startsWith('{'));
-
-      if (rawSentences.length === 0) return [];
-
-      const keywordMap = {
-        // Byz / Public Law / State
-        byzantine: ['państw', 'urząd', 'administracj', 'biurokracj', 'rząd', 'władz', 'regulacj', 'kontro', 'nakaz', 'ustaw', 'monopol', 'central', 'urzędnik', 'przepis', 'organ', 'podporządkow', 'statut', 'cezar', 'dekret', 'pozytywizm', 'state', 'public law', 'government', 'administration', 'bureaucracy', 'statute', 'legislation', 'decree', 'centralized', 'official', 'regulation', 'control', 'authority', 'executive', 'ministry', 'subordination', 'positivism', 'staat', 'verwaltung', 'bürokratie', 'gesetz'],
-        monism_public: ['państw', 'urząd', 'administracj', 'biurokracj', 'rząd', 'władz', 'regulacj', 'ustaw', 'monopol', 'central', 'organ', 'pozytywizm', 'state', 'public law', 'government', 'administration', 'bureaucracy', 'statute', 'legislation', 'decree', 'centralized', 'official', 'regulation', 'control', 'authority', 'executive', 'ministry', 'subordination', 'positivism', 'staat', 'verwaltung', 'bürokratie', 'gesetz'],
-        rel_state: ['państwow', 'cezaropapizm', 'kościół', 'religi', 'podporządkow', 'state church', 'caesaropapism', 'subordination', 'clergy', 'staatskirche', 'unterordnung'],
-        goal_state_machine: ['machina państwowa', 'biurokracj', 'aparat', 'państw', 'urząd', 'state machine', 'bureaucracy', 'administrative', 'apparatus', 'staatsapparat', 'bürokratie'],
-        fam_state_collectivism: ['państwo', 'kolektyw', 'wychowanie', 'kontrola', 'szkoł', 'state', 'collective', 'control', 'family', 'parents', 'kollektiv', 'staat'],
-
-        // Latin / Private Law / Personalism
-        latin: ['prawo prywatne', 'dualizm', 'wolność', 'obywatel', 'osoba', 'osobow', 'rodzin', 'własność', 'autonomi', 'etyk', 'moraln', 'sumien', 'sąd', 'konstytucj', 'praworządn', 'umow', 'prywatn', 'niezależn', 'sprawiedliw', 'godność', 'monogami', 'private law', 'dualism', 'freedom', 'liberty', 'citizen', 'individual', 'person', 'family', 'property', 'autonomy', 'ethics', 'moral', 'conscience', 'court', 'constitution', 'rule of law', 'contract', 'justice', 'dignity', 'monogamy', 'privatrecht', 'freiheit', 'person', 'eigentum', 'rechtsstaat', 'verfassung'],
-        dualism: ['prawo prywatne', 'dualizm', 'prywatn', 'autonomi', 'swoboda', 'własność', 'umow', 'prawa człowieka', 'obywatel', 'private law', 'dualism', 'private', 'autonomy', 'property', 'contract', 'rights', 'civil law', 'privatrecht', 'bürgerliches recht'],
-        rel_universal: ['religia', 'uniwersaln', 'kościół', 'wiara', 'etyk', 'moraln', 'sumienie', 'autonomia', 'universal religion', 'church', 'faith', 'ethics', 'moral', 'conscience', 'independent', 'kirche', 'glaube'],
-        goal_beyond_exist: ['dobro', 'prawda', 'piękno', 'kultura', 'nauka', 'etyka', 'godność', 'doskonalenie', 'good', 'truth', 'beauty', 'culture', 'science', 'ethics', 'dignity', 'person', 'wahrheit', 'kultur'],
-        fam_full_emanc: ['rodzina', 'małżeństwo', 'monogamia', 'małżonk', 'rodzice', 'dzieci', 'autonomia', 'family', 'marriage', 'monogamy', 'spouse', 'parents', 'children', 'autonomy', 'familie', 'ehe', 'monogamie'],
-
-        // Turanian / Private Law of Ruler / Military
-        turanian: ['wojsk', 'armia', 'sił', 'wódz', 'rozkaz', 'posłuszeństw', 'dyscyplin', 'obóz', 'walk', 'przymus', 'bezwzględn', 'hierarchi', 'dowództw', 'garnizon', 'military', 'army', 'commander', 'leader', 'order', 'obedience', 'discipline', 'camp', 'coercion', 'force', 'command', 'militär', 'armee', 'befehl'],
-        monism_private: ['wódz', 'własność prywatna władcy', 'samowładca', 'rozkaz', 'posłuszeństwo', 'private property of ruler', 'autocrat', 'despot', 'commander', 'dictator', 'alleinherrscher'],
-        goal_exist_struggle: ['walka o byt', 'ekspansja', 'wojsk', 'militarn', 'siła', 'przetrwanie', 'struggle for existence', 'expansion', 'military', 'force', 'survival', 'überlebenskampf'],
-
-        // Arab / Islamic / Sacral
-        arab: ['szariat', 'koran', 'islam', 'allach', 'allah', 'teokracj', 'religi', 'sakraln', 'boż', 'prawo', 'wiara', 'muzułman', 'władz', 'państw', 'poddani', 'dogmat', 'niewiern', 'wyznan', 'umma', 'kalif', 'sharia', 'quran', 'islam', 'religious law', 'theocracy', 'sacred', 'caliphate', 'muslim', 'scharia'],
-        monism_sacral: ['prawo sakralne', 'szariat', 'boskie', 'religijne', 'dogmat', 'święte', 'sacred law', 'sharia', 'divine law', 'religious law', 'dogma', 'göttliches recht'],
-        rel_tribal: ['plemienna', 'narodowa', 'ród', 'klan', 'zamknięta', 'tribal', 'national', 'clan', 'ethnic religion', 'stammesreligion'],
-
-        // Jewish
-        jewish: ['rodow', 'prawo', 'religi', 'tora', 'talmud', 'gmin', 'wspólnot', 'tradycj', 'obyczaj', 'święt', 'etyk', 'judaizm', 'rabin', 'torah', 'talmud', 'halakha', 'judaism', 'jewish', 'israel', 'rabbi', 'halacha', 'judentum'],
-
-        // Chinese
-        chinese: ['ród', 'rodow', 'rytuał', 'tradycj', 'porządek', 'posłuszeństwo', 'senior', 'przodk', 'państwo', 'etykiet', 'konfucj', 'clan', 'ancestor', 'ritual', 'confucian', 'lineage', 'dynasty', 'klan', 'ahnen', 'konfuzius'],
-        fam_clan_system: ['ród', 'klan', 'rada rodu', 'senior', 'przodkowie', 'patriarchalny', 'clan', 'lineage', 'patriarchal', 'ancestors', 'klan', 'sippe'],
-
-        // Sacral (variant undetermined)
-        sacral: ['prawo sakralne', 'religijne', 'dogmat', 'święte', 'boskie', 'sacred law', 'divine law', 'religious law', 'dogma'],
-
-        // Brahmin
-        brahmin: ['kast', 'stan', 'hierarchi', 'urodzen', 'sakraln', 'przeznaczen', 'nierówn', 'rytuał', 'bramin', 'wedy', 'caste', 'hierarchy', 'brahmin', 'vedas', 'manu', 'karma', 'kaste']
-      };
-
-      const keyWordsList = keywordMap[activeKey] || keywordMap[sectionKey] || keywordMap.latin;
-
-      // Słowa kluczowe z dominującego wskaźnika i jego uzasadnienia (wyjaśniające, na podstawie czego zapadła decyzja)
-      const indicatorKeyWords = [];
-      if (dominantIndicator) {
-        if (dominantIndicator.key) {
-          dominantIndicator.key.toLowerCase().split(/[^a-z0-9]+/i).forEach(w => {
-            if (w.length >= 3) indicatorKeyWords.push(w);
-          });
-        }
-        const nameMapped = INDICATOR_NAME_MAP[dominantIndicator.key];
-        if (nameMapped) {
-          nameMapped.toLowerCase().split(/[^a-z0-9ąćęłńóśźż]+/i).forEach(w => {
-            if (w.length >= 3) indicatorKeyWords.push(w);
-          });
-        }
-        if (dominantIndicator.explanation && dominantIndicator.explanation.length > 5) {
-          dominantIndicator.explanation.toLowerCase().replace(/['"„”«»]/g, ' ').split(/[^a-z0-9ąćęłńóśźż]+/i).forEach(w => {
-            if (w.length >= 4 && !['tekst', 'podkreśla', 'opiera', 'wskazuje', 'bardzo', 'przez', 'oraz', 'jako', 'jest', 'brak', 'danych'].includes(w)) {
-              indicatorKeyWords.push(w);
-            }
-          });
-        }
-      }
-
-      const scored = rawSentences.map((sent, idx) => {
-        const lower = sent.toLowerCase();
-        let score = 0;
-        for (const kw of keyWordsList) {
-          if (lower.includes(kw)) score += 3;
-        }
-        for (const kw of indicatorKeyWords) {
-          if (lower.includes(kw)) score += 4;
-        }
-        if (sent.length >= 70 && sent.length <= 340) {
-          score += 2;
-        } else if (sent.length > 340 && sent.length <= 480) {
-          score += 1;
-        }
-        return { sent, score, idx };
-      });
-
-      scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
-
-      const selected = [];
-      const pickedSentences = new Set();
-      const indLabel = dominantIndicator ? (INDICATOR_NAME_MAP[dominantIndicator.key] || dominantIndicator.key.replace(/_/g, ' ')) : '';
-
-      for (const item of scored) {
-        if (selected.length >= count) break;
-        if (pickedSentences.has(item.sent)) continue;
-
-        const overlaps = [...pickedSentences].some(p => p.includes(item.sent.slice(0, 30)) || item.sent.includes(p.slice(0, 30)));
-        if (overlaps) continue;
-
-        pickedSentences.add(item.sent);
-
-        let fullFragment = item.sent;
-        if (fullFragment.length < 100 && item.idx + 1 < rawSentences.length) {
-          const nextSent = rawSentences[item.idx + 1];
-          if (nextSent.length < 200 && !isBoilerplateSentence(nextSent)) {
-            fullFragment += ' ' + nextSent;
-          }
-        }
-
-        fullFragment = cleanSentence(fullFragment);
-
-        selected.push({
-          quote: fullFragment,
-          context: `Cytat ze źródła (akapit badany)`,
-          rationale: indLabel
-            ? `Podstawa decyzji powiązana ze wskaźnikiem: ${indLabel}`
-            : (item.score > 3
-                ? `Autentyczny fragment źródłowy wskazujący na desygnaty: ${keyWordsList.slice(0, 3).join(', ')}`
-                : `Dosłowny fragment tekstu poddany analizie historiozoficznej`)
-        });
-      }
-
-      return selected;
-    }
-
-    function getContrastiveExplanation(sectionKey, activeKey) {
-      if (sectionKey === 'civ') {
-        switch (activeKey) {
-          case 'jewish':
-            return `<strong>Dlaczego wariant wspólnotowo-rodowy (wg Konecznego: żydowska), a nie inny?</strong><br>
-• <em>Wobec wariantu uniwersalistycznego:</em> W obu prawo religijne obejmuje życie codzienne. W modelu Konecznego wariant uniwersalistyczny kieruje prawo sakralne do każdego wyznawcy, a wspólnotowo-rodowy wiąże je przede wszystkim z członkami wspólnoty i ciągłością rodu.<br>
-• <em>Wobec Łacińskiej:</em> Model łaciński rozdziela prawo świeckie od religijnego (dualizm), a w tym wariancie prawo religijne obejmuje także sprawy świeckie.<br>
-• <em>Uwaga:</em> To kategoria teorii z lat 30. XX w., opisująca typ ustroju prawnego. Nie opisuje cech Żydów ani wyznawców judaizmu.`;
-
-          case 'arab':
-            return `<strong>Dlaczego wariant uniwersalistyczny (wg Konecznego: arabska), a nie inny?</strong><br>
-• <em>Wobec wariantu wspólnotowo-rodowego:</em> Prawo sakralne ma tu zasięg powszechny: obowiązuje każdego wyznawcę niezależnie od pochodzenia.<br>
-• <em>Wobec Łacińskiej:</em> Model łaciński rozdziela sacrum i profanum w prawie; tu prawo państwowe wynika bezpośrednio z prawa religijnego.<br>
-• <em>Uwaga:</em> Nazwa pochodzi z terminologii Konecznego i opisuje typ ustroju prawnego, nie Arabów ani muzułmanów.`;
-
-          case 'brahmin':
-            return `<strong>Dlaczego wariant kastowy (wg Konecznego: bramińska)?</strong><br>
-• W modelu Konecznego porządek społeczny i prawny wynika tu z sakralnego podziału stanowo-kastowego i rytuału, a nie ze wspólnego dla wszystkich prawa świeckiego.<br>
-• <em>Uwaga:</em> Nazwa pochodzi z terminologii Konecznego i opisuje typ ustroju prawnego, nie hinduizm ani mieszkańców Indii.`;
-
-          case 'sacral':
-            return `<strong>Ustrój sakralny, wariant nierozstrzygnięty</strong><br>
-• Tekst wskazuje na oparcie prawa na normach religijnych, ale brakuje danych albo wyniki są zbyt blisko progów, by wskazać jeden wariant.`;
-
-          case 'latin':
-            return `<strong>Dlaczego Łacińska, a nie inna?</strong><br>
-• <em>Wobec Bizantyńskiej:</em> Obie mają świeckie źródła prawa. W modelu łacińskim prawo prywatne jest autonomiczne wobec państwa (dualizm); w bizantyńskim prawo publiczne obejmuje także sferę prywatną.<br>
-• <em>Wobec wariantów sakralnych:</em> Normy prawne nie wynikają bezpośrednio z ksiąg religijnych, lecz z prawa rzymskiego i etyki traktowanej jako wspólna dla wszystkich.`;
-
-          case 'byzantine':
-            return `<strong>Dlaczego Bizantyńska, a nie inna?</strong><br>
-• <em>Wobec Łacińskiej:</em> Dominuje prawo publiczne: państwo i jego administracja regulują sfery, które w modelu łacińskim należą do prawa prywatnego; religia jest powiązana z państwem.<br>
-• <em>Wobec Turańskiej:</em> Ustrój opiera się na rozbudowanym aparacie urzędniczym i prawie stanowionym, a nie na woli wodza.`;
-
-          case 'turanian':
-            return `<strong>Dlaczego Turańska, a nie inna?</strong><br>
-• <em>Wobec Bizantyńskiej:</em> W modelu Konecznego ustrój opiera się na woli wodza (ustrój obozowy), a nie na rozbudowanym prawie stanowionym i biurokracji.<br>
-• <em>Wobec wariantów sakralnych:</em> Źródłem prawa nie jest prawo religijne, lecz władza wodza.<br>
-• <em>Uwaga:</em> Nazwa pochodzi z terminologii Konecznego i opisuje typ ustroju, nie narody tureckie, ugrofińskie czy mongolskie.`;
-
-          case 'chinese':
-            return `<strong>Dlaczego Chińska?</strong><br>
-• W modelu Konecznego fundamentem jest ustrój rodowy, rytuał (li) i kult przodków; prawo i obowiązki jednostki wynikają przede wszystkim z miejsca w rodzie.`;
-
-          case 'syncretic':
-            return `<strong>Mieszanka cywilizacyjna:</strong><br>
-• Tekst łączy elementy różnych modeli (np. dualizm prawny obok silnego prawa publicznego). Koneczny uważał takie połączenia za niespójne; to jego teza, nie ustalenie empiryczne.`;
-
-          default:
-            return '';
-        }
-      }
-
-      if (sectionKey === 'legal') {
-        switch (activeKey) {
-          case 'dualism':
-            return `<strong>Dlaczego Dualizm, a nie Monizm Prawa?</strong><br>
-• Dualizm prawny gwarantuje niezależność prawa prywatnego (własność, rodzina, umowy) od woli państwa. Państwo nie może dekretami unieważniać naturalnych praw obywateli, co odróżnia go od monizmu bizantyńskiego i sakralnego.`;
-          case 'monism_public':
-            return `<strong>Dlaczego Monizm Prawa Publicznego, a nie Dualizm?</strong><br>
-• Państwo wchłania przestrzeń prywatną: ustawy i dekrety administracyjne regulują sfery dawniej należące do wolności obywatela, niszcząc autonomię prawa prywatnego na rzecz omnipotencji urzędniczej.`;
-          case 'monism_sacral':
-            return `<strong>Dlaczego Monizm Sakralny?</strong><br>
-• Prawo ma status dogmatu boskiego; wykluczona jest jakakolwiek świecka legislacja czy rozdział prawa cywilnego od norm religijnych.`;
-          case 'monism_private':
-            return `<strong>Dlaczego Monizm Prawa Prywatnego?</strong><br>
-• Państwo i społeczeństwo są traktowane jak prywatne włości i własność rządzącego wodza lub dynastii, bez gwarancji praw publicznych.`;
-          default:
-            return '';
-        }
-      }
-
-      if (sectionKey === 'rel') {
-        switch (activeKey) {
-          case 'rel_universal':
-            return `<strong>Dlaczego Religia Uniwersalna, a nie Państwowa czy Plemienna?</strong><br>
-• Religia jest niezależna od aparatu państwowego i wyznacza obiektywną moralność ponad wolą władzy. Nie jest ograniczona do jednego narodu (jak plemienna) ani podporządkowana rządowi (jak w cezaropapizmie).`;
-          case 'rel_state':
-            return `<strong>Dlaczego Religia Państwowa (Cezaropapizm)?</strong><br>
-• Władza świecka podporządkowuje sobie instytucje religijne, czyniąc z nich narzędzie dyscyplinowania poddanych i legitymizowania decyzji politycznych.`;
-          case 'rel_tribal':
-            return `<strong>Dlaczego Religia Plemienna / Narodowa?</strong><br>
-• Sacrum jest zamknięte w granicach jednej grupy rodowej, wytwarzając etykę wspólnotową skoncentrowaną na prawie wewnętrznym danej grupy.`;
-          default:
-            return '';
-        }
-      }
-
-      if (sectionKey === 'goal') {
-        switch (activeKey) {
-          case 'goal_beyond_exist':
-            return `<strong>Dlaczego Cele spoza walki o byt?</strong><br>
-• W cywilizacji łacińskiej cel zrzeszenia nie ogranicza się do przetrwania biologicznego ani rozrostu biurokracji, lecz służy doskonaleniu moralnemu, prawdzie, pięknu i godności osoby ludzkiej.`;
-          case 'goal_state_machine':
-            return `<strong>Dlaczego Machina Państwowa?</strong><br>
-• Cel zrzeszenia zredukowany do sprawnego funkcjonowania biurokracji i posłuszeństwa obywatela wobec nakazów aparatu urzędniczego (wzorzec bizantyński).`;
-          case 'goal_exist_struggle':
-            return `<strong>Dlaczego Walka o Byt?</strong><br>
-• Cel zrzeszenia zorientowany wyłącznie na siłę, ekspansję militarną i dyscyplinę obozową (wzorzec turański).`;
-          default:
-            return '';
-        }
-      }
-
-      if (sectionKey === 'fam') {
-        switch (activeKey) {
-          case 'fam_full_emanc':
-            return `<strong>Dlaczego Pełna Emancypacja Rodziny?</strong><br>
-• W cywilizacji łacińskiej rodzina opiera się na monogamii, równouprawnieniu małżonków i pełnej autonomii prawnej/majątkowej od państwa i klanu.`;
-          case 'fam_state_collectivism':
-            return `<strong>Dlaczego Kolektywizm Państwowy?</strong><br>
-• Państwo uzurpuje sobie prawo do kontroli nad wychowaniem, majątkiem i ideologizacją dzieci, podporządkowując rodzinę celom urzędowym.`;
-          default:
-            return '';
-        }
-      }
-
-      return '';
-    }
-
-    function findBestIndicatorAndExamples(scoreDicts, preferHigh = true, fallbackText = '', sectionKey = '', activeKey = '') {
-      let best = null;
-      let allExamples = [];
-
-      for (const dict of scoreDicts) {
-        if (!dict || typeof dict !== 'object') continue;
-        for (const [key, val] of Object.entries(dict)) {
-          if (!val || typeof val !== 'object') continue;
-          const score = typeof val.score === 'number' ? val.score : -1;
-          const explanation = val.explanation || '';
-          const news = Array.isArray(val.news_examples) ? val.news_examples.filter(n => n && typeof n === 'string' && n.trim().length > 0) : [];
-
-          news.forEach(n => {
-            const cleanN = n.trim();
-            if (!allExamples.includes(cleanN)) {
-              allExamples.push(cleanN);
-            }
-          });
-
-          if (score >= 0) {
-            const priority = preferHigh ? score : (1.0 - score);
-            const hasNewsBonus = news.length > 0 ? 1.0 : 0.0;
-            const totalWeight = priority + hasNewsBonus;
-
-            if (!best || totalWeight > best.weight) {
-              best = {
-                key,
-                score,
-                explanation,
-                news,
-                weight: totalWeight
-              };
-            }
-          } else if (!best && news.length > 0) {
-            best = {
-              key,
-              score: -1,
-              explanation,
-              news,
-              weight: 0.1
-            };
-          }
-        }
-      }
-
-      // Pobranie faktycznego badanego tekstu do wyekstrahowania cytatów verbatim (NotebookLM style)
-      const sourceText = getAnalyzedSourceText();
-      let extractedVerbatim = [];
-      if (sourceText) {
-        extractedVerbatim = extractVerbatimQuotes(sourceText, sectionKey, activeKey, best, 2);
-      }
-
-      let examples = [];
-
-      // 1. Jeśli mamy autentyczne cytaty verbatim z badanego tekstu, używamy ich na pierwszym miejscu
-      if (extractedVerbatim.length > 0) {
-        examples.push(...extractedVerbatim.slice(0, 2));
-      }
-
-      // 2. Jeśli brakuje do 2 cytatów, uzupełniamy z news_examples dominującego wskaźnika
-      if (examples.length < 2 && best && best.news && best.news.length > 0) {
-        for (const n of best.news) {
-          if (examples.length >= 2) break;
-          const isDup = examples.some(e => (typeof e === 'object' ? e.quote : e) === n);
-          if (!isDup) {
-            examples.push({
-              quote: n,
-              context: `Wskaźnik: ${INDICATOR_NAME_MAP[best.key] || best.key.replace(/_/g, ' ')}`,
-              rationale: best.explanation || 'Konkretny dowód faktograficzny z analizy tekstu'
-            });
-          }
-        }
-      }
-
-      // 3. Jeśli wciąż brakuje, sprawdzamy pozostałe wskaźniki (allExamples)
-      if (examples.length < 2) {
-        for (const ex of allExamples) {
-          if (examples.length >= 2) break;
-          const isDup = examples.some(e => (typeof e === 'object' ? e.quote : e) === ex);
-          if (!isDup) {
-            examples.push({
-              quote: ex,
-              context: 'Materiał źródłowy analizy',
-              rationale: 'Faktograficzny desygnat zbadanego tekstu'
-            });
-          }
-        }
-      }
-
-      // 4. Jeśli wciąż brakuje, generujemy ugruntowany kontekst z fallbackText lub diagnozy
-      if (examples.length < 2 && fallbackText) {
-        const cleanSnippet = fallbackText.replace(/\s+/g, ' ').trim();
-        if (cleanSnippet.length > 10) {
-          examples.push({
-            quote: `Kontekst analityczny materiału: „${cleanSnippet.slice(0, 240)}...”`,
-            context: 'Fragment syntetyczny tekstu',
-            rationale: 'Syntetyczne odzwierciedlenie struktury analizowanego dokumentu'
-          });
-        }
-      }
-
-      while (examples.length < 2) {
-        const idx = examples.length + 1;
-        examples.push({
-          quote: idx === 1 
-            ? "Konkretne sformułowania ustrojowe i struktura instytucjonalna opisana w analizowanym tekście źródłowym." 
-            : "Zastosowanie aparatu historiozoficznego Feliksa Konecznego do zweryfikowania metody życia zbiorowego.",
-          context: 'Metodologia historiozoficzna',
-          rationale: 'Kryterium rozstrzygające w matrycy cywilizacyjnej'
-        });
-      }
-
-      return {
-        best,
-        examples: examples.slice(0, 2)
-      };
-    }
-
-    function getSectionInfo(sectionKey) {
-      const rawRatings = data.raw_ratings || data.surowe_oceny_indeksów || {};
-      const diagnosis = data.civilization_diagnosis || (data.klasyfikacja_dashboard && data.klasyfikacja_dashboard.diagnoza_cywilizacyjna) || '';
-      const pageTitle = (document.title || '').replace(/[-–—].*$/, '').trim();
-
-      if (sectionKey === 'civ') {
-        const activeOpt = civOptions.find(o => o.key === activeCivKey) || civOptions[0];
-        const civExplanations = {
-          latin: "W ujęciu Konecznego model łaciński opiera się na personalizmie, dualizmie prawnym (autonomia prawa prywatnego wobec publicznego), autonomii rodziny, niezależności Kościoła od państwa oraz nadrzędności etyki nad wolą państwa.",
-          byzantine: "W ujęciu Konecznego model bizantyński opiera się na prymacie prawa publicznego i rozbudowanej administracji państwowej, która reguluje wiele dziedzin życia; instytucje religijne są ściśle powiązane z państwem.",
-          turanian: "W ujęciu Konecznego model turański to ustrój obozowy, w którym podstawowym źródłem prawa jest wola wodza. Nazwa jest terminem teorii, nie opisem współczesnych narodów.",
-          arab: "W ujęciu Konecznego wariant sakralny uniwersalistyczny opiera prawo, państwo i moralność na objawieniu religijnym o zasięgu powszechnym. Nazwa jest terminem teorii, nie opisem Arabów ani muzułmanów.",
-          jewish: "W ujęciu Konecznego wariant sakralny wspólnotowo-rodowy opiera prawo na normach religijnych obowiązujących członków wspólnoty i na ciągłości rodu. Nazwa jest terminem teorii z lat 30. XX w., nie opisem Żydów ani judaizmu.",
-          brahmin: "W ujęciu Konecznego wariant sakralny kastowy opiera porządek społeczny na podziale stanowo-kastowym i rytuale. Nazwa jest terminem teorii, nie opisem hinduizmu ani mieszkańców Indii.",
-          sacral: "Tekst wskazuje na ustrój sakralny (prawo oparte na normach religijnych), ale dane nie pozwalają wskazać jednego wariantu.",
-          chinese: "W ujęciu Konecznego model chiński opiera się na ustroju rodowym, rytuale (li) i kulcie przodków, połączonych z silną rolą państwa.",
-          syncretic: "Mieszanka cywilizacyjna: tekst łączy elementy różnych modeli. Koneczny uważał takie połączenia za niespójne; to jego teza, nie ustalenie empiryczne."
-        };
-
-        let whyText = civExplanations[activeCivKey] || civExplanations.latin;
-        if (diagnosis) {
-          whyText = `<div style="margin-bottom: 6px;"><strong style="color: #38bdf8;">Diagnoza analityczna:</strong> ${escapeHtml(diagnosis)}</div><div><strong style="color: #94a3b8;">Metoda Konecznego:</strong> ${whyText}</div>`;
-        }
-
-        const preferHigh = activeCivKey === 'latin';
-        const dicts = [
-          rawRatings.legal_dualism_scores,
-          rawRatings.administrative_responsibility_scores,
-          rawRatings.public_morality_totality_scores,
-          rawRatings.church_independence_scores,
-          rawRatings.sacrality_scores,
-          rawRatings.personalism_scores
-        ];
-        const { best, examples } = findBestIndicatorAndExamples(dicts, preferHigh, diagnosis || pageTitle, 'civ', activeCivKey);
-
-        let domFactor = null;
-        if (best) {
-          const bestName = INDICATOR_NAME_MAP[best.key] || best.key.replace(/_/g, ' ');
-          const scorePct = best.score >= 0 ? `${Math.round(best.score * 100)}%` : 'Dominujący';
-          const scoreColor = best.score >= 0.5 ? '#10b981' : '#ef4444';
-          domFactor = {
-            name: bestName,
-            scoreText: scorePct,
-            scoreColor: scoreColor,
-            explanation: best.explanation || 'Wskaźnik ten wykazuje najsilniejsze odchylenie w materiale analitycznym, przesądzając o przypisaniu tej cywilizacji.'
-          };
-        }
-
-        return {
-          sectionTitle: t("Cywilizacja", "Civilization"),
-          activeLabel: activeOpt.label,
-          color: activeOpt.color,
-          why: whyText,
-          contrast: getContrastiveExplanation('civ', activeCivKey),
-          dominantFactor: domFactor,
-          examples: examples
-        };
-      }
-
-      if (sectionKey === 'legal') {
-        const activeOpt = legalOptions.find(o => o.key === activeLegalKey) || legalOptions[0];
-        const legalExplanations = {
-          dualism: "Dualizm prawny (fundament cywilizacji łacińskiej) to trwała rozdzielność prawa prywatnego od publicznego. Prawo prywatne (własność, rodzina, swoboda umów) jest autonomiczne i nienaruszalne dla państwa, które ma jedynie strzec tego porządku.",
-          monism_public: "Monizm prawa publicznego (wzorzec bizantyński) polega na wchłonięciu prawa prywatnego przez administrację państwową. Państwo staje się jedynym prawodawcą i regulatorem życia obywateli, a prawa prywatne podlegają urzędniczej arbitralności.",
-          monism_private: "Monizm prawa prywatnego (wzorzec turański) polega na traktowaniu całego państwa, majątku i ludności jako prywatnej własności wodza lub władcy. Obywatele nie posiadają praw publicznych ani gwarancji prawnych.",
-          monism_sacral: "Monizm prawa sakralnego oznacza, że jedynym źródłem prawa jest prawo boskie/religijne. Prawo świeckie zanika, a wszelkie normy społeczne stają się niezmiennym dogmatem religijnym."
-        };
-
-        const preferHigh = activeLegalKey === 'dualism';
-        const dicts = [
-          rawRatings.legal_dualism_scores,
-          rawRatings.law_source_pluralism_scores
-        ];
-        const { best, examples } = findBestIndicatorAndExamples(dicts, preferHigh, pageTitle, 'legal', activeLegalKey);
-
-        let domFactor = null;
-        if (best) {
-          const bestName = INDICATOR_NAME_MAP[best.key] || best.key.replace(/_/g, ' ');
-          const scorePct = best.score >= 0 ? `${Math.round(best.score * 100)}%` : 'Wskaźnik kluczowy';
-          const scoreColor = best.score >= 0.5 ? '#10b981' : '#ef4444';
-          domFactor = {
-            name: bestName,
-            scoreText: scorePct,
-            scoreColor: scoreColor,
-            explanation: best.explanation || 'Wskaźnik definiujący relację prawa publicznego do prawa prywatnego w tekście.'
-          };
-        }
-
-        return {
-          sectionTitle: t("Prawo", "Law"),
-          activeLabel: activeOpt.label,
-          color: activeOpt.color,
-          why: legalExplanations[activeLegalKey] || legalExplanations.dualism,
-          contrast: getContrastiveExplanation('legal', activeLegalKey),
-          dominantFactor: domFactor,
-          examples: examples
-        };
-      }
-
-      if (sectionKey === 'rel') {
-        const activeOpt = relOptions.find(o => o.key === activeRelKey) || relOptions[0];
-        const relExplanations = {
-          rel_universal: "Religia uniwersalna (ponadpaństwowa) w ujęciu Konecznego jest niezależna od aparatu państwowego. Wyznacza obiektywne i uniwersalne normy etyczne, stanowiąc dla jednostki suwerenne źródło sumienia oraz barierę chroniącą przed tyranią władzy.",
-          rel_state: "Religia państwowa / cezaropapizm to podporządkowanie sfery religijnej celom aparatu państwowego. Duchowni stają się urzędnikami państwowymi, a religia narzędziem dyscyplinowania społeczeństwa (wzorzec bizantyński).",
-          rel_tribal: "Religia plemienna lub narodowa wiąże sacrum wyłącznie z określoną wspólnotą etniczno-rodową, co uniemożliwia wytworzenie etyki uniwersalnej obejmującej wszystkich ludzi.",
-          rel_caste: "W ujęciu Konecznego religia kastowa wiąże porządek religijny z podziałem stanowo-kastowym, w którym pozycja społeczna wynika z urodzenia.",
-          rel_areligious: "Areligijność i laicyzm materialistyczny eliminują transcendencję z życia zbiorowego, co wg Konecznego prowadzi do wyparcia prawa moralnego przez czysty utylitaryzm lub omnipotencję państwa."
-        };
-
-        const preferHigh = activeRelKey === 'rel_universal';
-        const dicts = [
-          rawRatings.church_independence_scores,
-          rawRatings.sacrality_scores,
-          rawRatings.conscience_status_scores
-        ];
-        const { best, examples } = findBestIndicatorAndExamples(dicts, preferHigh, pageTitle, 'rel', activeRelKey);
-
-        let domFactor = null;
-        if (best) {
-          const bestName = INDICATOR_NAME_MAP[best.key] || best.key.replace(/_/g, ' ');
-          const scorePct = best.score >= 0 ? `${Math.round(best.score * 100)}%` : 'Wskaźnik kluczowy';
-          const scoreColor = best.score >= 0.5 ? '#10b981' : '#ef4444';
-          domFactor = {
-            name: bestName,
-            scoreText: scorePct,
-            scoreColor: scoreColor,
-            explanation: best.explanation || 'Wskaźnik określający pozycję i autonomię instytucji religijnych oraz sumienia w analizowanym tekście.'
-          };
-        }
-
-        return {
-          sectionTitle: t("Religia", "Religion"),
-          activeLabel: activeOpt.label,
-          color: activeOpt.color,
-          why: relExplanations[activeRelKey] || relExplanations.rel_universal,
-          contrast: getContrastiveExplanation('rel', activeRelKey),
-          dominantFactor: domFactor,
-          examples: examples
-        };
-      }
-
-      if (sectionKey === 'goal') {
-        const activeOpt = goalOptions.find(o => o.key === activeGoalKey) || goalOptions[0];
-        const goalExplanations = {
-          goal_beyond_exist: "Cele społeczeństwa spoza walki o byt (ideał cywilizacji łacińskiej): celem zrzeszenia nie jest czyste przetrwanie biologiczne, lecz doskonalenie duchowe, moralne i intelektualne osoby ludzkiej oraz dobrowolna twórczość kulturowa.",
-          goal_state_machine: "Machina państwowa (biurokracja): celem społeczeństwa staje się sprawne funkcjonowanie i ekspansja aparatu państwowego. Obywatel traktowany jest instrumentalnie jako trybik machiny urzędniczej.",
-          goal_exist_struggle: "Walka o byt (ustrój obozowy): zrzeszenie skupione na fizycznym przetrwaniu, podboju i militaryzmie, w którym prawa jednostki i etyka są bezwzględnie podporządkowane dyscyplinie obozowej.",
-          goal_religious_formalism: "Formalizm i rytuał religijny: celem zrzeszenia jest rygorystyczne wypełnianie zewnętrznych przepisów i rytuałów bez względu na intencję i dobro osoby.",
-          goal_clan_tradition: "Kultywowanie rodu: bezwzględne podporządkowanie jednostki i jej dążeń interesom, majątkowi i przetrwaniu patriarchalnego rodu/klanu."
-        };
-
-        const preferHigh = activeGoalKey === 'goal_beyond_exist';
-        const dicts = [
-          rawRatings.administrative_responsibility_scores,
-          rawRatings.public_morality_totality_scores,
-          rawRatings.organism_mechanism_scores,
-          rawRatings.generalia_scores
-        ];
-        const { best, examples } = findBestIndicatorAndExamples(dicts, preferHigh, pageTitle, 'goal', activeGoalKey);
-
-        let domFactor = null;
-        if (best) {
-          const bestName = INDICATOR_NAME_MAP[best.key] || best.key.replace(/_/g, ' ');
-          const scorePct = best.score >= 0 ? `${Math.round(best.score * 100)}%` : 'Wskaźnik kluczowy';
-          const scoreColor = best.score >= 0.5 ? '#10b981' : '#ef4444';
-          domFactor = {
-            name: bestName,
-            scoreText: scorePct,
-            scoreColor: scoreColor,
-            explanation: best.explanation || 'Wskaźnik odzwierciedlający naczelny cel organizacji życia zbiorowego.'
-          };
-        }
-
-        return {
-          sectionTitle: t("Cele społeczeństwa", "Societal Goals"),
-          activeLabel: activeOpt.label,
-          color: activeOpt.color,
-          why: goalExplanations[activeGoalKey] || goalExplanations.goal_beyond_exist,
-          contrast: getContrastiveExplanation('goal', activeGoalKey),
-          dominantFactor: domFactor,
-          examples: examples
-        };
-      }
-
-      if (sectionKey === 'fam') {
-        const activeOpt = famOptions.find(o => o.key === activeFamKey) || famOptions[0];
-        const famExplanations = {
-          fam_full_emanc: "Pełna emancypacja rodziny (fundament cywilizacji łacińskiej): trwała monogamia, równouprawnienie małżonków, niezależność majątkowa i prawna od państwa oraz rodu, a także prawo rodziców do wychowania dzieci bez ingerencji aparatu państwowego.",
-          fam_state_collectivism: "Statolatria i kolektywizm rodzinny: państwo ingeruje w sferę rodzinną, przejmując kontrolę nad wychowaniem, majątkiem i prawami rodzicielskimi w imię celów kolektywnych lub ideologii urzędowej.",
-          fam_clan_system: "Ustrój rodowy (klanowy): brak emancypacji rodziny nuklearnej; rodzina i jednostka są bezwzględnie podporządkowane decyzjom rady rodu, wspólnocie rodowej oraz seniorowi klanu.",
-          fam_polygamy: "Poligamia i brak emancypacji: degradacja pozycji kobiety i struktury rodzinnej, co wg Konecznego uniemożliwia rozwój personalizmu, etyki uniwersalnej oraz trwałego dualizmu prawnego."
-        };
-
-        const preferHigh = activeFamKey === 'fam_full_emanc';
-        const dicts = [
-          rawRatings.family_law_autonomy_scores,
-          rawRatings.property_rights_stability_scores,
-          rawRatings.inheritance_continuity_scores
-        ];
-        const { best, examples } = findBestIndicatorAndExamples(dicts, preferHigh, pageTitle, 'fam', activeFamKey);
-
-        let domFactor = null;
-        if (best) {
-          const bestName = INDICATOR_NAME_MAP[best.key] || best.key.replace(/_/g, ' ');
-          const scorePct = best.score >= 0 ? `${Math.round(best.score * 100)}%` : 'Wskaźnik kluczowy';
-          const scoreColor = best.score >= 0.5 ? '#10b981' : '#ef4444';
-          domFactor = {
-            name: bestName,
-            scoreText: scorePct,
-            scoreColor: scoreColor,
-            explanation: best.explanation || 'Wskaźnik określający stopień autonomii rodziny i ochrony własności prywatnej.'
-          };
-        }
-
-        return {
-          sectionTitle: t("Emancypacja rodziny", "Family Emancipation"),
-          activeLabel: activeOpt.label,
-          color: activeOpt.color,
-          why: famExplanations[activeFamKey] || famExplanations.fam_full_emanc,
-          contrast: getContrastiveExplanation('fam', activeFamKey),
-          dominantFactor: domFactor,
-          examples: examples
-        };
-      }
-
-      return null;
-    }
-
-    function renderPopoverHtml(info) {
-      const dom = info.dominantFactor;
-      const contrastHtml = info.contrast ? `
-        <!-- Blok: Kryterium rozróżniające (kontrastowe) -->
-        <div class="popover-section-block">
-          <div class="popover-block-title" style="color: #f59e0b;">
-            <span>⚖️</span>
-            <span>Kryterium rozróżniające: Dlaczego ta cywilizacja, a nie inna?</span>
-          </div>
-          <div class="popover-contrast-text">
-            ${info.contrast}
-          </div>
-        </div>
-      ` : '';
-
-      const quotesHtml = (info.examples || []).map((item, idx) => {
-        const quoteText = typeof item === 'object' && item.quote ? item.quote : String(item);
-        const quoteContext = (typeof item === 'object' && item.context) ? item.context : `${t('Fragment źródłowy', 'Source excerpt')} #${idx + 1}`;
-        const quoteRationale = (typeof item === 'object' && item.rationale) ? item.rationale : t('Uzasadnienie korelacji ze wskaźnikiem', 'Indicator correlation rationale');
-
-        return `
-          <div class="notebook-quote-card example-item">
-            <div class="notebook-quote-header">
-              <span class="notebook-quote-badge">
-                <span class="example-num">${idx + 1}</span>
-                <span>${t('CYTAT ŹRÓDŁOWY', 'SOURCE QUOTE')}</span>
-              </span>
-              <span class="notebook-quote-context">${escapeHtml(quoteContext)}</span>
-            </div>
-            <div class="notebook-quote-body example-text">„${escapeHtml(quoteText)}”</div>
-            <div class="notebook-quote-footer">
-              <span>💡</span>
-              <span>${escapeHtml(quoteRationale)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="popover-header">
-          <div class="popover-title-row">
-            <div class="popover-icon-badge">ℹ</div>
-            <div>
-              <span class="popover-section-tag">${escapeHtml(info.sectionTitle)}:</span>
-              <span class="popover-result-badge" style="border-color: ${info.color}; color: #ffffff; background: ${info.color}33;">${escapeHtml(info.activeLabel)}</span>
-            </div>
-          </div>
-          <button class="popover-close-btn" title="${t('Zamknij', 'Close')}" aria-label="${t('Zamknij', 'Close')}">✕</button>
-        </div>
-
-        <!-- Blok 1: Historiozoficzne uzasadnienie -->
-        <div class="popover-section-block">
-          <div class="popover-block-title">
-            <span>🏛️</span>
-            <span>${t('Uzasadnienie klasyfikacji (Koneczny)', 'Classification Rationale (Koneczny)')}</span>
-          </div>
-          <div class="popover-why-text">
-            ${info.why}
-          </div>
-        </div>
-
-        ${contrastHtml}
-
-        <!-- Blok 2: Dominujący czynnik w tekście -->
-        ${dom ? `
-          <div class="popover-section-block">
-            <div class="popover-block-title">
-              <span>🎯</span>
-              <span>${t('Najbardziej dominujący czynnik w tekście', 'Most Dominant Factor in Text')}</span>
-            </div>
-            <div class="dominant-card">
-              <div class="dominant-header">
-                <span class="dominant-name">${escapeHtml(dom.name)}</span>
-                <span class="dominant-pct" style="background: ${dom.scoreColor}33; color: ${dom.scoreColor}; border: 1px solid ${dom.scoreColor};">${dom.scoreText}</span>
-              </div>
-              <div class="dominant-desc">${escapeHtml(dom.explanation)}</div>
-            </div>
-          </div>
-        ` : ''}
-
-        <!-- Blok 3: 2 konkretne przykłady z analizowanego tekstu (dowody NotebookLM) -->
-        <div class="popover-section-block" style="margin-bottom: 4px;">
-          <div class="popover-block-title" style="color: #10b981;">
-            <span>📌</span>
-            <span>${t('2 przykłady z analizowanego tekstu (dowody)', '2 examples from analyzed text (evidence)')}</span>
-          </div>
-          <div class="notebook-quote-container">
-            ${quotesHtml}
-          </div>
-        </div>
-
-        <div class="popover-footer">
-          ${t('Metoda historiozoficzna prof. Feliksa Konecznego', 'Prof. Feliks Koneczny Historiosophical Method')}
-        </div>
-      `;
-    }
-
     function calculateCivSpectrum(data, rawTextUpper) {
       if (data.civilization_spectrum && Array.isArray(data.civilization_spectrum) && data.civilization_spectrum.length > 0) {
         return data.civilization_spectrum;
@@ -4453,67 +3364,32 @@
 
     // --- NATĘŻENIE CECH CYWILIZACJI (gradient karty w sekcji 1) ---
     // Opisuje, jak wyraźnie tekst wykazuje cechy przypisanej cywilizacji.
-    // To miara natężenia, NIE ocena wartości. Progi (skala 0–100 pkt):
-    //   słabe < 45  ·  umiarkowane 45–69  ·  silne ≥ 70
-    // Dolny próg 45 odpowiada progowi rozstrzygnięcia sakralności (0.45) w silniku.
-    const CIV_INTENSITY_TIERS = [
-      { key: 'low', min: 0, max: 44, label: t('słabe', 'low'), alpha: 0.10, fill: 0.22 },
-      { key: 'medium', min: 45, max: 69, label: t('umiarkowane', 'medium'), alpha: 0.18, fill: 0.42 },
-      { key: 'strong', min: 70, max: 100, label: t('silne', 'strong'), alpha: 0.28, fill: 0.70 }
-    ];
-
-    function hexToRgba(hex, a) {
-      const h = String(hex || '#94a3b8').replace('#', '');
-      const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
-      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
-    }
-
-    function computeCivIntensity(civKey) {
-      const valid = v => typeof v === 'number' && v >= 0;
-      const inv = v => (valid(v) ? 1 - Math.min(1, v) : -1);
-      // Wskaźnik przewodni dla każdej cywilizacji (zgodny z regułami przypisania powyżej)
-      const leading = {
-        latin: { value: calcDualScore, name: t('dualizm prawny', 'legal dualism') },
-        byzantine: { value: inv(calcDualScore), name: t('monizm prawny (100 − dualizm)', 'legal monism (100 − dualism)') },
-        chinese: { value: inv(calcDualScore), name: t('monizm prawny (100 − dualizm)', 'legal monism (100 − dualism)') },
-        turanian: { value: inv(calcPersScore), name: t('szereg gromadnościowy (100 − personalizm)', 'collectivist series (100 − personalism)') },
-        arab: { value: calcSacralScore, name: t('sakralność', 'sacrality') },
-        jewish: { value: calcSacralScore, name: t('sakralność', 'sacrality') },
-        brahmin: { value: calcSacralScore, name: t('sakralność', 'sacrality') },
-        sacral: { value: calcSacralScore, name: t('sakralność', 'sacrality') }
-      }[civKey];
-
-      let score = null;
-      let source = null;
-      if (leading && valid(leading.value)) {
-        score = Math.round(Math.min(1, leading.value) * 100);
-        source = leading.name;
-      } else {
-        // Brak wskaźnika przewodniego → udział cywilizacji w spektrum wpływów
-        const spec = (spectrumItems || []).find(s => s.key === civKey);
-        if (spec && typeof spec.pct === 'number') {
-          score = Math.max(0, Math.min(100, Math.round(spec.pct)));
-          source = t('udział w spektrum wpływów', 'share in influence spectrum');
-        }
-      }
-      if (score === null) return null;
-      const tier = CIV_INTENSITY_TIERS.find(tr => score >= tr.min && score <= tr.max) || CIV_INTENSITY_TIERS[0];
-      return { score, source, tier };
-    }
-
-    const civIntensity = computeCivIntensity(activeCivKey);
+    // To miara natężenia, NIE ocena wartości. Progi (0–100 pkt): słabe < 45 · umiarkowane 45–69 · silne ≥ 70.
+    // Obliczenia i gradient: extension/services/whyTooltip.js (testy jednostkowe w tests/pw/unit).
+    const Why = globalThis.KonecznyWhy;
+    const hexToRgba = Why.hexToRgba;
+    const CIV_INTENSITY_TIERS = Why.INTENSITY_TIERS.map(tr => ({ ...tr, label: t(tr.pl, tr.en) }));
+    const civIntensityRaw = Why.computeCivIntensity(activeCivKey, { dual: calcDualScore, pers: calcPersScore, sacral: calcSacralScore }, spectrumItems, currentLanguage);
+    const civIntensity = civIntensityRaw && civIntensityRaw.tier
+      ? { ...civIntensityRaw, tier: { ...civIntensityRaw.tier, label: t(civIntensityRaw.tier.pl, civIntensityRaw.tier.en) } }
+      : null;
     const activeCivColor = (civOptions.find(o => o.key === activeCivKey) || {}).color || '#94a3b8';
 
     const civIntensityLegendHtml = civIntensity ? `
-      <div class="civ-intensity-legend" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; font-size: 10px; color: #94a3b8; opacity: 0.85;">
+      <div class="civ-intensity-legend" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; font-size: 10px; color: #94a3b8;">
         <span style="font-weight: 700; letter-spacing: 0.03em;">${t('Natężenie cech:', 'Trait intensity:')}</span>
+        <span class="civ-intensity-scale" title="${t('Skala natężenia 0–100 pkt', 'Intensity scale 0–100 pts')}" style="position: relative; display: inline-block; width: 140px; height: 8px; border-radius: 4px; background: ${Why.intensityScaleBackground(activeCivColor)}; border: 1px solid ${hexToRgba(activeCivColor, 0.5)};">
+          <span style="position: absolute; left: 45%; top: -2px; bottom: -2px; width: 1px; background: rgba(226,232,240,0.35);"></span>
+          <span style="position: absolute; left: 70%; top: -2px; bottom: -2px; width: 1px; background: rgba(226,232,240,0.35);"></span>
+          <span class="civ-intensity-marker" data-score="${civIntensity.score}" style="position: absolute; left: calc(${civIntensity.score}% - 5px); top: -4px; width: 10px; height: 14px; border-radius: 3px; background: #f8fafc; border: 2px solid ${activeCivColor}; box-shadow: 0 0 6px ${hexToRgba(activeCivColor, 0.8)};"></span>
+        </span>
         ${CIV_INTENSITY_TIERS.map(tr => `
           <span class="civ-intensity-legend-item" data-tier="${tr.key}" style="display: inline-flex; align-items: center; gap: 4px; ${tr.key === civIntensity.tier.key ? 'color: #e2e8f0; font-weight: 700;' : ''}">
             <span style="width: 18px; height: 8px; border-radius: 3px; background: ${hexToRgba(activeCivColor, tr.fill)}; border: 1px solid ${hexToRgba(activeCivColor, 0.5)}; display: inline-block;"></span>
             <span>${tr.label} ${tr.min}–${tr.max}</span>
           </span>
         `).join('')}
-        <span style="font-style: italic; opacity: 0.8;" title="${t('Natężenie mówi, jak wyraźnie tekst wykazuje cechy danej cywilizacji. Nie jest oceną wartości.', 'Intensity shows how clearly the text exhibits the traits of a civilization. It is not a value judgement.')}">· ${t('wskaźnik', 'measure')}: ${civIntensity.source} · ${t('to miara natężenia, nie ocena', 'a measure of intensity, not a judgement')}</span>
+        <span style="font-style: italic; opacity: 0.8;">· ${t('wskaźnik', 'measure')}: ${civIntensity.source} · ${t('to miara natężenia, nie ocena', 'a measure of intensity, not a judgement')}</span>
       </div>
     ` : '';
 
@@ -4729,26 +3605,21 @@
       return options.map(opt => {
         const isActive = opt.key === activeKey;
         if (isActive) {
-          // Gradient natężenia: wypełnienie kolorem cywilizacji do poziomu wyniku, odcień wg progu
-          const bg = intensity
-            ? `linear-gradient(90deg, ${hexToRgba(opt.color, intensity.tier.fill)} 0%, ${hexToRgba(opt.color, intensity.tier.fill)} ${intensity.score}%, ${hexToRgba(opt.color, 0.06)} ${intensity.score}%)`
-            : `${opt.color}28`;
-          const glow = intensity ? hexToRgba(opt.color, intensity.tier.alpha * 1.6) : `${opt.color}44`;
+          // Gradient natężenia (tylko sekcja 1): płynne wypełnienie kolorem cywilizacji do poziomu wyniku
+          const bg = intensity ? Why.intensityBackground(opt.color, intensity) : `${opt.color}28`;
+          const glow = intensity ? hexToRgba(opt.color, intensity.tier.glow) : `${opt.color}44`;
           const tierBadge = intensity ? `
-              <span class="civ-intensity-badge" data-tier="${intensity.tier.key}" style="font-size: 9.5px; background: rgba(15, 23, 42, 0.55); color: #e2e8f0; padding: 1px 6px; border-radius: 8px; font-weight: 700; border: 1px solid ${hexToRgba(opt.color, 0.6)};" title="${t('Natężenie cech', 'Trait intensity')}: ${intensity.tier.label} · ${intensity.score} ${t('pkt', 'pts')} (${intensity.source})">${intensity.tier.label} · ${intensity.score} ${t('pkt', 'pts')}</span>` : '';
+              <span class="civ-intensity-badge" data-tier="${intensity.tier.key}" style="font-size: 9.5px; background: rgba(15, 23, 42, 0.55); color: #e2e8f0; padding: 1px 6px; border-radius: 8px; font-weight: 700; border: 1px solid ${hexToRgba(opt.color, 0.6)};">${intensity.tier.label} · ${intensity.score} ${t('pkt', 'pts')}</span>` : '';
           return `
-            <div ${intensity ? `data-intensity="${intensity.tier.key}" data-intensity-score="${intensity.score}"` : ''} style="background: ${bg}; border: 1.5px solid ${opt.color}; color: #f8fafc; padding: 4px 10px; border-radius: 18px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 0 10px ${glow}; white-space: nowrap; flex-shrink: 0;" title="${opt.label}">
+            <div class="chip-active" data-section="${sectionKey}" ${intensity ? `data-intensity="${intensity.tier.key}" data-intensity-score="${intensity.score}"` : ''} style="background: ${bg}; border: 1.5px solid ${opt.color}; color: #f8fafc; padding: 4px 8px 4px 10px; border-radius: 18px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 0 10px ${glow}; white-space: nowrap; flex-shrink: 0;">
               <span>${opt.label}</span>${tierBadge}
               <span style="font-size: 9px; background: ${opt.color}; color: #0f172a; padding: 1px 4px; border-radius: 8px; font-weight: 800; margin-left: 2px;">✓</span>
-              <button class="section-info-trigger chip-info-trigger" data-section="${sectionKey || 'civ'}" title="Wyjaśnienie wyniku: dlaczego ${opt.label} i 2 przykłady z tekstu" aria-label="Informacje o wyniku: ${opt.label}">
-                <span class="trigger-icon">ℹ</span>
-                <span class="trigger-text">Info</span>
-              </button>
+              <span class="why-tip-trigger" data-why="${sectionKey}" tabindex="0" role="button" aria-describedby="koneczny-why-tooltip" aria-label="${t('Dlaczego taki wynik', 'Why this result')}: ${opt.label}">i</span>
             </div>
           `;
         } else {
           return `
-            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); color: #64748b; padding: 4px 9px; border-radius: 18px; font-size: 11px; font-weight: 500; opacity: 0.55; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;" title="${opt.label}">
+            <div class="chip-inactive" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); color: #64748b; padding: 4px 9px; border-radius: 18px; font-size: 11px; font-weight: 500; opacity: 0.55; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;" title="${opt.label}">
               <span>${opt.label}</span>
             </div>
           `;
@@ -6572,12 +5443,8 @@
         <div style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed rgba(255,255,255,0.1);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
             <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Cywilizacja', 'Civilization')}</div>
-            <button class="section-info-trigger header-info-trigger" data-section="civ" title="${t('Wyjaśnienie dlaczego ta cywilizacja oraz 2 przykłady z tekstu', 'Explanation of why this civilization was selected and 2 quotes from text')}">
-              <span class="trigger-icon">ℹ</span>
-              <span class="trigger-text">${t('Dlaczego ten wynik?', 'Why this result?')}</span>
-            </button>
           </div>
-          <div style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
+          <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
             ${renderChips(civOptions, activeCivKey, 'civ', civIntensity)}
           </div>
           ${civIntensityLegendHtml}
@@ -6598,12 +5465,8 @@
           <div class="dashboard-category-item">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
               <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Prawo', 'Law')}</div>
-              <button class="section-info-trigger header-info-trigger" data-section="legal" title="${t('Wyjaśnienie struktury prawnej oraz 2 przykłady z tekstu', 'Explanation of legal structure and 2 quotes from text')}">
-                <span class="trigger-icon">ℹ</span>
-                <span class="trigger-text">${t('Dlaczego ten wynik?', 'Why this result?')}</span>
-              </button>
             </div>
-            <div style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
+            <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
               ${renderChips(legalOptions, activeLegalKey, 'legal')}
             </div>
           </div>
@@ -6612,12 +5475,8 @@
           <div class="dashboard-category-item">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
               <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Religia', 'Religion')}</div>
-              <button class="section-info-trigger header-info-trigger" data-section="rel" title="${t('Wyjaśnienie roli religii oraz 2 przykłady z tekstu', 'Explanation of religion category and 2 quotes from text')}">
-                <span class="trigger-icon">ℹ</span>
-                <span class="trigger-text">${t('Dlaczego ten wynik?', 'Why this result?')}</span>
-              </button>
             </div>
-            <div style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
+            <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
               ${renderChips(relOptions, activeRelKey, 'rel')}
             </div>
           </div>
@@ -6626,12 +5485,8 @@
           <div class="dashboard-category-item">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
               <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Cele społeczeństwa', 'Societal Goals')}</div>
-              <button class="section-info-trigger header-info-trigger" data-section="goal" title="${t('Wyjaśnienie celów społeczeństwa oraz 2 przykłady z tekstu', 'Explanation of societal goals and 2 quotes from text')}">
-                <span class="trigger-icon">ℹ</span>
-                <span class="trigger-text">${t('Dlaczego ten wynik?', 'Why this result?')}</span>
-              </button>
             </div>
-            <div style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
+            <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
               ${renderChips(goalOptions, activeGoalKey, 'goal')}
             </div>
           </div>
@@ -6640,12 +5495,8 @@
           <div class="dashboard-category-item">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
               <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Emancypacja rodziny', 'Family Emancipation')}</div>
-              <button class="section-info-trigger header-info-trigger" data-section="fam" title="${t('Wyjaśnienie emancypacji rodziny oraz 2 przykłady z tekstu', 'Explanation of family emancipation and 2 quotes from text')}">
-                <span class="trigger-icon">ℹ</span>
-                <span class="trigger-text">${t('Dlaczego ten wynik?', 'Why this result?')}</span>
-              </button>
             </div>
-            <div style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
+            <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
               ${renderChips(famOptions, activeFamKey, 'fam')}
             </div>
           </div>
@@ -6829,120 +5680,60 @@
       }
     });
 
-    // ── Bind Section Info Trigger & Popover (Koneczny Explanations) ──
-    const popover = shadow.getElementById('koneczny-section-info-popover');
-    let popoverHideTimeout = null;
-    let pinnedSection = null;
-
-    function positionPopover(triggerEl, popoverEl) {
-      const panelEl = shadow.getElementById('koneczny-panel');
-      if (!panelEl || !triggerEl || !popoverEl) return;
-
-      const panelRect = panelEl.getBoundingClientRect();
-      const triggerRect = triggerEl.getBoundingClientRect();
-
-      popoverEl.style.display = 'block';
-      popoverEl.style.visibility = 'hidden';
-      const popoverRect = popoverEl.getBoundingClientRect();
-
-      let top = triggerRect.bottom - panelRect.top + 6;
-      let left = triggerRect.left - panelRect.left;
-
-      if (left + popoverRect.width > panelRect.width - 16) {
-        left = Math.max(12, panelRect.width - popoverRect.width - 16);
-      }
-      if (left < 12) {
-        left = 12;
-      }
-
-      if (top + popoverRect.height > panelRect.height - 20) {
-        const topAbove = triggerRect.top - panelRect.top - popoverRect.height - 6;
-        if (topAbove >= 40) {
-          top = topAbove;
-        }
-      }
-
-      popoverEl.style.top = `${top}px`;
-      popoverEl.style.left = `${left}px`;
-      popoverEl.style.visibility = 'visible';
+    // ── „Dlaczego taki wynik?” — tooltip na hover z odnośnikami do pytań indeksów ──
+    const WHY_META_BY_SCORE_KEY = {
+      sacrality_scores: SACRALITY_META,
+      legal_dualism_scores: LEGAL_DUALISM_META,
+      law_source_pluralism_scores: PLURALISM_META,
+      personalism_scores: PERSONALISM_META,
+      church_independence_scores: CHURCH_META,
+      conscience_status_scores: CONSCIENCE_STATUS_META,
+      administrative_responsibility_scores: ADMIN_RESP_META,
+      public_morality_totality_scores: PUBLIC_MORALITY_META,
+      organism_mechanism_scores: ORGANISM_META,
+      family_law_autonomy_scores: FAMILY_META,
+      property_rights_stability_scores: PROPERTY_META,
+      inheritance_continuity_scores: INHERITANCE_META
+    };
+    const whySections = {
+      civ: { activeKey: activeCivKey, options: civOptions },
+      legal: { activeKey: activeLegalKey, options: legalOptions },
+      rel: { activeKey: activeRelKey, options: relOptions },
+      goal: { activeKey: activeGoalKey, options: goalOptions },
+      fam: { activeKey: activeFamKey, options: famOptions }
+    };
+    const whyCtx = {
+      civKey: activeCivKey,
+      civLabel: (civOptions.find(o => o.key === activeCivKey) || {}).label || '',
+      primaryCivilization: data.primary_civilization || '',
+      mantisGates: Array.isArray(data.mantis_gates) ? data.mantis_gates : [],
+      sacral: calcSacralScore,
+      dual: calcDualScore,
+      pers: calcPersScore
+    };
+    function getWhyHtml(sectionKey) {
+      const sec = whySections[sectionKey];
+      if (!sec) return '';
+      const opt = sec.options.find(o => o.key === sec.activeKey) || {};
+      const model = Why.buildWhy({
+        sectionKey,
+        activeKey: sec.activeKey,
+        activeLabel: opt.label,
+        color: opt.color,
+        rawRatings: data.raw_ratings || data.surowe_oceny_indeksów || {},
+        metaByScoreKey: WHY_META_BY_SCORE_KEY,
+        ctx: whyCtx,
+        intensity: sectionKey === 'civ' ? civIntensity : null,
+        lang: currentLanguage
+      });
+      return Why.renderWhyHtml(model);
     }
-
-    function showSectionInfo(sectionKey, triggerEl) {
-      clearTimeout(popoverHideTimeout);
-      const info = getSectionInfo(sectionKey);
-      if (!info || !popover) return;
-
-      popover.innerHTML = renderPopoverHtml(info);
-      positionPopover(triggerEl, popover);
-
-      const closeBtn = popover.querySelector('.popover-close-btn');
-      if (closeBtn) {
-        closeBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          hideSectionInfo(true);
-        });
-      }
-    }
-
-    function hideSectionInfo(immediate = false) {
-      if (pinnedSection && !immediate) return;
-      clearTimeout(popoverHideTimeout);
-      if (immediate) {
-        pinnedSection = null;
-        if (popover) popover.style.display = 'none';
-        content.querySelectorAll('.section-info-trigger').forEach(b => b.classList.remove('active-trigger'));
-      } else {
-        popoverHideTimeout = setTimeout(() => {
-          if (!pinnedSection && popover) {
-            popover.style.display = 'none';
-            content.querySelectorAll('.section-info-trigger').forEach(b => b.classList.remove('active-trigger'));
-          }
-        }, 250);
-      }
-    }
-
-    if (popover) {
-      popover.addEventListener('mouseenter', () => {
-        clearTimeout(popoverHideTimeout);
-      });
-      popover.addEventListener('mouseleave', () => {
-        hideSectionInfo(false);
-      });
-    }
-
-    content.querySelectorAll('.section-info-trigger').forEach(btn => {
-      const sectionKey = btn.getAttribute('data-section');
-      btn.addEventListener('mouseenter', () => {
-        btn.classList.add('active-trigger');
-        showSectionInfo(sectionKey, btn);
-      });
-      btn.addEventListener('mouseleave', () => {
-        if (pinnedSection !== sectionKey) {
-          btn.classList.remove('active-trigger');
-        }
-        hideSectionInfo(false);
-      });
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (pinnedSection === sectionKey) {
-          hideSectionInfo(true);
-        } else {
-          pinnedSection = sectionKey;
-          content.querySelectorAll('.section-info-trigger').forEach(b => b.classList.remove('active-trigger'));
-          btn.classList.add('active-trigger');
-          showSectionInfo(sectionKey, btn);
-        }
-      });
-    });
-
-    const panelEl = shadow.getElementById('koneczny-panel');
-    if (panelEl) {
-      panelEl.addEventListener('click', (e) => {
-        if (!e.target.closest('#koneczny-section-info-popover') && !e.target.closest('.section-info-trigger')) {
-          hideSectionInfo(true);
-        }
-      });
-    }
+    const whyTooltipEl = shadow.getElementById('koneczny-why-tooltip');
+    const whyPanelEl = shadow.getElementById('koneczny-panel');
+    if (whyTooltipEl) whyTooltipEl.hidden = true;
+    Why.bindWhyTooltips(content, whyTooltipEl, whyPanelEl, getWhyHtml);
+    // Aktywna karta zawsze widoczna (wcześniej wariant sakralny wypadał poza przewijany rząd)
+    requestAnimationFrame(() => Why.scrollActiveChipsIntoView(content));
   }
 
   // ── Helpers ────────────────────────────────────────────

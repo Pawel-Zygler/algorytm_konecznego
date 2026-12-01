@@ -4,7 +4,7 @@
   "description": "Algorytm Konecznego - Test Automation Suite (Playwright TypeScript)",
   "private": true,
   "scripts": {
-    "test": "npm run test:smoke",
+    "test": "npm run test:pyramid",
     "test:smoke": "NODE_OPTIONS=\"--import tsx\" playwright test e2e/specs/smoke.spec.ts",
     "test:regression": "NODE_OPTIONS=\"--import tsx\" playwright test e2e/specs/regression.spec.ts",
     "test:e2e": "NODE_OPTIONS=\"--import tsx\" playwright test e2e/specs/regression.spec.ts",
@@ -16,7 +16,11 @@
     "test:api-logs": "DEBUG=pw:api NODE_OPTIONS=\"--import tsx\" playwright test e2e/specs/smoke.spec.ts",
     "test:ui": "NODE_OPTIONS=\"--import tsx\" playwright test --ui",
     "test:headed": "NODE_OPTIONS=\"--import tsx\" playwright test --headed",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "test:unit": "NODE_OPTIONS=\"--import tsx\" playwright test --project=unit",
+    "test:integration": "NODE_OPTIONS=\"--import tsx\" playwright test --project=integration",
+    "test:e2e:why": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/why-tooltip.spec.ts",
+    "test:pyramid": "npm run test:unit && npm run test:integration && npm run test:smoke && npm run test:e2e:why"
   },
   "devDependencies": {
     "@playwright/test": "^1.40.1",

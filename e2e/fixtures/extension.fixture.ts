@@ -32,6 +32,8 @@ export const test = base.extend<ExtensionFixtures>({
     const context = await chromium.launchPersistentContext(userDataDir, {
       headless: false, // Must remain false for extensions; --headless=new handles headless mode in CI
       args: launchArgs,
+      // Opcjonalnie: własna binarka Chromium (np. sandbox bez `playwright install`)
+      ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
       viewport: { width: 1440, height: 900 },
     });
 
@@ -201,6 +203,21 @@ export async function mockAnalyzeFixture(
       contentType: 'application/json',
       body: jsonBody,
     });
+  });
+}
+
+/**
+ * Mockuje /api/analyze fixturą JSON zmodyfikowaną funkcją `patch` (np. inny wariant cywilizacji).
+ */
+export async function mockAnalyzeFixturePatched(
+  page: Page,
+  jsonFixtureName: string,
+  patch: (data: Record<string, any>) => Record<string, any>
+): Promise<void> {
+  const jsonPath = path.resolve(__dirname, jsonFixtureName);
+  const data = patch(JSON.parse(fs.readFileSync(jsonPath, 'utf-8')));
+  await page.route('**/api/analyze', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
   });
 }
 

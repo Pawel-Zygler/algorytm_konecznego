@@ -29,6 +29,7 @@
         "<all_urls>"
       ],
       "js": [
+        "services/whyTooltip.js",
         "content.js"
       ],
       "css": [

@@ -7,7 +7,17 @@ Format opiera się na zasadach [Keep a Changelog](https://keepachangelog.com/pl/
 ## [Unreleased]
 
 ### Dodano (Added)
+- **„Dlaczego taki wynik?” — tooltip na hover przy wynikach dashboardu**: w aktywnej karcie każdej z 5 sekcji (cywilizacja, prawo, religia, cele, rodzina) jest mała ikona ⓘ. Po najechaniu (lub fokusie klawiaturą) pokazuje: regułę z wartościami (np. „Dualizm prawny 33% < 48% → monizm”, bramki Mantis z wynikami), natężenie cech, maks. 3 pytania z indeksów, które przesądziły (nazwa indeksu, numer pytania, treść pytania, ocena, skrócone uzasadnienie modelu) oraz 1 pytanie przemawiające przeciw. Sekcje religia/cele/rodzina uczciwie informują, że są regułą przypisania z sekcji 1, a nie osobnym pomiarem. Logika w `extension/services/whyTooltip.js`.
+- **Piramida testów Playwright**: projekty `unit` (bez przeglądarki), `integration` (Chromium bez wtyczki) i `chromium-extension` (e2e); skrypty `test:unit`, `test:integration`, `test:e2e:why`, `test:pyramid`; nowe kroki blokujące w CI. Zasady w `e2e/README.md`.
 - **Gradient natężenia na karcie cywilizacji (dashboard, sekcja 1)**: aktywna karta jest wypełniona kolorem cywilizacji do poziomu wyniku wskaźnika przewodniego i opisana poziomem natężenia (np. „umiarkowane · 68 pkt”); pod kartą delikatna legenda. Progi (0–100 pkt): **słabe < 45**, **umiarkowane 45–69**, **silne ≥ 70** (dolny próg zgodny z progiem rozstrzygnięcia sakralności 0.45). Wskaźnik przewodni: łacińska → dualizm prawny; bizantyńska i chińska → monizm prawny (100 − dualizm); turańska → szereg gromadnościowy (100 − personalizm); warianty sakralne (uniwersalistyczny, wspólnotowo-rodowy, kastowy, nierozstrzygnięty) → sakralność; gdy wskaźnika brak (np. mieszanka) → udział cywilizacji w spektrum wpływów. Natężenie opisuje, jak wyraźnie tekst wykazuje cechy modelu, a nie jego wartość.
+
+### Usunięto (Removed)
+- Stare przyciski „ℹ Info” i „Dlaczego ten wynik?” wraz z dużym popoverem (przypinanie kliknięciem, cytaty z tekstu) — zastąpione tooltipem na hover.
+
+### Naprawiono (Fixed)
+- **Gradient natężenia był słabo widoczny lub niewidoczny**: zamiast twardej krawędzi (pasek postępu) jest płynny gradient z mocniejszym kolorem (słabe 0.38, umiarkowane 0.58, silne 0.82); w legendzie dodano ciągłą skalę 0–100 ze znacznikiem wyniku.
+- **Aktywna karta poza ekranem**: przy wariantach sakralnych aktywna karta (z gradientem) była ucięta przez przewijany rząd; teraz rząd przewija się do aktywnej karty.
+- **Mieszanka cywilizacyjna bez gradientu**: brak wskaźnika przewodniego → natężenie z najsilniejszego składnika spektrum.
 
 ### Zmieniono (Changed)
 - **Usunięcie stereotypów z kluczy wskaźników**: `no_shylock_formalism` → `equity_over_strict_formalism`, `no_jewish_casuistry` → `principle_over_casuistry`, `no_byzantine_statolatry` → `no_state_above_ethics`, `no_camp_turanian_law` / `no_camp_turanian_coercion` / `no_turanian_camp_presentism` → `no_camp_rule_law` / `no_camp_rule_coercion` / `no_camp_presentism`. Usunięto diagnozę „kazuistyka talmudyczna”. Wcześniejsze wersje zawierały też inne niestosowne sformułowania o grupach (m.in. w tekstach loadera); zostały usunięte jako niestosowne.

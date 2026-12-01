@@ -55,7 +55,16 @@ jobs:
           npm install
           npx playwright install chromium --with-deps
 
-      - name: Run Playwright Smoke Test (Kroki 1, 2, 3 - JEDYNA BRAMKA BLOKUJĄCA CI/CD)
+      - name: Playwright Unit (podstawa piramidy - bez przeglądarki, blokujący)
+        run: npm run test:unit
+
+      - name: Playwright Integration (moduły + DOM w Chromium, blokujący)
+        run: npm run test:integration
+
+      - name: Playwright E2E - tooltip „dlaczego” i gradient natężenia (blokujący)
+        run: xvfb-run npm run test:e2e:why
+
+      - name: Run Playwright Smoke Test (Kroki 1, 2, 3 - BRAMKA BLOKUJĄCA CI/CD)
         run: |
           xvfb-run npm run test:smoke
 
