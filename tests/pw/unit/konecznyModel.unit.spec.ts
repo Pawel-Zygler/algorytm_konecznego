@@ -21,6 +21,12 @@ const contentJs = fs.readFileSync(path.join(ROOT, 'extension/content.js'), 'utf8
  * z package.json {"type":"module"} (działa też na Node 20 bez wykrywania składni modułu).
  */
 let esmDir = '';
+/** Bez NODE_OPTIONS (npm run test:unit ustawia --import tsx, a w kopii katalogu nie ma node_modules). */
+function childEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  delete env.NODE_OPTIONS;
+  return env;
+}
 function runEsm(code: string): any {
   if (!esmDir) {
     esmDir = fs.mkdtempSync(path.join(os.tmpdir(), 'koneczny-esm-'));
@@ -30,7 +36,7 @@ function runEsm(code: string): any {
   const script = path.join(esmDir, `run-${process.pid}-${Math.random().toString(36).slice(2)}.mjs`);
   fs.writeFileSync(script, code);
   try {
-    return JSON.parse(execFileSync(process.execPath, [script], { cwd: esmDir, encoding: 'utf8' }));
+    return JSON.parse(execFileSync(process.execPath, [script], { cwd: esmDir, encoding: 'utf8', env: childEnv() }));
   } finally {
     fs.rmSync(script, { force: true });
   }
