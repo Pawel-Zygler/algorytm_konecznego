@@ -1,7 +1,12 @@
 /**
  * Koneczny Methodological Context, Index Schemas, and Prompt Builder for Direct Chrome Mode.
  * Replaces ChromaDB RAG + backend/analyzer.py prompts with compact static definitions.
+ * Wersja 2.0: pytania faktowe (koneczny_facts) i kierunek wskaźników pochodzą z jednego źródła
+ * (shared/koneczny_model.json → konecznyModel.js).
  */
+import './konecznyModel.js';
+
+const MODEL = globalThis.KonecznyModel;
 
 export const INDICATOR_ITEM_SCHEMA = {
   type: 'object',
@@ -29,7 +34,8 @@ Kluczowe pojęcia metody Konecznego:
 - Pięciomian Bytu (Quincunx): Dobro (moralność), Prawda (nauka), Zdrowie (higiena), Dobrobyt (ekonomia), Piękno (sztuka) — w cywilizacji łacińskiej spójne pod prymatem Dobra.
 - Dualizm prawny (rozdział prawa prywatnego i publicznego) vs Monizm prawny (prawo publiczne pochłania prywatne w Bizancjum, lub prawo prywatne władcy w Turańszczyźnie).
 - Personalizm (autonomia osoby i sumienia, jedno sumienie w życiu prywatnym i publicznym) vs Gromadnościowość (kolektywizm, dwoistość sumienia, etyka wspólnotowa).
-- Chyżość historyczna: zdolność do akumulacji dorobku pokoleń (chronologia, tradycja krytyczna, dziedziczne nazwiska, kapitalizacja czasu).
+- Stosunek do czasu: jak daleko sięga rachuba czasu zrzeszenia (czasomiernictwo, kalendarz, cykle, era, historyzm; O wielości cywilizacji, s. 214–218, 236). To cecha rodzaju cywilizacji, nie szczebel (s. 218).
+- Cywilizacje są różne, nie „wyższe” i „niższe”: opisuj, nie oceniaj.
 - Prawa dziejowe: Nie można być cywilizowanym na dwa sposoby; syntezy międzycywilizacyjne są niemożliwe — mieszanki prowadzą do zaniku sił społecznych (stan acywilizacyjny).
 
 Zasady oceny:
@@ -76,7 +82,7 @@ export const INDEX_DEFINITIONS = {
   sacrality: {
     scoreKey: 'sacrality_scores',
     title: 'Krok 1: Indeks Sakralności',
-    focus: 'Czy porządek prawny, ustrój, rodzina, edukacja i własność opierają się na religijnym dogmacie/prawie sakralnym (1.0 = pełna sakralizacja/teokracja, 0.0 = świecko-rozumowy rozdział)?',
+    focus: 'Czy porządek prawny, ustrój, rodzina, edukacja i własność opierają się na religijnym dogmacie/prawie sakralnym (1.0 = religia stanowi całość prawa, także w sprawach świeckich; 0.0 = religia daje ogólne zasady etyczne, a sprawy świeckie urządza się rozumem i doświadczeniem — to NIE oznacza braku religii; O wielości cywilizacji, s. 208, 234)?',
     indicators: [
       'RELIGIOUS_LAW_SUPREMACY', 'THEOCRATIC_AUTHORITY', 'FAMILY_RELIGIOUS_CONTROL',
       'RELIGIOUS_EDUCATION', 'PROPERTY_RELIGIOUS_CONTROL', 'SACRAL_CRIMINAL_LAW',
@@ -288,8 +294,8 @@ export const INDEX_DEFINITIONS = {
   },
   time_mastery: {
     scoreKey: 'time_mastery_scores',
-    title: 'Krok 4: Stosunek do Czasu (Chyżość Historyczna)',
-    focus: 'Naukowa chronologia, tradycja krytyczna, dziedziczne nazwiska, kapitalizacja czasu i dorobku pokoleń (1.0 = wysoka chyżość).',
+    title: 'Krok 4: Stosunek do Czasu (Opanowanie Czasu)',
+    focus: 'Naukowa chronologia, tradycja krytyczna, dziedziczne nazwiska, kapitalizacja czasu i dorobku pokoleń (1.0 = rachuba czasu sięga historyzmu, 0.0 = brak rachuby czasu).',
     indicators: [
       'scientific_chronology', 'active_critical_tradition', 'hereditary_surnames', 'term_discipline',
       'capitalization_of_time', 'sub_specie_aeternitatis', 'time_rich_language',
@@ -410,15 +416,16 @@ export function buildTasksForAnalysis(text, mode, targetIndices, isPdf = false) 
   const indices = resolveIndicesForMode(mode, targetIndices);
   const safeText = text || '';
 
-  return indices.map((indexId) => {
+  const tasks = indices.map((indexId) => {
     const def = INDEX_DEFINITIONS[indexId];
+    const polarity = polarityNote(def);
     const prompt = isPdf
       ? `Oceń załączony dokument PDF pod kątem indeksu "${def.title}".
 Kryterium: ${def.focus}
-Wskaźniki do oceny (${def.indicators.length}): ${def.indicators.join(', ')}.`
+Wskaźniki do oceny (${def.indicators.length}): ${def.indicators.join(', ')}.${polarity}`
       : `Oceń poniższy tekst pod kątem indeksu "${def.title}".
 Kryterium: ${def.focus}
-Wskaźniki do oceny (${def.indicators.length}): ${def.indicators.join(', ')}.
+Wskaźniki do oceny (${def.indicators.length}): ${def.indicators.join(', ')}.${polarity}
 
 === TEKST DO ANALIZY ===
 ${safeText}`;
@@ -431,5 +438,48 @@ ${safeText}`;
       responseSchema: buildSchemaForIndex(def),
     };
   });
+
+  // Pytania faktowe klasyfikatora 2.0 (pomijane przy analizie wybranych indeksów).
+  const isPartial = Array.isArray(targetIndices) && targetIndices.length > 0;
+  if (!isPartial) tasks.push(buildFactsTask(safeText, isPdf));
+  return tasks;
+}
+
+/**
+ * Opis kierunku wskaźników: dla wskaźników opisujących zjawisko przeciwne model ocenia OBECNOŚĆ
+ * zjawiska, a silnik odwraca wynik (konecznyModel.applyPolarity).
+ */
+export function polarityNote(def) {
+  const negatives = (MODEL.MODEL.negative_indicators || {})[def.scoreKey] || [];
+  const present = def.indicators.filter((k) => negatives.includes(k));
+  const vs = def.indicators.some((k) => /_VS_|_vs_/.test(k));
+  let note = '';
+  if (present.length > 0) {
+    note += `\nWskaźniki opisujące zjawisko (oceń jego OBECNOŚĆ: 1.0 = zjawisko występuje w pełni, 0.0 = nie występuje): ${present.join(', ')}.`;
+  }
+  if (vs) {
+    note += '\nDla wskaźników w postaci A_VS_B: 1.0 = przeważa A, 0.0 = przeważa B.';
+  }
+  return note;
+}
+
+/** Zadanie z pytaniami faktowymi (klucz Konecznego, O wielości cywilizacji, s. 234). */
+export function buildFactsTask(text, isPdf = false) {
+  const header = `Odpowiedz na pytania o fakty instytucjonalne opisane w ${isPdf ? 'załączonym dokumencie PDF' : 'tekście'}.
+Każda odpowiedź musi wynikać z treści; gdy tekst nic o tym nie mówi, wybierz no_data.
+Do każdej odpowiedzi innej niż no_data podaj 1–3 krótkie dosłowne cytaty z ${isPdf ? 'dokumentu' : 'tekstu'} (evidence_quotes).
+
+Pytania:
+${MODEL.factsPromptList()}`;
+  return {
+    indexId: 'koneczny_facts',
+    scoreKey: 'koneczny_facts',
+    systemInstruction: KONECZNY_SYSTEM_BASE,
+    prompt: isPdf ? header : `${header}
+
+=== TEKST DO ANALIZY ===
+${text || ''}`,
+    responseSchema: MODEL.factsResponseSchema(),
+  };
 }
 

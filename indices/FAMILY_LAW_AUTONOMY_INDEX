@@ -1,7 +1,7 @@
 Krok 2.7 FAMILY_LAW_AUTONOMY_INDEX
 
 1. Czy syn jest samodzielny gdy pełnoletni?
-2. Czy zachodzi emancypacja rodziny z rodu? Czy rodzina stanowi odrębną, samodzielną jednostkę, czy jest wchłonięta przez ustrój rodowy (klanowy), w którym decyduje starosta rodowy? [Tomkowi nie udało się wyemancypować od starostki rodowej. Oszukała go gold digerka.]
+2. Czy zachodzi emancypacja rodziny z rodu? Czy rodzina stanowi odrębną, samodzielną jednostkę, czy jest wchłonięta przez ustrój rodowy (klanowy), w którym decyduje starosta rodowy?
 3. Czy syn uzyskuje pełnoletność i pełnoprawność za życia ojca? Czy dorosły mężczyzna może posiadać własny majątek i decydować o sobie, czy pozostaje „własnością” ojca aż do jego śmierci (jak w cywilizacji chińskiej czy bramińskiej)?
 4. Czy żona jest traktowana jako osoba wolna? Czy posiada własne prawo osobiste i majątkowe, czy też jest uznawana za przedmiot własności męża (np. poprzez kupno branki lub system lewiratu)?
 5. Czy małżeństwo opiera się na dobrowolnej ugodzie stron? Czy narzeczeni sami decydują o związku, czy jest on aranżowany lub przymusowy na mocy decyzji ojca lub kasty?
@@ -16,3 +16,7 @@ Krok 2.7 FAMILY_LAW_AUTONOMY_INDEX
 14. Czy jest sakralizacja życia?
 
 Wysoki go monogamiczna, wyemancypowana, posiadająca własność to wysoki, niski to rodzina wchłonięta przez ród, państwo lub sakralny kodeks. 
+
+Źródła (na poziomie indeksu; źródła pojedynczych pytań — do uzupełnienia):
+- O wielości cywilizacji, s. 78, 237; O ład w historii, s. 14–16 — pytanie o fakt `family_emancipation` w shared/koneczny_model.json
+- O wielości cywilizacji, s. 78, 234, 237 — pytanie o fakt `marriage_form` w shared/koneczny_model.json

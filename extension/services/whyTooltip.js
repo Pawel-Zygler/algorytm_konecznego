@@ -6,15 +6,17 @@
  *  - strona testowa w przeglądarce (testy integracyjne Playwright) → window.KonecznyWhy
  *  - Node (testy jednostkowe Playwright) → module.exports
  *
- * Moduł NIE zmienia logiki klasyfikacji. Opisuje jedynie, które progi i które pytania
- * z indeksów stoją za wynikiem wyliczonym w content.js.
+ * Moduł NIE zmienia logiki klasyfikacji. Opisuje jedynie, które kroki klucza Konecznego
+ * (services/konecznyModel.js, „O wielości cywilizacji”, s. 234) i które pytania z indeksów
+ * stoją za wynikiem.
  */
 (function (root) {
   'use strict';
 
-  // ── Progi klasyfikacji (lustro reguł z content.js; tylko do opisu) ──────────
+  // ── Progi (tylko do opisu; jedno źródło: shared/koneczny_model.json) ────────
+  const KM = (root && root.KonecznyModel) || (typeof require === 'function' ? (() => { try { return require('./konecznyModel.js'); } catch (e) { return null; } })() : null);
   const THRESHOLDS = Object.freeze({
-    sacral: 0.45, // sakralność ≥ 0.45 → ścieżka sakralna
+    sacral: (KM && KM.SACRAL_THRESHOLD) || 0.45, // sakralność ≥ próg → ścieżka sakralna
     dualism: 0.48, // dualizm prawny ≥ 0.48 → łacińska / dualizm
     personalismLow: 0.25 // personalizm < 0.25 → turańska (gdy brak dualizmu)
   });
@@ -131,7 +133,7 @@
    * Natężenie cech przypisanej cywilizacji.
    * @param {string} civKey
    * @param {{dual?:number, pers?:number, sacral?:number}} scores wartości 0–1 lub -1 (brak)
-   * @param {Array<{key:string,pct:number}>} spectrum spektrum wpływów (fallback)
+   * @param {Array<{key:string,pct:number}>} spectrum podobieństwo do modeli cywilizacji (pierwszeństwo)
    * @param {'pl'|'en'} lang
    * @returns {{score:number, tier:object, source:string, sourceKey:string}|null}
    */
@@ -153,20 +155,24 @@
     let source = null;
     let sourceKey = null;
 
-    if (leading && isScore(leading.value)) {
+    // 2.0: najpierw podobieństwo do modelu cywilizacji (odpowiedzi na pytania o fakty, s. 234–237),
+    // dopiero bez niego — wiodący indeks.
+    const items = Array.isArray(spectrum) ? spectrum.filter(x => x && typeof x.pct === 'number') : [];
+    const sim = items.find(x => x.key === civKey);
+    if (sim) {
+      score = Math.max(0, Math.min(100, Math.round(sim.pct)));
+      source = tr(lang, 'podobieństwo do modelu', 'similarity to the model');
+      sourceKey = 'similarity';
+    } else if (leading && isScore(leading.value)) {
       score = pct(leading.value);
       source = leading.name;
       sourceKey = leading.key;
-    } else {
-      const items = Array.isArray(spectrum) ? spectrum.filter(x => x && typeof x.pct === 'number') : [];
-      let spec = items.find(x => x.key === civKey);
-      // Mieszanka (lub cywilizacja spoza spektrum): bierzemy najsilniejszy składnik spektrum
-      if (!spec && items.length > 0) spec = items.reduce((a, b) => (b.pct > a.pct ? b : a));
-      if (spec) {
-        score = Math.max(0, Math.min(100, Math.round(spec.pct)));
-        source = tr(lang, 'udział w spektrum wpływów', 'share in influence spectrum');
-        sourceKey = 'spectrum';
-      }
+    } else if (items.length > 0) {
+      // Mieszanka (lub wynik spoza modeli): najbliższy model
+      const best = items.reduce((a, b) => (b.pct > a.pct ? b : a));
+      score = Math.max(0, Math.min(100, Math.round(best.pct)));
+      source = tr(lang, 'podobieństwo do najbliższego modelu', 'similarity to the closest model');
+      sourceKey = 'similarity';
     }
     if (score === null) return null;
     return { score, tier: intensityTier(score), source, sourceKey };
@@ -280,10 +286,16 @@
 
     if (sectionKey === 'civ') {
       if (Array.isArray(c.mantisGates) && c.mantisGates.length > 0) {
+        const ORIGIN = { text: L('z tekstu', 'from text'), indices: L('z indeksów', 'from indices'), none: L('brak danych', 'no data') };
         c.mantisGates.forEach(g => {
           if (!g) return;
           const val = isScore(g.score) ? ` (${pct(g.score)}%)` : '';
-          lines.push(`${L('Bramka', 'Gate')} ${g.gate}${val} → ${String(g.decision || '').trim()}`);
+          const name = g.name ? String(g.name) : `${L('Krok', 'Step')} ${g.gate}`;
+          const ans = (g.answer_label || g.answer) ? ` = ${g.answer_label || g.answer}` : '';
+          const org = g.origin && ORIGIN[g.origin] ? `, ${ORIGIN[g.origin]}` : '';
+          const src = g.source ? `; ${g.source}` : '';
+          const dec = String(g.decision || '').trim();
+          lines.push(`${name}${ans}${val}${org || src ? ` [${(org + src).replace(/^[,;] /, '')}]` : ''}${dec ? ` → ${dec}` : ''}`);
         });
       } else {
         lines.push(sacralLine);
@@ -309,24 +321,27 @@
     const civPart = c.civLabel ? L(`cywilizacja: ${c.civLabel}`, `civilization: ${c.civLabel}`) : '';
 
     if (sectionKey === 'legal') {
-      if (activeKey === 'monism_sacral') {
-        lines.push(sacralLine);
-      } else {
-        lines.push(isScore(c.dual) && c.dual >= THRESHOLDS.dualism
-          ? L(`Dualizm prawny ${fmtL(c.dual, lang)} ≥ 48% → dualizm`, `Legal dualism ${fmtL(c.dual, lang)} ≥ 48% → dualism`)
-          : L(`Dualizm prawny ${fmtL(c.dual, lang)} < 48% → monizm`, `Legal dualism ${fmtL(c.dual, lang)} < 48% → monism`));
-      }
-      if (civPart) lines.push(L(`Rodzaj monizmu/dualizmu zgodny z wynikiem sekcji 1 (${civPart})`, `Type matches section 1 (${civPart})`));
+      lines.push(L(
+        'Wiersz mierzony pytaniami o fakty: czy prawo religijne obejmuje całe życie, czy prawo publiczne jest odrębne od prywatnego i czy podlega etyce (s. 234)',
+        'Row measured by fact questions: does religious law cover all of life, is public law separate from private law, is it subject to ethics (p. 234)'
+      ));
+      if (isScore(c.dual)) lines.push(L(`Pomocniczo: dualizm prawny ${fmtL(c.dual, lang)}`, `Auxiliary: legal dualism ${fmtL(c.dual, lang)}`));
+      if (civPart) lines.push(L(`Dla porównania ${civPart}`, `For comparison ${civPart}`));
       return lines;
     }
 
     // rel / goal / fam: kategoria wynika z przypisanej cywilizacji (+ sakralności)
     if (['rel', 'goal', 'fam'].includes(sectionKey)) {
-      if (isScore(sac) && sac >= THRESHOLDS.sacral) lines.push(sacralLine);
+      const FACT_Q = {
+        rel: ['typ religii (uniwersalna, plemienna, kastowa, państwowa, bez religii)', 'type of religion (universal, tribal, caste, state, none)'],
+        goal: ['cel życia zbiorowego wskazany w tekście', 'collective goal stated in the text'],
+        fam: ['emancypacja rodziny spod rodu i forma małżeństwa', 'family emancipation from the clan and form of marriage']
+      }[sectionKey];
       lines.push(L(
-        `Kategoria wynika z wyniku sekcji 1 (${civPart || 'cywilizacja'}) — reguła przypisania, nie osobny pomiar`,
-        `Category follows section 1 (${civPart || 'civilization'}) — an assignment rule, not a separate measurement`
+        `Wiersz mierzony osobnym pytaniem o fakt: ${FACT_Q[0]} — nie wynika z sekcji 1`,
+        `Row measured by a separate fact question: ${FACT_Q[1]} — not derived from section 1`
       ));
+      if (civPart) lines.push(L(`Dla porównania ${civPart}`, `For comparison ${civPart}`));
       return lines;
     }
     return lines;

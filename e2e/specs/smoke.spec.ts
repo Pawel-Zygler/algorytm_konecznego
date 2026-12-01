@@ -45,30 +45,33 @@ test.describe('Smoke Suite: Inicjalizacja Wtyczki i Dashboardu na Wikipedii', ()
     await expect(dashboard).toContainText('Łacińska');
     await expect(dashboard).toContainText('Dominacja norm personalistycznych');
 
-    // Weryfikacja UI: aktywny węzeł niskiej sakralności (<0.40) dla Polski i brak sakralizmu
-    await expect(dashboard.locator('text=Sakralność Niska (<0.40)').first()).toBeVisible();
-    await expect(dashboard).not.toContainText('Sakralizm (Religia ponad etyką)');
+    // 2.0: ścieżka tekstu przez klucz Konecznego (s. 234) — określona łacińska, z odpowiedzi z tekstu
+    const textPath = dashboard.locator('.k-text-path');
+    await expect(textPath).toContainText('Łacińska');
+    await expect(textPath).toContainText('określona');
+    await expect(textPath).toContainText('z tekstu');
+    await expect(dashboard).not.toContainText('Sakralizm (Religia stanowi całość prawa)');
 
-    // Gradient natężenia karty cywilizacji (sekcja 1): dualizm prawny 0.704 → 70 pkt → „silne”
+    // Gradient natężenia karty cywilizacji (sekcja 1): 2.0 → podobieństwo do modelu łacińskiego (100 pkt)
     const civIntensityChip = dashboard.locator('[data-intensity]').first();
     await expect(civIntensityChip).toHaveAttribute('data-intensity', 'strong');
-    await expect(civIntensityChip).toHaveAttribute('data-intensity-score', '70');
-    await expect(dashboard.locator('.civ-intensity-badge')).toContainText('silne · 70 pkt');
+    await expect(civIntensityChip).toHaveAttribute('data-intensity-score', '100');
+    await expect(dashboard.locator('.civ-intensity-badge')).toContainText('silne · 100 pkt');
     await expect(dashboard.locator('.civ-intensity-legend')).toContainText('umiarkowane 45–69');
-    await expect(dashboard.locator('.civ-intensity-legend')).toContainText('wskaźnik: dualizm prawny');
+    await expect(dashboard.locator('.civ-intensity-legend')).toContainText('wskaźnik: podobieństwo do modelu');
 
-    // Asercja 1: ZAAWANSOWANIE CYWILIZACYJNE ZRZESZENIA dla Polski
+    // Asercja 1: KROKI ROZWOJU (O ład w historii, s. 14–16) z faktów, bez słów kluczowych
     const timelineBox = dashboard.locator('.civ-timeline-box');
     await expect(timelineBox).toBeVisible();
-    await expect(timelineBox).toContainText('ZAAWANSOWANIE CYWILIZACYJNE ZRZESZENIA');
-    await expect(timelineBox).toContainText('Trójkątne schody wspinaczki od gromadztwa po naród');
-    await expect(timelineBox.locator('#civ-stage-badge')).toContainText('Stage #05');
-    await expect(timelineBox.locator('button.civ-stage-btn[data-stage="4"]')).toContainText('POZIOM 05');
-    await expect(timelineBox.locator('button.civ-stage-btn[data-stage="4"]')).toContainText('Personalizm');
-    await expect(timelineBox.locator('button.civ-stage-btn[data-stage="4"]')).toContainText('OBECNY POZIOM');
-    await expect(timelineBox.locator('#civ-stage-details-container')).toContainText('05. Personalizm (Emancypacja Osoby Ludzkiej)');
-    await expect(timelineBox.locator('#civ-stage-details-container')).toContainText('Dualizm Prawny (Rozdzielność prawa prywatnego i publicznego)');
-    await expect(timelineBox.locator('#civ-stage-details-container')).toContainText('Prymat Etyki nad Ustawą');
+    await expect(timelineBox).toContainText('KROKI ROZWOJU ZRZESZENIA (WG KONECZNEGO)');
+    await expect(timelineBox).toContainText('nie ranking cywilizacji');
+    await expect(timelineBox.locator('#civ-stage-badge')).toContainText('Osiągnięty krok: #05');
+    await expect(timelineBox.locator('button.civ-stage-btn[data-stage="4"]')).toContainText('KROK 05');
+    await expect(timelineBox.locator('button.civ-stage-btn[data-stage="4"]')).toContainText('Emancypacja sił duchowych');
+    await expect(timelineBox.locator('button.civ-stage-btn[data-stage="4"]')).toContainText('OSIĄGNIĘTY KROK');
+    await expect(timelineBox.locator('#civ-stage-details-container')).toContainText('05. Emancypacja sił duchowych');
+    await expect(timelineBox.locator('#civ-stage-details-container')).toContainText('istotną rolę odgrywają normy etyczne');
+    await expect(timelineBox.locator('#civ-stage-details-container')).toContainText('O wielości cywilizacji, s. 224–228, 235');
 
     // Asercja 2: PAJĘCZYNA QUINCUNXA (5 SFER BYTU) dla Polski
     const quincunxBox = dashboard.locator('.quincunx-radar-box');
@@ -87,7 +90,7 @@ test.describe('Smoke Suite: Inicjalizacja Wtyczki i Dashboardu na Wikipedii', ()
     await expect(quincunxBox).toContainText('ETYKA');
     await expect(quincunxBox).toContainText('Hegemonia Etyki (Etyka ponad prawem)');
     await expect(quincunxBox).toContainText('KATEGORIA CZASU');
-    await expect(quincunxBox).toContainText('Linearny / Progresywny (Planowanie pokoleniowe)');
+    await expect(quincunxBox).toContainText('Historyzm');
     await expect(quincunxBox).toContainText('OSOBA / KLAN');
     await expect(quincunxBox).toContainText('Personalizm (Godność osoby ludzkiej)');
     await expect(quincunxBox).toContainText('CZYSTOŚĆ METODY');
@@ -207,8 +210,8 @@ test.describe('Smoke Suite: Inicjalizacja Wtyczki i Dashboardu na Wikipedii', ()
 
     // Weryfikacja schodów zaawansowania cywilizacyjnego po angielsku
     const timelineBox = dashboard.locator('.civ-timeline-box');
-    await expect(timelineBox).toContainText('CIVILIZATIONAL ADVANCEMENT OF ASSOCIATION');
-    await expect(timelineBox).toContainText('Current Stage:');
+    await expect(timelineBox).toContainText('DEVELOPMENT STEPS OF THE ASSOCIATION (KONECZNY)');
+    await expect(timelineBox).toContainText('Step reached:');
 
     // 3. Ponowne kliknięcie - powrót do języka polskiego
     await langBtn.click();

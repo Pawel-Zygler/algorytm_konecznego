@@ -1,7 +1,11 @@
 /**
- * Pure JavaScript port of the Koneczny Civilization Engine (`backend/analyzer.py`).
- * Implements exact mathematical scoring for Steps 1-5 and Mantis 6-gate decision tree.
+ * Silnik Algorytmu Konecznego 2.0 (wtyczka, tryb bez backendu). Lustro `backend/analyzer.py`.
+ * Liczy wyniki indeksów (z odwróceniem wskaźników o przeciwnym kierunku), generalia, Quincunx,
+ * a klasyfikację wykonuje model z `konecznyModel.js` (klucz Konecznego, O wielości cywilizacji, s. 234).
  */
+import './konecznyModel.js';
+
+const M = globalThis.KonecznyModel;
 
 function extractScore(valInfo) {
   if (typeof valInfo === 'number' && !Number.isNaN(valInfo)) {
@@ -63,7 +67,8 @@ function roundTo(val, decimals) {
  * @returns {object} Computed scores and diagnoses matching backend/analyzer.py
  */
 export function calculateKonecznyMetrics(llmData) {
-  const data = llmData || {};
+  // Wskaźniki opisujące zjawisko przeciwne (np. polygamy_exists) są odwracane przed uśrednieniem.
+  const data = M.applyPolarity(llmData || {});
 
   const result = {
     sacrality_score: calcAvg(data, 'sacrality_scores'),
@@ -107,80 +112,46 @@ export function calculateKonecznyMetrics(llmData) {
     ? roundTo(validSpirit.reduce((a, b) => a + b, 0) / validSpirit.length, 2)
     : -1.0;
 
-  // Step 3: Generalia ethical coherence score
+  // Step 3: Generalia — dwa szeregi pojęć naczelnych (O ład w historii, s. 17–19).
+  // Odsetek z dostępnych pojęć (skala 0–7 dla zgodności), wymagane minimum danych.
   const generaliaData = data.generalia_scores || {};
-  const genVals = [];
-  for (const genInfo of Object.values(generaliaData)) {
-    const val = extractScore(genInfo);
-    if (val >= 0) genVals.push(val);
-  }
-
-  if (genVals.length > 0) {
-    const coherenceSum = genVals.reduce((a, b) => a + b, 0);
-    result.ethical_coherence_score = roundTo(coherenceSum, 1);
-    if (coherenceSum >= 6.0) {
-      result.generalia_diagnosis = 'Dominacja Szeregu Personalistycznego (Cywilizacja Łacińska)';
-      result.mixture_alert = false;
-    } else if (coherenceSum <= 2.0) {
-      result.generalia_diagnosis = 'Dominacja Szeregu Gromadnościowego (cywilizacje niełacińskie w modelu Konecznego)';
-      result.mixture_alert = false;
-    } else {
-      result.generalia_diagnosis = 'Niespójność norm etycznych (wg Konecznego: mieszanka cywilizacyjna)';
-      result.mixture_alert = true;
-    }
-  } else {
+  const genVals = Object.values(generaliaData).map(extractScore).filter((v) => v >= 0);
+  const gen = M.generalia(genVals);
+  result.generalia_concepts_used = gen.used;
+  if (gen.used === 0) {
     result.ethical_coherence_score = -1.0;
     result.generalia_diagnosis = 'Brak danych generaliów';
     result.mixture_alert = false;
-  }
-
-  // Step 4: Chyżość Historyczna (Wydajność Cywilizacyjna)
-  const tmScores = data.time_mastery_scores || {};
-  const sChronology = extractScore(tmScores.scientific_chronology);
-  const sTradition = extractScore(tmScores.active_critical_tradition);
-  const sSurnames = extractScore(tmScores.hereditary_surnames);
-  const sCap = extractScore(tmScores.capitalization_of_time);
-
-  let validTmWeightSum = 0;
-  let wSum = 0;
-  if (sChronology >= 0) {
-    wSum += 0.2 * sChronology;
-    validTmWeightSum += 0.2;
-  }
-  if (sTradition >= 0) {
-    wSum += 0.2 * sTradition;
-    validTmWeightSum += 0.2;
-  }
-  if (sSurnames >= 0) {
-    wSum += 0.3 * sSurnames;
-    validTmWeightSum += 0.3;
-  }
-  if (sCap >= 0) {
-    wSum += 0.3 * sCap;
-    validTmWeightSum += 0.3;
-  }
-
-  const assignTimeMasteryDiagnosis = (score) => {
-    if (score >= 0.65) {
-      return 'Dominacja Cywilizacji Łacińskiej (Wysoka Chyżość Historyczna / Akumulacja Dorobku)';
-    }
-    if (score >= 0.35) {
-      return 'Umiarkowana Wydajność Cywilizacyjna (Stan Synkretyczny / Mieszanka)';
-    }
-    if (score >= 0) {
-      return 'Niska Chyżość Historyczna (niski wskaźnik historyzmu)';
-    }
-    return 'Brak danych dla Kroku 4';
-  };
-
-  if (validTmWeightSum > 0) {
-    const effScore = roundTo(wSum / validTmWeightSum, 2);
-    result.time_mastery_efficiency_score = effScore;
-    result.time_mastery_efficiency_diagnosis = assignTimeMasteryDiagnosis(effScore);
   } else {
-    const effHistory = result.time_mastery_history_score;
-    result.time_mastery_efficiency_score = effHistory;
-    result.time_mastery_efficiency_diagnosis = assignTimeMasteryDiagnosis(effHistory);
+    result.ethical_coherence_score = roundTo(gen.ratio * 7, 1);
+    if (gen.series === 'personalist') {
+      result.generalia_diagnosis = 'Dominacja Szeregu Personalistycznego (Cywilizacja Łacińska)';
+      result.mixture_alert = false;
+    } else if (gen.series === 'collectivist') {
+      result.generalia_diagnosis = 'Dominacja Szeregu Gromadnościowego (cywilizacje niełacińskie w modelu Konecznego)';
+      result.mixture_alert = false;
+    } else if (gen.series === 'both') {
+      result.generalia_diagnosis = 'Niespójność norm etycznych (wg Konecznego: mieszanka cywilizacyjna)';
+      result.mixture_alert = true;
+    } else {
+      result.generalia_diagnosis = `Za mało danych generaliów (${gen.used}/7 pojęć, wymagane 4)`;
+      result.mixture_alert = false;
+    }
+  }
+
+  // Step 4: Stosunek do czasu. Wynik = średnia indeksu (bez wag bez źródła).
+  // Stopień sekwencji czasomiernictwo → kalendarz → era → historyzm (O wielości, s. 214–218, 236)
+  // ustala klasyfikator z pytania faktowego time_stage.
+  const tmScore = result.time_mastery_history_score;
+  result.time_mastery_efficiency_score = tmScore >= 0 ? roundTo(tmScore, 2) : -1.0;
+  if (tmScore >= 0.65) {
+    result.time_mastery_efficiency_diagnosis = 'Wysoki wskaźnik historyzmu (dorobek pokoleń wykorzystywany świadomie)';
+  } else if (tmScore >= 0.35) {
+    result.time_mastery_efficiency_diagnosis = 'Umiarkowany wskaźnik historyzmu';
+  } else if (tmScore >= 0) {
+    result.time_mastery_efficiency_diagnosis = 'Niski wskaźnik historyzmu';
+  } else {
+    result.time_mastery_efficiency_diagnosis = 'Brak danych dla Kroku 4';
   }
 
   // Step 5: QUINCUNX_COHERENCE_INDEX
@@ -227,34 +198,9 @@ export function calculateKonecznyMetrics(llmData) {
     pickKeys(qData, ['beauty_allegory_of_good', 'full_artistic_freedom']),
   ]);
 
-  const qCats = [dScore, pScore, zScore, dbScore, piScore];
-  const validQCats = qCats.filter((c) => c >= 0);
-
-  if (validQCats.length > 0) {
-    const numCats = validQCats.length;
-    let geoMean = 0.0;
-    if (!validQCats.some((c) => c === 0.0)) {
-      const prod = validQCats.reduce((acc, c) => acc * c, 1.0);
-      geoMean = Math.pow(prod, 1.0 / numCats);
-    }
-
-    const meanVal = validQCats.reduce((a, b) => a + b, 0) / numCats;
-    const variance = numCats > 1
-      ? validQCats.reduce((sum, c) => sum + Math.pow(c - meanVal, 2), 0) / numCats
-      : 0.0;
-    const stdDev = Math.sqrt(variance);
-    const consistencyFactor = Math.max(0.0, 1.0 - stdDev / (meanVal > 0 ? meanVal : 1.0));
-
-    const otherScores = qCats.filter((c, idx) => idx !== 0 && c >= 0);
-    const otherMax = otherScores.length > 0 ? Math.max(...otherScores) : 0.0;
-    let hegemonyPenalty = 1.0;
-    if (dScore >= 0 && otherMax > dScore) {
-      const diff = otherMax - dScore;
-      hegemonyPenalty = Math.max(0.5, roundTo(1.0 - diff / 1.5, 2));
-    }
-
-    const qFinal = roundTo(geoMean * consistencyFactor * hegemonyPenalty, 2);
-    result.quincunx_coherence_score = qFinal;
+  const q = M.quincunx({ good: dScore, truth: pScore, health: zScore, prosperity: dbScore, beauty: piScore });
+  if (q.categories_used > 0) {
+    result.quincunx_coherence_score = q.score;
     result.quincunx_categories = {
       good: roundTo(dScore, 2),
       truth: roundTo(pScore, 2),
@@ -262,21 +208,20 @@ export function calculateKonecznyMetrics(llmData) {
       prosperity: roundTo(dbScore, 2),
       beauty: roundTo(piScore, 2),
     };
-
-    const sphereNote = numCats < 5 ? ` (ocena z ${numCats}/5 sfer)` : '';
-
-    if (validQCats.some((c) => c <= 0.1)) {
-      result.quincunx_diagnosis = `Bardzo niski wynik w jednej ze sfer Pięciomianu${sphereNote}`;
-    } else if (hegemonyPenalty < 0.90) {
+    result.quincunx_contradictions = q.contradictions;
+    result.quincunx_categories_used = q.categories_used;
+    const n = q.categories_used;
+    const sphereNote = n < 5 ? ` (ocena z ${n}/5 sfer)` : '';
+    if (!q.enough) {
+      result.quincunx_diagnosis = `Za mało sfer do diagnozy (${n}/5, wymagane 4)`;
+    } else if (q.contradictions.length > 0) {
+      result.quincunx_diagnosis = `Niewspółmierność sfer: sprzeczność w sferze ${q.contradictions.map((c) => QUINCUNX_SPHERE_PL[c] || c).join(', ')} (wg Konecznego: mieszanka metod)${sphereNote}`;
+    } else if (q.hegemony_penalty < 0.90) {
       result.quincunx_diagnosis = `Przewaga innych sfer nad Etyką (wg Konecznego: zwichnięcie Pięciomianu)${sphereNote}`;
-    } else if (qFinal >= 0.65 && consistencyFactor >= 0.75) {
-      if (numCats === 5) {
-        result.quincunx_diagnosis = 'PEŁNIA CYWILIZACJI ŁACIŃSKIEJ (Harmonia 5/5 sfer Pięciomianu pod przodownictwem Etyki)';
-      } else {
-        result.quincunx_diagnosis = `DOMINACJA NORMY ŁACIŃSKIEJ (Niepełny Pięciomian: ${numCats}/5 sfer w tekście)`;
-      }
-    } else if (consistencyFactor < 0.60 && numCats > 1) {
-      result.quincunx_diagnosis = `Niewspółmierność sfer (wg Konecznego: mieszanka metod)${sphereNote}`;
+    } else if (q.score >= 0.65) {
+      result.quincunx_diagnosis = n === 5
+        ? 'Współmierność 5/5 sfer Pięciomianu pod przodownictwem Etyki (model łaciński)'
+        : `Współmierność sfer pod przodownictwem Etyki${sphereNote}`;
     } else {
       result.quincunx_diagnosis = `Umiarkowana Współmierność Bytu${sphereNote}`;
     }
@@ -288,253 +233,70 @@ export function calculateKonecznyMetrics(llmData) {
   return result;
 }
 
-export const SACRAL_MARGIN = 0.02;
+export const SACRAL_MARGIN = M.SACRAL_MARGIN;
+export const SACRAL_THRESHOLD = M.SACRAL_THRESHOLD;
 
-function rawSacralSubtype(sac, conscience, pers) {
-  if (conscience >= 0.35 && pers >= 0.40) return 'communal';
-  if (sac >= 0.91 && pers >= 0.20 && pers <= 0.25 && conscience >= 0.20) return 'caste';
-  return 'universal';
+/** Odwraca wskaźniki o przeciwnym kierunku (do zapisania w raw_ratings). */
+export function normalizeLlmData(llmData) {
+  return M.applyPolarity(llmData || {});
 }
 
 /**
- * Returns 'communal' | 'caste' | 'universal' | 'undetermined'.
- * 'undetermined' when conscience/personalism data is missing or when shifting any score by ±SACRAL_MARGIN changes the outcome.
+ * Wariant sakralny z indeksów: 'communal' | 'caste' | 'none' | 'undetermined'.
+ * Używany tylko, gdy model nie odpowiedział na pytanie faktowe sacral_variant.
  */
 export function classifySacralSubtype(sac, conscience, pers) {
-  if (conscience < 0 || pers < 0 || sac < 0) return 'undetermined';
-  const base = rawSacralSubtype(sac, conscience, pers);
-  const deltas = [-SACRAL_MARGIN, 0, SACRAL_MARGIN];
-  for (const ds of deltas) {
-    for (const dc of deltas) {
-      for (const dp of deltas) {
-        if (rawSacralSubtype(sac + ds, conscience + dc, pers + dp) !== base) return 'undetermined';
-      }
-    }
-  }
-  return base;
+  return M.sacralVariantFromScores(sac, conscience, pers);
 }
 
+const DIAGNOSES = {
+  latin: 'Supremacja sił duchowych, emancypacja rodziny, odrębne prawo publiczne podporządkowane etyce (O wielości, s. 234, 237)',
+  byzantine: 'Odrębne prawo publiczne nadrzędne wobec etyki, supremacja sił fizycznych (O wielości, s. 234, 237)',
+  turanian: 'Życie publiczne na prawie prywatnym wodza, ustrój obozowy (O wielości, s. 234, 237)',
+  arab: 'Życie publiczne na prawie prywatnym, ustrój społeczny, poligamia (O wielości, s. 234, 237)',
+  chinese: 'Życie publiczne na prawie prywatnym (rodowym), ustrój społeczny, połowiczna poligamia (O wielości, s. 234, 237)',
+  jewish: 'Religia stanowi całość prawa; wariant wspólnotowo-rodowy (O wielości, s. 208, 234)',
+  brahmin: 'Religia stanowi całość prawa; wariant kastowy (O wielości, s. 208, 234, 237)',
+  sacral: 'Religia stanowi całość prawa; wariant nierozstrzygnięty (brak danych albo wynik blisko progu)',
+  mixed: 'Odpowiedzi należą do różnych gałęzi klucza Konecznego (wg Konecznego: mieszanka)',
+  undetermined: 'Za mało danych w tekście, by przejść przez klucz klasyfikacji (O wielości, s. 234)',
+};
+
 /**
- * Evaluates Mantis 6-gate Pareto decision tree on top of calculated metrics.
- * @param {string} text Analyzed page text
- * @param {object} metrics Output of calculateKonecznyMetrics
- * @returns {object} Updated metrics with primary_civilization, civilization_diagnosis, and mantis_gates
+ * Klasyfikacja 2.0 według klucza Konecznego (O wielości cywilizacji, s. 234), dla wszystkich trybów.
+ * Dodaje: civ_key, primary_civilization, civilization_diagnosis, classification (status, ścieżka, uwagi),
+ * koneczny_facts_resolved, civ_similarity, development_stage, dashboard_rows, time_stage
+ * oraz mantis_gates (ścieżka w formacie zgodnym z wersją 1.x).
  */
-export function applyMantisGates(text, metrics) {
-  const result = { ...metrics, mode: 'jmantis' };
+const QUINCUNX_SPHERE_PL = { good: 'Dobro', truth: 'Prawda', health: 'Zdrowie', prosperity: 'Dobrobyt', beauty: 'Piękno' };
 
-  const sacScore = result.sacrality_score ?? -1.0;
-  const dualScore = result.legal_dualism_score ?? -1.0;
-  const churchScore = result.church_independence_score ?? -1.0;
-  let conscienceScore = result.conscience_status_score ?? -1.0;
-  if (conscienceScore < 0 && 'conscience_autonomous_score' in result) {
-    conscienceScore = result.conscience_autonomous_score ?? -1.0;
-  }
-  const persScore = result.personalism_score ?? -1.0;
-  const pubMoralScore = result.public_morality_totality_score ?? -1.0;
-
-  const isSacral = sacScore >= 0.40;
-  const textUpper = (text || '').toUpperCase();
-
-  const gateSteps = [
-    {
-      gate: 1,
-      name: 'Bramka 1: Sakralność vs Świeckość (SACRALITY_INDEX)',
-      score: sacScore,
-      decision: isSacral
-        ? 'Ścieżka Sakralna (Monizm Prawno-Religijny)'
-        : 'Ścieżka Świecko-Rozumowa (Łacińska / Bizantyńska / Turańska)',
-    },
-  ];
-
-  let primaryCiv = '';
-  let diag = '';
-
-  if (isSacral) {
-    // Klasyfikacja wariantów sakralnych wyłącznie na podstawie profilu indeksów (bez słów kluczowych).
-    // Wynik opisuje typ ustroju; nazwa Konecznego podawana jest jedynie jako odniesienie terminologiczne.
-    // Próg pewności: przy braku danych albo gdy wynik zmienia się w obrębie ±SACRAL_MARGIN, wariant jest nierozstrzygnięty.
-    const subtype = classifySacralSubtype(sacScore, conscienceScore, persScore);
-
-    let subTypeDecision;
-    let scopeDecision;
-    let famDecision;
-
-    if (subtype === 'communal') {
-      primaryCiv = 'Sakralna wspólnotowo-rodowa (wg Konecznego: żydowska)';
-      diag = 'Monizm Prawno-Sakralny (prawo religijne reguluje życie codzienne wspólnoty, etyka rodowo-wspólnotowa)';
-      subTypeDecision = 'Wariant wspólnotowo-rodowy (w terminologii Konecznego: cywilizacja żydowska)';
-      scopeDecision = 'Prawo religijne obowiązujące członków wspólnoty';
-      famDecision = 'Monogamia Rodowa i Prawo Majątkowe Rodu';
-    } else if (subtype === 'caste') {
-      primaryCiv = 'Sakralna kastowa (wg Konecznego: bramińska)';
-      diag = 'Monizm Kastowo-Rytualny (podział stanowo-kastowy, prymat rytuału)';
-      subTypeDecision = 'Wariant kastowo-rytualny (w terminologii Konecznego: cywilizacja bramińska)';
-      scopeDecision = 'Hierarchia Kastowa / Karma i Reinkarnacja';
-      famDecision = 'Ustrój Wielorodzinny';
-    } else if (subtype === 'universal') {
-      primaryCiv = 'Sakralna uniwersalistyczna (wg Konecznego: arabska)';
-      diag = 'Monizm Prawno-Religijny (Teokracja, Szariat, ustrój obozowo-religijny)';
-      subTypeDecision = 'Wariant uniwersalistyczny, teokratyczny (w terminologii Konecznego: cywilizacja arabska)';
-      scopeDecision = 'Powszechny Zasięg Prawa Sakralnego / Umma';
-      famDecision = 'Poligamia i Ustrój Obozowo-Religijny';
-    } else {
-      primaryCiv = 'Sakralna (wariant nierozstrzygnięty)';
-      diag = 'Monizm Prawno-Religijny: brak danych albo wyniki zbyt blisko progów, by wskazać wariant ustroju sakralnego.';
-      subTypeDecision = 'Wariant nierozstrzygnięty (brak danych lub wynik w pobliżu progu)';
-      scopeDecision = 'Nierozstrzygnięte';
-      famDecision = 'Nierozstrzygnięte';
-    }
-
-    gateSteps.push(
-      {
-        gate: 2,
-        name: 'Bramka 2: Typ Monizmu Sakralnego',
-        score: sacScore,
-        decision: subTypeDecision,
-      },
-      {
-        gate: 3,
-        name: 'Bramka 3: Zasięg Etyki Sakralnej (Umma vs Ród vs Kasty)',
-        score: pubMoralScore,
-        decision: scopeDecision,
-      },
-      {
-        gate: 4,
-        name: 'Bramka 4: Emancypacja Rodziny & Ustrój Małżeński',
-        score: persScore,
-        decision: famDecision,
-      },
-      {
-        gate: 5,
-        name: 'Bramka 5: Weryfikacja Dualizmu Prawnego (LEGAL_DUALISM_INDEX)',
-        score: dualScore,
-        decision: dualScore < 0.35
-          ? 'Całkowity brak dualizmu świeckiego — Czysty Monizm Teokratyczny'
-          : 'Szczątkowy Dualizm',
-      },
-    );
-  } else if (dualScore < 0) {
-    // Brak danych dla Bramki 2 (dualScore === -1) — nie zakładamy sztucznie Monizmu ani żadnej cywilizacji
-    primaryCiv = 'Nieokreślona (Brak danych)';
-    diag = 'Brak wystarczających danych o dualizmie prawnym i etyce w analizowanym fragmencie tekstu.';
-    gateSteps.push(
-      {
-        gate: 2,
-        name: 'Bramka 2: Dualizm Prawny vs Monizm (LEGAL_DUALISM_INDEX)',
-        score: dualScore,
-        decision: 'Brak danych w tekście (-1) — nie można rozstrzygnąć między Dualizmem a Monizmem',
-      },
-      {
-        gate: 3,
-        name: 'Bramka 3: Relacja Władza-Religia (CHURCH_INDEPENDENCE)',
-        score: churchScore,
-        decision: 'Brak danych w tekście (-1)',
-      },
-      {
-        gate: 4,
-        name: 'Bramka 4: Status Sumienia (CONSCIENCE_STATUS)',
-        score: conscienceScore,
-        decision: 'Brak danych w tekście (-1)',
-      },
-      {
-        gate: 5,
-        name: 'Bramka 5: Podmiotowość Jednostki (PERSONALISM_INDEX)',
-        score: persScore,
-        decision: 'Brak danych w tekście (-1)',
-      },
-    );
-  } else {
-    const isDual = dualScore >= 0.48;
-
-    gateSteps.push({
-      gate: 2,
-      name: 'Bramka 2: Dualizm Prawny vs Monizm (LEGAL_DUALISM_INDEX)',
-      score: dualScore,
-      decision: isDual
-        ? 'Dualizm Prawny — Rozdział prawa prywatnego i publicznego (Łacińska)'
-        : 'Monizm Prawny — Pochłonięcie prawa przez państwo lub władcę (Bizantyńska / Turańska)',
-    });
-
-    if (isDual) {
-      primaryCiv = 'Łacińska';
-      diag = 'Dominacja norm personalistycznych i dualizm prawny (Prymat etyki nad ustawą)';
-
-      gateSteps.push(
-        {
-          gate: 3,
-          name: 'Bramka 3: Niezależność Religii od Państwa (CHURCH_INDEPENDENCE)',
-          score: churchScore,
-          decision: 'Autonomia Kościoła i Sumienia (Prymat Etyki nad Władzą)',
-        },
-        {
-          gate: 4,
-          name: 'Bramka 4: Status Sumienia (CONSCIENCE_STATUS)',
-          score: conscienceScore,
-          decision: 'Jednolita moralność w życiu prywatnym i publicznym (Brak dwóch sumień)',
-        },
-        {
-          gate: 5,
-          name: 'Bramka 5: Podmiotowość Jednostki (PERSONALISM_INDEX)',
-          score: persScore,
-          decision: 'Personalizm — Osoba ludzka niezależnym podmiotem prawa i wolnej woli',
-        },
-      );
-    } else {
-      // Rozróżnienie cywilizacji monizmu świeckiego wyłącznie na podstawie profilu indeksów
-      const isCampRegime = (persScore >= 0 && persScore < 0.25) || (churchScore >= 0 && churchScore < 0.20 && persScore >= 0 && persScore < 0.30);
-      const isChinese = !isCampRegime && dualScore >= 0.05 && dualScore < 0.35 && churchScore >= 0.25 && conscienceScore >= 0.35 && persScore >= 0.35;
-
-      let b3Dec;
-      let b4Dec;
-      let b5Dec;
-
-      if (isChinese) {
-        primaryCiv = 'Chińska';
-        diag = 'Monizm Etykietalno-Rodowy (Konfucjanizm, kult przodków, aczasowość, prymat rodu)';
-        b3Dec = 'Areligijność / Kult Przodków i Rytuał Li (Cywilizacja Chińska)';
-        b4Dec = 'Etykieta i Konwenans Społeczny zamiast dogmatu sumienia';
-        b5Dec = 'Ustrój Rodowy — Jednostka podporządkowana ciągłości rodu i tradycji';
-      } else if (isCampRegime) {
-        primaryCiv = 'Turańska';
-        diag = 'Monizm Prawa Prywatnego Władcy (Ustrój obozowy, brak stabilnej własności)';
-        b3Dec = 'Monizm Władcy / Czysta Siła Fizyczna (Cywilizacja Turańska)';
-        b4Dec = 'Brak etyki w prawie — Decyduje bezwzględna wola wodza i dyscyplina';
-        b5Dec = 'Ustrój Obozowy — Człowiek zredukowany do żołnierza / narzędzia wodza';
-      } else {
-        primaryCiv = 'Bizantyńska';
-        diag = 'Monizm Prawa Publicznego (Cezaropapizm, biurokracja, dwoistość sumienia)';
-        b3Dec = 'Cezaropapizm / Podporządkowanie Religii Państwu (Bizantynizm)';
-        b4Dec = 'Dwoistość Sumienia — Etyka prywatna vs Racja Stanu';
-        b5Dec = 'Statolatria — Obywatel zredukowany do funkcji w machinie państwowej';
-      }
-
-      gateSteps.push(
-        {
-          gate: 3,
-          name: 'Bramka 3: Relacja Władza-Religia (CHURCH_INDEPENDENCE)',
-          score: churchScore,
-          decision: b3Dec,
-        },
-        {
-          gate: 4,
-          name: 'Bramka 4: Status Sumienia (CONSCIENCE_STATUS)',
-          score: conscienceScore,
-          decision: b4Dec,
-        },
-        {
-          gate: 5,
-          name: 'Bramka 5: Podmiotowość Jednostki (PERSONALISM_INDEX)',
-          score: persScore,
-          decision: b5Dec,
-        },
-      );
-    }
-  }
-
-  result.primary_civilization = primaryCiv;
-  result.civilization_diagnosis = diag;
-  result.mantis_gates = gateSteps;
+export function applyKonecznyClassifier(text, metrics, llmFacts) {
+  const result = { ...metrics };
+  const facts = M.resolveFacts(llmFacts || metrics.koneczny_facts, result, result.raw_ratings);
+  const cls = M.classify(facts);
+  result.civ_key = cls.key;
+  result.primary_civilization = cls.label_pl;
+  result.civilization_diagnosis = DIAGNOSES[cls.key] || '';
+  result.classification = { status: cls.status, path: cls.path, notes: cls.notes, model_version: M.MODEL.version };
+  result.koneczny_facts_resolved = facts;
+  result.civ_similarity = M.similarity(facts);
+  result.development_stage = M.developmentStage(facts);
+  result.dashboard_rows = M.dashboardRows(facts);
+  result.time_stage = M.timeStage(facts).stage;
+  result.mantis_gates = cls.path.map((p) => ({
+    gate: p.step,
+    name: `Krok ${p.step}: ${p.question_pl}`,
+    fact: p.fact,
+    answer: p.answer,
+    answer_label: M.answerLabel(p.answer, 'pl'),
+    origin: facts[p.fact] ? facts[p.fact].origin : 'none',
+    source: p.source,
+    decision: p.decision_pl,
+  }));
   return result;
 }
 
+/** Zgodność wsteczna: dawna nazwa (Mantis). Klasyfikuje według klucza 2.0. */
+export function applyMantisGates(text, metrics, llmFacts) {
+  return { ...applyKonecznyClassifier(text, metrics, llmFacts), mode: 'jmantis' };
+}

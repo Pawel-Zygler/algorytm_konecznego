@@ -6,6 +6,18 @@ Format opiera się na zasadach [Keep a Changelog](https://keepachangelog.com/pl/
 
 ## [Unreleased]
 
+### Metoda 2.0 (specyfikacja „Algorytm Konecznego 2.0 — metoda, audyt i specyfikacja”, 2026-12-01)
+- **Klucz Konecznego zamiast progów jednego indeksu**: cywilizację rozstrzyga 5 kroków z tabeli w *O wielości cywilizacji* (Kraków 1935, s. 234) na podstawie 13 pytań o fakty, na które model odpowiada z cytatem z tekstu. Gdy tekst milczy, krok bierze odpowiedź z indeksów (oznaczoną), a gdy i tego brak — „brak danych”. Statusy: określona, częściowa, mieszanina, nieokreślona. Wynik to klucz cywilizacji, nie dopasowanie podłańcuchów w etykiecie.
+- **Arabska jest cywilizacją niesakralną** (siły fizyczne → prawo prywatne → ustrój społeczny → poligamia, s. 234; sakralne tylko żydowska i bramińska, s. 208). Usunięto „Sakralna uniwersalistyczna”, „monizm sakralny” i „Umma” z opisu arabskiej.
+- **Jedno źródło reguł** `shared/koneczny_model.json` dla wtyczki i backendu (synchronizacja: `scripts/sync_koneczny_model.py`, wspólne przypadki testowe `tests/fixtures/koneczny_model_cases.json`).
+- **Kierunek wskaźników**: wskaźniki ujemne (np. `polygamy_exists`, `SINGLE_LAW_SOURCE`, `LEGAL_MONISM_PRESENCE`) są odwracane (1 − ocena) przed uśrednieniem; surowa ocena zostaje w `raw_score`.
+- **Wiersze 2–5 dashboardu** (prawo, religia, cele, rodzina) są mierzone osobnymi pytaniami o fakty, a nie przypisywane z wyniku sekcji 1; każdy może pokazać „brak danych”.
+- **Podobieństwo do modeli cywilizacji** (s. 234–237) zamiast spektrum sumującego się do 100% i stałych procentów.
+- **Kroki rozwoju** (ród → emancypacja rodziny → prawo publiczne → społeczeństwo → siły duchowe → naród) zamiast drabiny ze słowami kluczowymi; naprawiono błąd, w którym „RODOW” trafiało w „NARODOW”.
+- **Quincunx**: średnia geometryczna („iloczyn społeczny”, *Prawa dziejowe*, s. 121) z karą za sprzeczności i wymogiem min. 4/5 kategorii. **Generalia**: proporcja z dostępnych pojęć (min. 4/7). **Czas**: zwykła średnia bez wag, etap z pytania o fakt.
+- **Drzewka**: zakładka 1 pokazuje klucz s. 234 i ścieżkę analizowanego tekstu, ze stopką o tymczasowości systematyki (s. 211–213, 243–245); zakładka 4: „rodzaj, nie szczebel” (s. 218).
+- **Indeksy**: usunięto prywatną notatkę z `FAMILY_LAW_AUTONOMY_INDEX` pyt. 2, zdublowany `ORGANISM_MECHANISM_INDEX` w `SPIRIT_SUPREMACY_INDEX`, literówkę „Moraliść”; poprawiono `SACRALITY_INDEX` pyt. 8 (osobisty stosunek do Boga NIE jest cechą sakralną) i biegun 0.0 sakralności; poprawiono liczbę indeksów i pytań w README / DESIGN_DOC.
+
 ### Dodano (Added)
 - **„Dlaczego taki wynik?” — tooltip na hover przy wynikach dashboardu**: w aktywnej karcie każdej z 5 sekcji (cywilizacja, prawo, religia, cele, rodzina) jest mała ikona ⓘ. Po najechaniu (lub fokusie klawiaturą) pokazuje: regułę z wartościami (np. „Dualizm prawny 33% < 48% → monizm”, bramki Mantis z wynikami), natężenie cech, maks. 3 pytania z indeksów, które przesądziły (nazwa indeksu, numer pytania, treść pytania, ocena, skrócone uzasadnienie modelu) oraz 1 pytanie przemawiające przeciw. Sekcje religia/cele/rodzina uczciwie informują, że są regułą przypisania z sekcji 1, a nie osobnym pomiarem. Logika w `extension/services/whyTooltip.js`.
 - **Piramida testów Playwright**: projekty `unit` (bez przeglądarki), `integration` (Chromium bez wtyczki) i `chromium-extension` (e2e); skrypty `test:unit`, `test:integration`, `test:e2e:why`, `test:pyramid`; nowe kroki blokujące w CI. Zasady w `e2e/README.md`.

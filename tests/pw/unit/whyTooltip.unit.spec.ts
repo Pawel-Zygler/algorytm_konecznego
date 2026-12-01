@@ -87,9 +87,13 @@ test.describe('computeCivIntensity — wskaźnik przewodni', () => {
   test('wartości > 1 są przycinane do 100 pkt', () => {
     expect(Why.computeCivIntensity('latin', { dual: 1.7 }, [], 'pl').score).toBe(100);
   });
-  test('fallback: brak wskaźnika → udział w spektrum', () => {
-    const r = Why.computeCivIntensity('latin', { dual: -1 }, [{ key: 'latin', pct: 94 }], 'pl');
-    expect(r).toMatchObject({ score: 94, sourceKey: 'spectrum', source: 'udział w spektrum wpływów' });
+  test('2.0: podobieństwo do modelu ma pierwszeństwo przed wskaźnikiem przewodnim', () => {
+    const r = Why.computeCivIntensity('latin', { dual: 0.2 }, [{ key: 'latin', pct: 94 }], 'pl');
+    expect(r).toMatchObject({ score: 94, sourceKey: 'similarity', source: 'podobieństwo do modelu' });
+  });
+  test('2.0: bez podobieństwa dla tej cywilizacji → wskaźnik przewodni', () => {
+    const r = Why.computeCivIntensity('latin', { dual: 0.7 }, [{ key: 'byzantine', pct: 80 }], 'pl');
+    expect(r).toMatchObject({ score: 70, sourceKey: 'legal_dualism' });
   });
   test('bug: mieszanka cywilizacyjna nie miała gradientu → bierze najsilniejszy składnik spektrum', () => {
     const r = Why.computeCivIntensity('syncretic', {}, [{ key: 'latin', pct: 40 }, { key: 'byzantine', pct: 60 }], 'pl');
@@ -222,10 +226,15 @@ test.describe('collectEvidence + pickEvidence — odnośniki do pytań', () => {
 });
 
 test.describe('sectionRule — reguła z wartościami', () => {
-  test('cywilizacja z bramkami Mantis: każda bramka z wartością i decyzją', () => {
+  test('cywilizacja ze starymi bramkami (wynik sprzed 2.0): krok z wartością i decyzją', () => {
     const lines = Why.sectionRule('civ', 'latin', { mantisGates: polska.mantis_gates, primaryCivilization: 'Łacińska' }, 'pl');
-    expect(lines[0]).toMatch(/^Bramka 1 \(7%\) → /);
+    expect(lines[0]).toMatch(/^Bramka 1: .* \(7%\) → /);
     expect(lines.at(-1)).toBe('Wynik silnika: Łacińska');
+  });
+  test('2.0: kroki klucza Konecznego z odpowiedzią, pochodzeniem i źródłem', () => {
+    const gates = [{ gate: 1, name: 'Krok 1: Czy religia obejmuje całe prawo?', fact: 'religion_governs_all_law', answer: 'nie', origin: 'text', source: 'O wielości cywilizacji, s. 234', decision: 'cywilizacja niesakralna' }];
+    const lines = Why.sectionRule('civ', 'latin', { mantisGates: gates }, 'pl');
+    expect(lines[0]).toBe('Krok 1: Czy religia obejmuje całe prawo? = nie [z tekstu; O wielości cywilizacji, s. 234] → cywilizacja niesakralna');
   });
   test('cywilizacja bez bramek: progi 45% i 48%', () => {
     const lines = Why.sectionRule('civ', 'latin', { sacral: 0.07, dual: 0.7 }, 'pl');
@@ -239,12 +248,17 @@ test.describe('sectionRule — reguła z wartościami', () => {
     const lines = Why.sectionRule('civ', 'sacral', { sacral: 0.6, dual: 0.9 }, 'pl');
     expect(lines).toEqual(['Sakralność 60% ≥ 45% → ścieżka sakralna']);
   });
-  test('prawo: dualizm 33% < 48% → monizm', () => {
-    expect(Why.sectionRule('legal', 'monism_public', { dual: 0.33, civLabel: 'Bizantyńska' }, 'pl')[0]).toBe('Dualizm prawny 33% < 48% → monizm');
+  test('2.0 prawo: wiersz mierzony pytaniami o fakty; dualizm tylko pomocniczo', () => {
+    const lines = Why.sectionRule('legal', 'monism_public', { dual: 0.33, civLabel: 'Bizantyńska' }, 'pl');
+    expect(lines[0]).toContain('Wiersz mierzony pytaniami o fakty');
+    expect(lines).toContain('Pomocniczo: dualizm prawny 33%');
   });
-  test('rodzina/religia/cele: uczciwie mówi, że to reguła przypisania z sekcji 1', () => {
-    const lines = Why.sectionRule('fam', 'fam_full_emanc', { civLabel: 'Łacińska', sacral: 0.1 }, 'pl');
-    expect(lines.join(' ')).toContain('reguła przypisania, nie osobny pomiar');
+  test('2.0 rodzina/religia/cele: osobny pomiar, NIE reguła przypisania z sekcji 1', () => {
+    for (const key of ['fam', 'rel', 'goal']) {
+      const lines = Why.sectionRule(key, 'x', { civLabel: 'Łacińska', sacral: 0.1 }, 'pl').join(' ');
+      expect(lines).toContain('Wiersz mierzony osobnym pytaniem o fakt');
+      expect(lines).not.toContain('reguła przypisania');
+    }
   });
   test('EN: reguły po angielsku', () => {
     expect(Why.sectionRule('civ', 'latin', { sacral: 0.07, dual: 0.7 }, 'en')[1]).toBe('Legal dualism 70% ≥ 48% → Latin');

@@ -5,9 +5,10 @@ import re
 import logging
 import requests
 import json_repair
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from backend import config
 from backend import rag
+from backend import koneczny_model as km
 
 logger = logging.getLogger("backend.analyzer")
 
@@ -296,7 +297,10 @@ def calculate_koneczny_metrics(llm_data: Dict[str, Any]) -> Dict[str, Any]:
     Calculates indices by averaging their indicator scores.
     Ignores scores that are < 0 (which signify missing data).
     If all are missing, returns -1.0.
+    Wersja 2.0: wskaźniki o przeciwnym kierunku (np. polygamy_exists) są odwracane przed uśrednieniem.
     """
+    llm_data = km.apply_polarity(llm_data or {})
+
     def _calc_avg(category_key: str) -> float:
         category_data = llm_data.get(category_key, {})
         valid_vals = []
@@ -341,83 +345,44 @@ def calculate_koneczny_metrics(llm_data: Dict[str, Any]) -> Dict[str, Any]:
     ]
     valid_spirit = [s for s in spirit_scores if s >= 0]
     result["spirit_supremacy_score"] = round(sum(valid_spirit) / len(valid_spirit), 2) if valid_spirit else -1.0
-    # Calculate Generalia (Step 3) ethical coherence score
-    generalia_data = llm_data.get("generalia_scores", {})
-    gen_vals = []
-    for gen_info in generalia_data.values():
-        val = -1.0
-        if isinstance(gen_info, (int, float)):
-            val = float(gen_info)
-        elif isinstance(gen_info, dict):
-            val = float(gen_info.get("score", -1.0))
-        if val >= 0:
-            gen_vals.append(val)
-
-    if gen_vals:
-        coherence_sum = sum(gen_vals)
-        result["ethical_coherence_score"] = round(coherence_sum, 1)
-        if coherence_sum >= 6.0:
-            result["generalia_diagnosis"] = "Dominacja Szeregu Personalistycznego (Cywilizacja Łacińska)"
-            result["mixture_alert"] = False
-        elif coherence_sum <= 2.0:
-            result["generalia_diagnosis"] = "Dominacja Szeregu Gromadnościowego (cywilizacje niełacińskie w modelu Konecznego)"
-            result["mixture_alert"] = False
-        else:
-            result["generalia_diagnosis"] = "Niespójność norm etycznych (wg Konecznego: mieszanka cywilizacyjna)"
-            result["mixture_alert"] = True
-    else:
+    # Step 3: Generalia — dwa szeregi pojęć naczelnych (O ład w historii, s. 17–19).
+    # Odsetek z dostępnych pojęć (skala 0–7 dla zgodności), wymagane minimum danych.
+    gen_vals = [km.num(v) for v in (llm_data.get("generalia_scores", {}) or {}).values()]
+    gen_vals = [v for v in gen_vals if v >= 0]
+    gen = km.generalia(gen_vals)
+    result["generalia_concepts_used"] = gen["used"]
+    if gen["used"] == 0:
         result["ethical_coherence_score"] = -1.0
         result["generalia_diagnosis"] = "Brak danych generaliów"
         result["mixture_alert"] = False
-
-    # Calculate Step 4: Chyżość Historyczna (Wydajność Cywilizacyjna)
-    tm_scores = llm_data.get("time_mastery_scores", {})
-    def _get_tm_val(key: str) -> float:
-        v = tm_scores.get(key)
-        if isinstance(v, (int, float)): return float(v)
-        if isinstance(v, dict): return float(v.get("score", -1.0))
-        return -1.0
-
-    s_chronology = _get_tm_val("scientific_chronology")
-    s_tradition = _get_tm_val("active_critical_tradition")
-    s_surnames = _get_tm_val("hereditary_surnames")
-    s_cap = _get_tm_val("capitalization_of_time")
-
-    valid_tm_weights = []
-    w_sum = 0.0
-    if s_chronology >= 0:
-        w_sum += 0.2 * s_chronology
-        valid_tm_weights.append(0.2)
-    if s_tradition >= 0:
-        w_sum += 0.2 * s_tradition
-        valid_tm_weights.append(0.2)
-    if s_surnames >= 0:
-        w_sum += 0.3 * s_surnames
-        valid_tm_weights.append(0.3)
-    if s_cap >= 0:
-        w_sum += 0.3 * s_cap
-        valid_tm_weights.append(0.3)
-
-    if valid_tm_weights:
-        eff_score = round(w_sum / sum(valid_tm_weights), 2)
-        result["time_mastery_efficiency_score"] = eff_score
-        if eff_score >= 0.65:
-            result["time_mastery_efficiency_diagnosis"] = "Dominacja Cywilizacji Łacińskiej (Wysoka Chyżość Historyczna / Akumulacja Dorobku)"
-        elif eff_score >= 0.35:
-            result["time_mastery_efficiency_diagnosis"] = "Umiarkowana Wydajność Cywilizacyjna (Stan Synkretyczny / Mieszanka)"
-        else:
-            result["time_mastery_efficiency_diagnosis"] = "Niska Chyżość Historyczna (niski wskaźnik historyzmu)"
     else:
-        result["time_mastery_efficiency_score"] = result.get("time_mastery_history_score", -1.0)
-        eff_history = result.get("time_mastery_history_score", -1.0)
-        if eff_history >= 0.65:
-            result["time_mastery_efficiency_diagnosis"] = "Dominacja Cywilizacji Łacińskiej (Wysoka Chyżość Historyczna / Akumulacja Dorobku)"
-        elif eff_history >= 0.35:
-            result["time_mastery_efficiency_diagnosis"] = "Umiarkowana Wydajność Cywilizacyjna (Stan Synkretyczny / Mieszanka)"
-        elif eff_history >= 0:
-            result["time_mastery_efficiency_diagnosis"] = "Niska Chyżość Historyczna (niski wskaźnik historyzmu)"
+        result["ethical_coherence_score"] = km._round_half_up(gen["ratio"] * 7, 1)
+        if gen["series"] == "personalist":
+            result["generalia_diagnosis"] = "Dominacja Szeregu Personalistycznego (Cywilizacja Łacińska)"
+            result["mixture_alert"] = False
+        elif gen["series"] == "collectivist":
+            result["generalia_diagnosis"] = "Dominacja Szeregu Gromadnościowego (cywilizacje niełacińskie w modelu Konecznego)"
+            result["mixture_alert"] = False
+        elif gen["series"] == "both":
+            result["generalia_diagnosis"] = "Niespójność norm etycznych (wg Konecznego: mieszanka cywilizacyjna)"
+            result["mixture_alert"] = True
         else:
-            result["time_mastery_efficiency_diagnosis"] = "Brak danych dla Kroku 4"
+            result["generalia_diagnosis"] = f"Za mało danych generaliów ({gen['used']}/7 pojęć, wymagane 4)"
+            result["mixture_alert"] = False
+
+    # Step 4: Stosunek do czasu. Wynik = średnia indeksu (bez wag bez źródła).
+    # Stopień sekwencji czasomiernictwo → kalendarz → era → historyzm (O wielości, s. 214–218, 236)
+    # ustala klasyfikator z pytania faktowego time_stage.
+    tm_score = result.get("time_mastery_history_score", -1.0)
+    result["time_mastery_efficiency_score"] = km._round_half_up(tm_score, 2) if tm_score >= 0 else -1.0
+    if tm_score >= 0.65:
+        result["time_mastery_efficiency_diagnosis"] = "Wysoki wskaźnik historyzmu (dorobek pokoleń wykorzystywany świadomie)"
+    elif tm_score >= 0.35:
+        result["time_mastery_efficiency_diagnosis"] = "Umiarkowany wskaźnik historyzmu"
+    elif tm_score >= 0:
+        result["time_mastery_efficiency_diagnosis"] = "Niski wskaźnik historyzmu"
+    else:
+        result["time_mastery_efficiency_diagnosis"] = "Brak danych dla Kroku 4"
 
     # Calculate Step 5: QUINCUNX_COHERENCE_INDEX (Syntetyczna Współmierność Pięciomianu Bytu)
     q_data = llm_data.get("quincunx_scores", {})
@@ -474,34 +439,9 @@ def calculate_koneczny_metrics(llm_data: Dict[str, Any]) -> Dict[str, Any]:
         {k: v for k, v in q_data.items() if k in ["beauty_allegory_of_good", "full_artistic_freedom"]}
     ])
 
-    q_cats = [d_score, p_score, z_score, db_score, pi_score]
-    valid_q_cats = [c for c in q_cats if c >= 0]
-
-    if valid_q_cats:
-        num_cats = len(valid_q_cats)
-        if any(c == 0.0 for c in valid_q_cats):
-            geo_mean = 0.0
-        else:
-            prod = 1.0
-            for c in valid_q_cats:
-                prod *= c
-            geo_mean = prod ** (1.0 / float(num_cats))
-
-        import math
-        mean_val = sum(valid_q_cats) / float(num_cats)
-        variance = sum((c - mean_val) ** 2 for c in valid_q_cats) / float(num_cats) if num_cats > 1 else 0.0
-        std_dev = math.sqrt(variance)
-        consistency_factor = max(0.0, 1.0 - (std_dev / (mean_val if mean_val > 0 else 1.0)))
-
-        # Hegemony of Goodness Penalty: Goodness (D) must lead
-        other_max = max([c for idx, c in enumerate(q_cats) if idx != 0 and c >= 0], default=0.0)
-        hegemony_penalty = 1.0
-        if d_score >= 0 and other_max > d_score:
-            diff = other_max - d_score
-            hegemony_penalty = max(0.5, round(1.0 - (diff / 1.5), 2))
-
-        q_final = round(geo_mean * consistency_factor * hegemony_penalty, 2)
-        result["quincunx_coherence_score"] = q_final
+    q = km.quincunx({"good": d_score, "truth": p_score, "health": z_score, "prosperity": db_score, "beauty": pi_score})
+    if q["categories_used"] > 0:
+        result["quincunx_coherence_score"] = q["score"]
         result["quincunx_categories"] = {
             "good": round(d_score, 2),
             "truth": round(p_score, 2),
@@ -509,77 +449,71 @@ def calculate_koneczny_metrics(llm_data: Dict[str, Any]) -> Dict[str, Any]:
             "prosperity": round(db_score, 2),
             "beauty": round(pi_score, 2)
         }
-
-        sphere_note = f" (ocena z {num_cats}/5 sfer)" if num_cats < 5 else ""
-
-        if any(c <= 0.1 for c in valid_q_cats):
-            result["quincunx_diagnosis"] = f"Bardzo niski wynik w jednej ze sfer Pięciomianu{sphere_note}"
-        elif hegemony_penalty < 0.90:
+        result["quincunx_contradictions"] = q["contradictions"]
+        result["quincunx_categories_used"] = q["categories_used"]
+        n = q["categories_used"]
+        sphere_note = f" (ocena z {n}/5 sfer)" if n < 5 else ""
+        if not q["enough"]:
+            result["quincunx_diagnosis"] = f"Za mało sfer do diagnozy ({n}/5, wymagane 4)"
+        elif q["contradictions"]:
+            result["quincunx_diagnosis"] = f"Niewspółmierność sfer: sprzeczność w sferze {', '.join(QUINCUNX_SPHERE_PL.get(c, c) for c in q['contradictions'])} (wg Konecznego: mieszanka metod){sphere_note}"
+        elif q["hegemony_penalty"] < 0.90:
             result["quincunx_diagnosis"] = f"Przewaga innych sfer nad Etyką (wg Konecznego: zwichnięcie Pięciomianu){sphere_note}"
-        elif q_final >= 0.65 and consistency_factor >= 0.75:
-            if num_cats == 5:
-                result["quincunx_diagnosis"] = "PEŁNIA CYWILIZACJI ŁACIŃSKIEJ (Harmonia 5/5 sfer Pięciomianu pod przodownictwem Etyki)"
-            else:
-                result["quincunx_diagnosis"] = f"DOMINACJA NORMY ŁACIŃSKIEJ (Niepełny Pięciomian: {num_cats}/5 sfer w tekście)"
-        elif consistency_factor < 0.60 and num_cats > 1:
-            result["quincunx_diagnosis"] = f"Niewspółmierność sfer (wg Konecznego: mieszanka metod){sphere_note}"
+        elif q["score"] >= 0.65:
+            result["quincunx_diagnosis"] = ("Współmierność 5/5 sfer Pięciomianu pod przodownictwem Etyki (model łaciński)" if n == 5
+                                            else f"Współmierność sfer pod przodownictwem Etyki{sphere_note}")
         else:
             result["quincunx_diagnosis"] = f"Umiarkowana Współmierność Bytu{sphere_note}"
     else:
         result["quincunx_coherence_score"] = -1.0
         result["quincunx_diagnosis"] = "Brak danych dla Kroku 5 w tekście"
 
-    # Determine Primary Civilization according to Koneczny's Methodology
-    spirit_val = result.get("spirit_supremacy_score", -1.0)
-    sacral_val = result.get("sacrality_score", -1.0)
-    ethic_val = result.get("ethical_coherence_score", -1.0)
-
-    if sacral_val >= 0.5:
-        result["primary_civilization"] = "Sakralna (wariant nierozstrzygnięty)"
-        result["civilization_diagnosis"] = "Monizm Prawno-Religijny (Sakralizm)"
-    elif spirit_val >= 0.50 and (ethic_val < 0 or ethic_val >= 4.0):
-        result["primary_civilization"] = "Łacińska"
-        result["civilization_diagnosis"] = "Dominacja norm personalistycznych i dualizm prawny"
-    elif spirit_val >= 0 and spirit_val < 0.50:
-        if ethic_val >= 0 and ethic_val <= 3.0:
-            result["primary_civilization"] = "Bizantyńska / Turańska"
-            result["civilization_diagnosis"] = "Dominacja prawa publicznego/ustroju obozowego, monizm państwowy"
-        else:
-            result["primary_civilization"] = "Mieszanka cywilizacyjna"
-            result["civilization_diagnosis"] = "Stan synkretyczny (Niska supremacja ducha)"
-    else:
-        result["primary_civilization"] = "Mieszanka cywilizacyjna"
-        result["civilization_diagnosis"] = "Brak pełnej spójności cywilizacyjnej wedle metodyki Konecznego"
-
-    # Calculate Civilization Spectrum (Proporcje Wpływów Cywilizacyjnych)
-    s_val = max(0.0, spirit_val) if spirit_val >= 0 else 0.5
-    sac_val = max(0.0, sacral_val) if sacral_val >= 0 else 0.1
-    eth_val = max(0.0, ethic_val / 7.0) if ethic_val >= 0 else 0.5
-
-    lat_w = round((s_val * 0.45 + eth_val * 0.35 + (1.0 - sac_val) * 0.20) * 100)
-    biz_w = round((1.0 - s_val) * 60 + (1.0 - eth_val) * 20) if s_val < 0.5 else round((1.0 - eth_val) * 15)
-    tur_w = round((1.0 - s_val) * 35) if s_val < 0.4 else 5
-    arab_w = round(sac_val * 60) if sac_val >= 0.3 else 0
-    jew_w = round(sac_val * 35) if sac_val >= 0.3 else 0
-
-    chin_w = round((1.0 - sac_val) * 40 + (1.0 - s_val) * 30) if s_val < 0.45 and eth_val >= 0.35 else 0
-    tot_w = lat_w + biz_w + tur_w + chin_w + arab_w + jew_w or 100
-    spec = [
-        {"key": "latin", "label": "Łacińska", "color": "#6366f1", "pct": round((lat_w / tot_w) * 100)},
-        {"key": "byzantine", "label": "Bizantyńska", "color": "#0ea5e9", "pct": round((biz_w / tot_w) * 100)},
-        {"key": "turanian", "label": "Turańska", "color": "#14b8a6", "pct": round((tur_w / tot_w) * 100)},
-        {"key": "chinese", "label": "Chińska", "color": "#eab308", "pct": round((chin_w / tot_w) * 100)},
-        {"key": "arab", "label": "Sakralna uniwersalistyczna (wg K.: arabska)", "color": "#22c55e", "pct": round((arab_w / tot_w) * 100)},
-        {"key": "jewish", "label": "Sakralna wspólnotowo-rodowa (wg K.: żydowska)", "color": "#a855f7", "pct": round((jew_w / tot_w) * 100)}
-    ]
-    spec = [x for x in spec if x["pct"] > 0]
-    tot_pct = sum(x["pct"] for x in spec)
-    if spec and tot_pct != 100:
-        spec[0]["pct"] += (100 - tot_pct)
-
-    result["civilization_spectrum"] = spec
-
     result["raw_ratings"] = llm_data
+    # Klasyfikacja 2.0: jeden klucz dla wszystkich trybów (O wielości cywilizacji, s. 234).
+    apply_koneczny_classifier(result, llm_data.get("koneczny_facts"))
+    return result
+
+
+DIAGNOSES = {
+    "latin": "Supremacja sił duchowych, emancypacja rodziny, odrębne prawo publiczne podporządkowane etyce (O wielości, s. 234, 237)",
+    "byzantine": "Odrębne prawo publiczne nadrzędne wobec etyki, supremacja sił fizycznych (O wielości, s. 234, 237)",
+    "turanian": "Życie publiczne na prawie prywatnym wodza, ustrój obozowy (O wielości, s. 234, 237)",
+    "arab": "Życie publiczne na prawie prywatnym, ustrój społeczny, poligamia (O wielości, s. 234, 237)",
+    "chinese": "Życie publiczne na prawie prywatnym (rodowym), ustrój społeczny, połowiczna poligamia (O wielości, s. 234, 237)",
+    "jewish": "Religia stanowi całość prawa; wariant wspólnotowo-rodowy (O wielości, s. 208, 234)",
+    "brahmin": "Religia stanowi całość prawa; wariant kastowy (O wielości, s. 208, 234, 237)",
+    "sacral": "Religia stanowi całość prawa; wariant nierozstrzygnięty (brak danych albo wynik blisko progu)",
+    "mixed": "Odpowiedzi należą do różnych gałęzi klucza Konecznego (wg Konecznego: mieszanka)",
+    "undetermined": "Za mało danych w tekście, by przejść przez klucz klasyfikacji (O wielości, s. 234)",
+}
+
+
+QUINCUNX_SPHERE_PL = {"good": "Dobro", "truth": "Prawda", "health": "Zdrowie", "prosperity": "Dobrobyt", "beauty": "Piękno"}
+
+
+def apply_koneczny_classifier(result: Dict[str, Any], llm_facts: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Lustro applyKonecznyClassifier z extension/services/konecznyEngine.js (modyfikuje i zwraca result)."""
+    facts = km.resolve_facts(llm_facts, result, result.get("raw_ratings"))
+    cls = km.classify(facts)
+    result["civ_key"] = cls["key"]
+    result["primary_civilization"] = cls["label_pl"]
+    result["civilization_diagnosis"] = DIAGNOSES.get(cls["key"], "")
+    result["classification"] = {"status": cls["status"], "path": cls["path"], "notes": cls["notes"], "model_version": km.MODEL["version"]}
+    result["koneczny_facts_resolved"] = facts
+    result["civ_similarity"] = km.similarity(facts)
+    result["development_stage"] = km.development_stage(facts)
+    result["dashboard_rows"] = km.dashboard_rows(facts)
+    result["time_stage"] = km.time_stage(facts)
+    result["mantis_gates"] = [{
+        "gate": p["step"],
+        "name": f"Krok {p['step']}: {p['question_pl']}",
+        "fact": p["fact"],
+        "answer": p["answer"],
+        "answer_label": km.answer_label(p["answer"], "pl"),
+        "origin": facts.get(p["fact"], {}).get("origin", "none"),
+        "source": p["source"],
+        "decision": p["decision_pl"],
+    } for p in cls["path"]]
     return result
 
 
@@ -721,33 +655,17 @@ schema_9 = {
     ]
 }
 
-SACRAL_MARGIN = 0.02
-
-
-def _raw_sacral_subtype(sac: float, conscience: float, pers: float) -> str:
-    if conscience >= 0.35 and pers >= 0.40:
-        return "communal"
-    if sac >= 0.91 and 0.20 <= pers <= 0.25 and conscience >= 0.20:
-        return "caste"
-    return "universal"
+SACRAL_MARGIN = km.SACRAL_MARGIN
+SACRAL_THRESHOLD = km.SACRAL_THRESHOLD
 
 
 def classify_sacral_subtype(sac: float, conscience: float, pers: float) -> str:
-    """Zwraca 'communal' | 'caste' | 'universal' | 'undetermined'.
+    """Wariant sakralny z indeksów: 'communal' | 'caste' | 'none' | 'undetermined'.
 
-    'undetermined' gdy brakuje danych o sumieniu/personalizmie albo gdy przesunięcie
-    dowolnego wyniku o ±SACRAL_MARGIN zmienia rozstrzygnięcie (próg pewności).
+    Używany tylko, gdy model nie odpowiedział na pytanie faktowe sacral_variant.
+    'undetermined' przy braku danych albo gdy przesunięcie o ±SACRAL_MARGIN zmienia wynik.
     """
-    if conscience < 0 or pers < 0 or sac < 0:
-        return "undetermined"
-    base = _raw_sacral_subtype(sac, conscience, pers)
-    deltas = (-SACRAL_MARGIN, 0.0, SACRAL_MARGIN)
-    for ds in deltas:
-        for dc in deltas:
-            for dp in deltas:
-                if _raw_sacral_subtype(sac + ds, conscience + dc, pers + dp) != base:
-                    return "undetermined"
-    return base
+    return km.sacral_variant_from_scores(sac, conscience, pers)
 
 
 def analyze_sample_jmantis(text: str, api_key: str = None) -> Dict[str, Any]:
@@ -762,193 +680,11 @@ def analyze_sample_jmantis(text: str, api_key: str = None) -> Dict[str, Any]:
     - 6. public_morality (Totalność i Uniwersalizm Moralności)
     """
     mantis_indices = ["sacrality", "dualism", "church", "conscience_status", "personalism", "public_morality"]
+    # Klasyfikacja wykonywana jest w calculate_koneczny_metrics (klucz 2.0, wspólny dla wszystkich trybów).
     result = analyze_sample(text, api_key=api_key, target_indices=mantis_indices)
+    if "civ_key" not in result:
+        apply_koneczny_classifier(result, (result.get("raw_ratings") or {}).get("koneczny_facts"))
     result["mode"] = "jmantis"
-
-    sac_score = result.get("sacrality_score", -1.0)
-    dual_score = result.get("legal_dualism_score", -1.0)
-    church_score = result.get("church_independence_score", -1.0)
-    conscience_score = result.get("conscience_status_score", -1.0)
-    if conscience_score < 0 and "conscience_autonomous_score" in result:
-        conscience_score = result.get("conscience_autonomous_score", -1.0)
-    pers_score = result.get("personalism_score", -1.0)
-    pub_moral_score = result.get("public_morality_totality_score", -1.0)
-
-    # 1. BRAMKA 1: CZYSTE KRYTERIUM SAKRALNOŚCI
-    # Sakralność w metodzie Konecznego to stan, gdy prawo i ustrój są oparte na religijnym dogmacie/piśmie.
-    is_sacral = sac_score >= 0.40
-
-    gate_steps = []
-    gate_steps.append({
-        "gate": 1,
-        "name": "Bramka 1: Sakralność vs Świeckość (SACRALITY_INDEX)",
-        "score": sac_score,
-        "decision": "Ścieżka Sakralna (Monizm Prawno-Religijny)" if is_sacral else "Ścieżka Świecko-Rozumowa (Łacińska / Bizantyńska / Turańska)"
-    })
-
-    if is_sacral:
-        # ŚCIEŻKA SAKRALNA — wariant ustroju wyłącznie na podstawie profilu indeksów (bez słów kluczowych).
-        # Wynik opisuje typ ustroju; nazwa Konecznego jest tylko odniesieniem terminologicznym.
-        subtype = classify_sacral_subtype(sac_score, conscience_score, pers_score)
-
-        if subtype == "communal":
-            primary_civ = "Sakralna wspólnotowo-rodowa (wg Konecznego: żydowska)"
-            diag = "Monizm Prawno-Sakralny (prawo religijne reguluje życie codzienne wspólnoty, etyka rodowo-wspólnotowa)"
-            sub_type_decision = "Wariant wspólnotowo-rodowy (w terminologii Konecznego: cywilizacja żydowska)"
-            scope_decision = "Prawo religijne obowiązujące członków wspólnoty"
-            fam_decision = "Monogamia Rodowa i Prawo Majątkowe Rodu"
-        elif subtype == "caste":
-            primary_civ = "Sakralna kastowa (wg Konecznego: bramińska)"
-            diag = "Monizm Kastowo-Rytualny (podział stanowo-kastowy, prymat rytuału)"
-            sub_type_decision = "Wariant kastowo-rytualny (w terminologii Konecznego: cywilizacja bramińska)"
-            scope_decision = "Hierarchia Kastowa / Karma i Reinkarnacja"
-            fam_decision = "Ustrój Wielorodzinny"
-        elif subtype == "universal":
-            primary_civ = "Sakralna uniwersalistyczna (wg Konecznego: arabska)"
-            diag = "Monizm Prawno-Religijny (Teokracja, Szariat, ustrój obozowo-religijny)"
-            sub_type_decision = "Wariant uniwersalistyczny, teokratyczny (w terminologii Konecznego: cywilizacja arabska)"
-            scope_decision = "Powszechny Zasięg Prawa Sakralnego / Umma"
-            fam_decision = "Poligamia i Ustrój Obozowo-Religijny"
-        else:
-            primary_civ = "Sakralna (wariant nierozstrzygnięty)"
-            diag = "Monizm Prawno-Religijny: brak danych albo wyniki zbyt blisko progów, by wskazać wariant ustroju sakralnego."
-            sub_type_decision = "Wariant nierozstrzygnięty (brak danych lub wynik w pobliżu progu)"
-            scope_decision = "Nierozstrzygnięte"
-            fam_decision = "Nierozstrzygnięte"
-
-        gate_steps.append({
-            "gate": 2,
-            "name": "Bramka 2: Typ Monizmu Sakralnego",
-            "score": sac_score,
-            "decision": sub_type_decision
-        })
-        gate_steps.append({
-            "gate": 3,
-            "name": "Bramka 3: Zasięg Etyki Sakralnej (Umma vs Ród vs Kasty)",
-            "score": pub_moral_score,
-            "decision": scope_decision
-        })
-        gate_steps.append({
-            "gate": 4,
-            "name": "Bramka 4: Emancypacja Rodziny & Ustrój Małżeński",
-            "score": pers_score,
-            "decision": fam_decision
-        })
-        gate_steps.append({
-            "gate": 5,
-            "name": "Bramka 5: Weryfikacja Dualizmu Prawnego (LEGAL_DUALISM_INDEX)",
-            "score": dual_score,
-            "decision": "Całkowity brak dualizmu świeckiego — Czysty Monizm Teokratyczny" if dual_score < 0.35 else "Szczątkowy Dualizm"
-        })
-
-    elif dual_score < 0:
-        primary_civ = "Nieokreślona (Brak danych)"
-        diag = "Brak wystarczających danych o dualizmie prawnym i etyce w analizowanym fragmencie tekstu."
-        gate_steps.extend([
-            {
-                "gate": 2,
-                "name": "Bramka 2: Dualizm Prawny vs Monizm (LEGAL_DUALISM_INDEX)",
-                "score": dual_score,
-                "decision": "Brak danych w tekście (-1) — nie można rozstrzygnąć między Dualizmem a Monizmem"
-            },
-            {
-                "gate": 3,
-                "name": "Bramka 3: Relacja Władza-Religia (CHURCH_INDEPENDENCE)",
-                "score": church_score,
-                "decision": "Brak danych w tekście (-1)"
-            },
-            {
-                "gate": 4,
-                "name": "Bramka 4: Status Sumienia (CONSCIENCE_STATUS)",
-                "score": conscience_score,
-                "decision": "Brak danych w tekście (-1)"
-            },
-            {
-                "gate": 5,
-                "name": "Bramka 5: Podmiotowość Jednostki (PERSONALISM_INDEX)",
-                "score": pers_score,
-                "decision": "Brak danych w tekście (-1)"
-            },
-        ])
-    else:
-        # ŚCIEŻKA ŚWIECKO-ROZUMOWA (Łacińska vs Bizantyńska vs Turańska)
-        is_dual = dual_score >= 0.48
-
-        gate_steps.append({
-            "gate": 2,
-            "name": "Bramka 2: Dualizm Prawny vs Monizm (LEGAL_DUALISM_INDEX)",
-            "score": dual_score,
-            "decision": "Dualizm Prawny — Rozdział prawa prywatnego i publicznego (Łacińska)" if is_dual else "Monizm Prawny — Pochłonięcie prawa przez państwo lub władcę (Bizantyńska / Turańska)"
-        })
-
-        if is_dual:
-            primary_civ = "Łacińska"
-            diag = "Dominacja norm personalistycznych i dualizm prawny (Prymat etyki nad ustawą)"
-
-            gate_steps.append({
-                "gate": 3,
-                "name": "Bramka 3: Niezależność Religii od Państwa (CHURCH_INDEPENDENCE)",
-                "score": church_score,
-                "decision": "Autonomia Kościoła i Sumienia (Prymat Etyki nad Władzą)"
-            })
-            gate_steps.append({
-                "gate": 4,
-                "name": "Bramka 4: Status Sumienia (CONSCIENCE_STATUS)",
-                "score": conscience_score,
-                "decision": "Jednolita moralność w życiu prywatnym i publicznym (Brak dwóch sumień)"
-            })
-            gate_steps.append({
-                "gate": 5,
-                "name": "Bramka 5: Podmiotowość Jednostki (PERSONALISM_INDEX)",
-                "score": pers_score,
-                "decision": "Personalizm — Osoba ludzka niezależnym podmiotem prawa i wolnej woli"
-            })
-        else:
-            # Monizm: rozróżnienie Bizantynizm vs Turańszczyzna vs Chińska wyłącznie z indeksów
-            is_camp_regime = (pers_score >= 0 and pers_score < 0.25) or (church_score >= 0 and church_score < 0.20 and 0 <= pers_score < 0.30)
-            is_chinese = (not is_camp_regime) and 0.05 <= dual_score < 0.35 and church_score >= 0.25 and conscience_score >= 0.35 and pers_score >= 0.35
-
-            if is_chinese:
-                primary_civ = "Chińska"
-                diag = "Monizm Etykietalno-Rodowy (Konfucjanizm, kult przodków, aczasowość, prymat rodu)"
-                b3_dec = "Areligijność / Kult Przodków i Rytuał Li (Cywilizacja Chińska)"
-                b4_dec = "Etykieta i Konwenans Społeczny zamiast dogmatu sumienia"
-                b5_dec = "Ustrój Rodowy — Jednostka podporządkowana ciągłości rodu i tradycji"
-            elif is_camp_regime:
-                primary_civ = "Turańska"
-                diag = "Monizm Prawa Prywatnego Władcy (Ustrój obozowy, brak stabilnej własności)"
-                b3_dec = "Monizm Władcy / Czysta Siła Fizyczna (Cywilizacja Turańska)"
-                b4_dec = "Brak etyki w prawie — Decyduje bezwzględna wola wodza i dyscyplina"
-                b5_dec = "Ustrój Obozowy — Człowiek zredukowany do żołnierza / narzędzia wodza"
-            else:
-                primary_civ = "Bizantyńska"
-                diag = "Monizm Prawa Publicznego (Cezaropapizm, biurokracja, dwoistość sumienia)"
-                b3_dec = "Cezaropapizm / Podporządkowanie Religii Państwu (Bizantynizm)"
-                b4_dec = "Dwoistość Sumienia — Etyka prywatna vs Racja Stanu"
-                b5_dec = "Statolatria — Obywatel zredukowany do funkcji w machinie państwowej"
-
-            gate_steps.append({
-                "gate": 3,
-                "name": "Bramka 3: Relacja Władza-Religia (CHURCH_INDEPENDENCE)",
-                "score": church_score,
-                "decision": b3_dec
-            })
-            gate_steps.append({
-                "gate": 4,
-                "name": "Bramka 4: Status Sumienia (CONSCIENCE_STATUS)",
-                "score": conscience_score,
-                "decision": b4_dec
-            })
-            gate_steps.append({
-                "gate": 5,
-                "name": "Bramka 5: Podmiotowość Jednostki (PERSONALISM_INDEX)",
-                "score": pers_score,
-                "decision": b5_dec
-            })
-
-    result["primary_civilization"] = primary_civ
-    result["civilization_diagnosis"] = diag
-    result["mantis_gates"] = gate_steps
     return result
 
 def analyze_sample_lite(text: str, api_key: str = None) -> Dict[str, Any]:
@@ -964,7 +700,7 @@ def analyze_sample_lite(text: str, api_key: str = None) -> Dict[str, Any]:
     result["mode"] = "lite"
     return result
 
-def analyze_sample(text: str, api_key: str = None, target_indices: list = None) -> Dict[str, Any]:
+def analyze_sample(text: str, api_key: str = None, target_indices: list = None, include_facts: bool = True) -> Dict[str, Any]:
     """
     Wczytuje indeksy, konstruuje prompt, wysyła zapytanie do Gemini i kalkuluje wyniki Konecznego.
     """
@@ -2438,6 +2174,33 @@ Zwróć JSON."""
     if "morality" in target_indices: tasks.append((prompt_10, sys_inst_10, schema_10))
     if "public_morality" in target_indices: tasks.append((prompt_11, sys_inst_11, schema_11))
     if "administrative_responsibility" in target_indices: tasks.append((prompt_12, sys_inst_12, schema_12))
+
+    # Wersja 2.0: opis kierunku wskaźników (model ocenia OBECNOŚĆ zjawiska, silnik odwraca wynik)
+    # oraz pytania faktowe klasyfikatora (O wielości cywilizacji, s. 234) z jednego źródła reguł.
+    def _with_polarity(task):
+        prompt_txt, sys_instr, schema_obj = task
+        props = schema_obj.get("properties", {})
+        if len(props) == 1:
+            score_key = next(iter(props))
+            indicators = props[score_key].get("properties", {}).keys()
+            note = km.polarity_note(score_key, indicators)
+            if note:
+                prompt_txt = prompt_txt + "\n" + note
+        return (prompt_txt, sys_instr, schema_obj)
+
+    tasks = [_with_polarity(t) for t in tasks]
+    if include_facts:
+        sys_inst_facts = """Jesteś ekspertem historiozofii Feliksa Konecznego. Odpowiadasz na pytania o fakty instytucjonalne opisane w tekście. Każda odpowiedź musi wynikać z treści; gdy tekst nic o tym nie mówi, wybierz no_data."""
+        prompt_facts = f"""Odpowiedz na pytania o fakty instytucjonalne opisane w tekście.
+Do każdej odpowiedzi innej niż no_data podaj 1–3 krótkie dosłowne cytaty z tekstu (evidence_quotes).
+
+Pytania:
+{km.facts_prompt_list()}
+
+TEKST DO ANALIZY:
+{trimmed_text}
+Zwróć JSON."""
+        tasks.append((prompt_facts, sys_inst_facts, km.facts_response_schema()))
 
     llm_data = {}
     last_exception = None

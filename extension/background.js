@@ -5,7 +5,7 @@
 
 import { buildTasksForAnalysis } from './services/prompts.js';
 import { runTasksWithConcurrency, fetchPdfAsPart } from './services/geminiClient.js';
-import { calculateKonecznyMetrics, applyMantisGates } from './services/konecznyEngine.js';
+import { calculateKonecznyMetrics, applyKonecznyClassifier, normalizeLlmData } from './services/konecznyEngine.js';
 import { recordAndGetHistoryStats } from './services/historyStorage.js';
 
 async function handleAnalyzeText(payload, apiKey, onLog = null) {
@@ -38,15 +38,18 @@ async function handleAnalyzeText(payload, apiKey, onLog = null) {
   const llmData = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log);
 
   log('info', `Zebrano odpowiedzi dla ${Object.keys(llmData).length}/${tasks.length} sekcji. Liczę metryki Konecznego...`);
-  let result = calculateKonecznyMetrics(llmData);
+  // Wskaźniki o przeciwnym kierunku są odwracane; raw_ratings przechowuje wyniki po odwróceniu
+  // (pole raw_score zachowuje odpowiedź modelu).
+  const ratings = normalizeLlmData(llmData);
+  let result = calculateKonecznyMetrics(ratings);
+  result.raw_ratings = ratings;
 
-  if (!isPartial && (normalizedMode === 'mantis' || normalizedMode === 'jmantis')) {
-    result = applyMantisGates(text || title || '', result);
-  } else {
-    result.mode = normalizedMode;
+  if (!isPartial) {
+    // Jeden klasyfikator 2.0 dla wszystkich trybów (klucz Konecznego, O wielości cywilizacji, s. 234).
+    result = applyKonecznyClassifier(text || title || '', result, ratings.koneczny_facts);
   }
+  result.mode = normalizedMode === 'mantis' ? 'jmantis' : normalizedMode;
 
-  result.raw_ratings = llmData;
   result.history_stats = await recordAndGetHistoryStats(url, result.quincunx_coherence_score);
   result.source_url = url || '';
   result.title = title || '';

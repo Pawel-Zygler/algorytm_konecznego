@@ -1246,6 +1246,91 @@
           "Mecenat państwa i samorządów nad niezależnymi twórcami kultury"
         ]
       }
+    },
+    "koneczny_facts": {
+      "religion_governs_all_law": {
+        "answer": "no",
+        "evidence_quotes": [
+          "System prawny Polski opiera się na tradycji prawa kontynentalnego"
+        ],
+        "explanation": "Prawo świeckie, religia nie stanowi całości prawa."
+      },
+      "sacral_variant": {
+        "answer": "no_data",
+        "evidence_quotes": [],
+        "explanation": ""
+      },
+      "forces_supremacy": {
+        "answer": "spiritual",
+        "evidence_quotes": [
+          "istotną rolę odgrywają normy etyczne"
+        ],
+        "explanation": "Normy etyczne nad przymusem."
+      },
+      "family_emancipation": {
+        "answer": "yes",
+        "evidence_quotes": [
+          "instytucja rodziny monogamicznej"
+        ],
+        "explanation": "Rodzina jako samodzielna jednostka."
+      },
+      "marriage_form": {
+        "answer": "monogamy",
+        "evidence_quotes": [
+          "instytucja rodziny monogamicznej"
+        ],
+        "explanation": "Monogamia."
+      },
+      "public_law_separate": {
+        "answer": "yes",
+        "evidence_quotes": [
+          "z wyraźnym rozdziałem prawa prywatnego i publicznego"
+        ],
+        "explanation": "Dualizm prawny."
+      },
+      "public_law_under_ethics": {
+        "answer": "yes",
+        "evidence_quotes": [
+          "konstytucyjną ochroną wolności obywatelskich, własności prywatnej i godności osoby ludzkiej"
+        ],
+        "explanation": "Prawo publiczne związane etyką i godnością osoby."
+      },
+      "camp_order": {
+        "answer": "social",
+        "evidence_quotes": [
+          "samorządność terytorialna"
+        ],
+        "explanation": "Ustrój społeczny z samorządem."
+      },
+      "society_strata": {
+        "answer": "yes",
+        "evidence_quotes": [
+          "samorządność terytorialna"
+        ],
+        "explanation": "Społeczeństwo zróżnicowane, samorządne."
+      },
+      "nation": {
+        "answer": "no_data",
+        "evidence_quotes": [],
+        "explanation": ""
+      },
+      "religion_type": {
+        "answer": "no_data",
+        "evidence_quotes": [],
+        "explanation": ""
+      },
+      "society_goal": {
+        "answer": "no_data",
+        "evidence_quotes": [],
+        "explanation": ""
+      },
+      "time_stage": {
+        "answer": "historicism",
+        "evidence_quotes": [
+          "wielowiekowe dziedzictwo cywilizacji łacińskiej"
+        ],
+        "explanation": "Świadomość ciągłości dziejowej."
+      }
     }
   },
   "sacrality_score": 0.06923076923076923,
@@ -2519,6 +2604,91 @@
           "Festiwale teatralne, filmowe i muzyczne działające bez cenzury państwowej",
           "Mecenat państwa i samorządów nad niezależnymi twórcami kultury"
         ]
+      }
+    },
+    "koneczny_facts": {
+      "religion_governs_all_law": {
+        "answer": "no",
+        "evidence_quotes": [
+          "System prawny Polski opiera się na tradycji prawa kontynentalnego"
+        ],
+        "explanation": "Prawo świeckie, religia nie stanowi całości prawa."
+      },
+      "sacral_variant": {
+        "answer": "no_data",
+        "evidence_quotes": [],
+        "explanation": ""
+      },
+      "forces_supremacy": {
+        "answer": "spiritual",
+        "evidence_quotes": [
+          "istotną rolę odgrywają normy etyczne"
+        ],
+        "explanation": "Normy etyczne nad przymusem."
+      },
+      "family_emancipation": {
+        "answer": "yes",
+        "evidence_quotes": [
+          "instytucja rodziny monogamicznej"
+        ],
+        "explanation": "Rodzina jako samodzielna jednostka."
+      },
+      "marriage_form": {
+        "answer": "monogamy",
+        "evidence_quotes": [
+          "instytucja rodziny monogamicznej"
+        ],
+        "explanation": "Monogamia."
+      },
+      "public_law_separate": {
+        "answer": "yes",
+        "evidence_quotes": [
+          "z wyraźnym rozdziałem prawa prywatnego i publicznego"
+        ],
+        "explanation": "Dualizm prawny."
+      },
+      "public_law_under_ethics": {
+        "answer": "yes",
+        "evidence_quotes": [
+          "konstytucyjną ochroną wolności obywatelskich, własności prywatnej i godności osoby ludzkiej"
+        ],
+        "explanation": "Prawo publiczne związane etyką i godnością osoby."
+      },
+      "camp_order": {
+        "answer": "social",
+        "evidence_quotes": [
+          "samorządność terytorialna"
+        ],
+        "explanation": "Ustrój społeczny z samorządem."
+      },
+      "society_strata": {
+        "answer": "yes",
+        "evidence_quotes": [
+          "samorządność terytorialna"
+        ],
+        "explanation": "Społeczeństwo zróżnicowane, samorządne."
+      },
+      "nation": {
+        "answer": "no_data",
+        "evidence_quotes": [],
+        "explanation": ""
+      },
+      "religion_type": {
+        "answer": "no_data",
+        "evidence_quotes": [],
+        "explanation": ""
+      },
+      "society_goal": {
+        "answer": "no_data",
+        "evidence_quotes": [],
+        "explanation": ""
+      },
+      "time_stage": {
+        "answer": "historicism",
+        "evidence_quotes": [
+          "wielowiekowe dziedzictwo cywilizacji łacińskiej"
+        ],
+        "explanation": "Świadomość ciągłości dziejowej."
       }
     }
   },

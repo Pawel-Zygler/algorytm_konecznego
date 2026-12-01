@@ -114,17 +114,30 @@ def test_unchecked_generalia_returns_negative_coherence():
     assert result["generalia_diagnosis"] == "Brak danych generaliów"
 
 def test_quincunx_hegemony_penalty():
-    """Test 9: Verify Hegemony Penalty applies when Goodness is lower than material categories."""
+    """Test 9: Kara za brak prymatu Dobra, gdy Dobro jest niższe od sfer materialnych (bez sprzeczności)."""
     mock_data = {
-        "morality_supremacy_scores": {"ind1": {"score": 0.2}},  # Goodness D = 0.2
-        "truth_science_scores": {"ind1": {"score": 0.9}},        # Truth P = 0.9
-        "health_scores": {"ind1": {"score": 0.8}},               # Health Z = 0.8
-        "work_ethos_scores": {"ind1": {"score": 0.9}},           # Prosperity Db = 0.9
-        "beauty_art_scores": {"ind1": {"score": 0.8}}            # Beauty Pi = 0.8
+        "morality_supremacy_scores": {"ind1": {"score": 0.5}},  # Dobro = 0.5 (bez sprzeczności: > 0.2)
+        "truth_science_scores": {"ind1": {"score": 0.9}},
+        "health_scores": {"ind1": {"score": 0.8}},
+        "work_ethos_scores": {"ind1": {"score": 0.9}},
+        "beauty_art_scores": {"ind1": {"score": 0.8}}
     }
     result = calculate_koneczny_metrics(mock_data)
-    assert result["quincunx_categories"]["good"] == 0.2
+    assert result["quincunx_categories"]["good"] == 0.5
     assert "zwichnięcie Pięciomianu" in result["quincunx_diagnosis"]
+
+
+def test_quincunx_contradiction_penalty_2_0():
+    """2.0: sfera ≤ 0.2 przy innej ≥ 0.6 to sprzeczność (Prawa dziejowe, s. 163), nazwana po polsku."""
+    mock_data = {
+        "morality_supremacy_scores": {"ind1": {"score": 0.2}},
+        "truth_science_scores": {"ind1": {"score": 0.9}},
+        "health_scores": {"ind1": {"score": 0.8}},
+        "work_ethos_scores": {"ind1": {"score": 0.9}},
+        "beauty_art_scores": {"ind1": {"score": 0.8}}
+    }
+    result = calculate_koneczny_metrics(mock_data)
+    assert "sprzeczność w sferze Dobro" in result["quincunx_diagnosis"]
 
 def test_analysis_history_persistence():
     """Test 10: Verify saving analysis runs and calculating cumulative historical averages."""
@@ -252,18 +265,21 @@ def test_blacklisted_model_404_skipped(monkeypatch):
     res2 = analyzer.call_gemini_api("test", "sys", "key1", {})
     assert len([u for u in requested_urls if "gemini-3.6-flash" in u]) == 0
 
+def _facts(**answers):
+    """Odpowiedzi modelu na pytania o fakty (format zadania koneczny_facts)."""
+    return {k: {"answer": v, "evidence_quotes": [], "explanation": ""} for k, v in answers.items()}
+
 def test_analyze_sample_jmantis(monkeypatch):
-    """Test 17: Verify analyze_sample_jmantis uses 6 Pareto indices and constructs mantis_gates."""
+    """Test 17: Mantis pyta 6 indeksów + pytania o fakty i klasyfikuje kluczem Konecznego (s. 234)."""
     captured_indices = []
     def mock_analyze_sample(text, api_key=None, target_indices=None):
         captured_indices.extend(target_indices or [])
         return {
             "sacrality_score": 0.05,
             "legal_dualism_score": 0.90,
-            "church_independence_score": 0.85,
-            "conscience_status_score": 0.80,
-            "personalism_score": 0.90,
-            "public_morality_totality_score": 0.88
+            "raw_ratings": {"koneczny_facts": _facts(
+                religion_governs_all_law="no", forces_supremacy="spiritual", family_emancipation="yes",
+                public_law_separate="yes", public_law_under_ethics="yes")},
         }
 
     monkeypatch.setattr("backend.analyzer.analyze_sample", mock_analyze_sample)
@@ -271,11 +287,11 @@ def test_analyze_sample_jmantis(monkeypatch):
     res = analyzer.analyze_sample_jmantis("Tekst o personalizmie i prawie prywatnym.", api_key="test_key")
     assert res["mode"] == "jmantis"
     assert captured_indices == ["sacrality", "dualism", "church", "conscience_status", "personalism", "public_morality"]
+    assert res["civ_key"] == "latin"
     assert res["primary_civilization"] == "Łacińska"
-    assert "mantis_gates" in res
-    assert len(res["mantis_gates"]) >= 2
     assert res["mantis_gates"][0]["gate"] == 1
-    assert res["mantis_gates"][1]["gate"] == 2
+    assert res["mantis_gates"][0]["name"].startswith("Krok 1: ")
+    assert res["mantis_gates"][0]["origin"] == "text"
 
 def test_fastapi_mantis_endpoints_mock(monkeypatch):
     """Test 18: Verify /api/analyze/mantis and /api/analyze/jmantis endpoints."""
@@ -305,7 +321,8 @@ def test_fastapi_mantis_endpoints_mock(monkeypatch):
     assert res2.json()["mode"] == "jmantis"
 
 def test_analyze_sample_jmantis_taliban(monkeypatch):
-    """Test 19: Verify Taliban/Islamic text in jMantis gets classified as Arabska with 5 gates."""
+    """Test 19 (2.0): bez odpowiedzi o wariant sakralny i przy wysokiej sakralności → wariant nierozstrzygnięty,
+    a nie arabska: arabska jest niesakralna (O wielości cywilizacji, s. 208, 234)."""
     def mock_analyze_sample(text, api_key=None, target_indices=None):
         return {
             "sacrality_score": 0.95,
@@ -320,33 +337,40 @@ def test_analyze_sample_jmantis_taliban(monkeypatch):
 
     res = analyzer.analyze_sample_jmantis("Talibowie wprowadzają prawo szariatu w Afganistanie.", api_key="test_key")
     assert res["mode"] == "jmantis"
-    assert res["primary_civilization"] == "Sakralna uniwersalistyczna (wg Konecznego: arabska)"
+    assert res["civ_key"] == "sacral"
+    assert res["primary_civilization"] == "Sakralna (wariant nierozstrzygnięty)"
     assert res["mantis_gates"][0]["gate"] == 1
-    assert "Sakralna" in res["mantis_gates"][0]["decision"]
-    assert "uniwersalistyczny" in res["mantis_gates"][1]["decision"]
+    assert res["mantis_gates"][0]["origin"] == "indices"
+
+
+def test_analyze_sample_jmantis_arab_non_sacral(monkeypatch):
+    """2.0: arabska = niesakralna, siły fizyczne → prawo prywatne → ustrój społeczny → poligamia (s. 234)."""
+    def mock_analyze_sample(text, api_key=None, target_indices=None):
+        return {"sacrality_score": 0.6, "raw_ratings": {"koneczny_facts": _facts(
+            religion_governs_all_law="partly", forces_supremacy="physical", public_law_separate="no",
+            camp_order="social", marriage_form="polygamy")}}
+
+    monkeypatch.setattr("backend.analyzer.analyze_sample", mock_analyze_sample)
+    res = analyzer.analyze_sample_jmantis("Tekst.", api_key="test_key")
+    assert res["civ_key"] == "arab"
+    assert res["primary_civilization"] == "Arabska"
+    assert [g["fact"] for g in res["mantis_gates"]][-1] == "marriage_form"
 
 def test_analyze_sample_jmantis_chinese(monkeypatch):
-    """Test 20: Verify Chinese text in jMantis gets classified as Chińska with 5 gates."""
+    """Test 20 (2.0): chińska = prawo prywatne + ustrój społeczny + półpoligamia (s. 234, 237)."""
     def mock_analyze_sample(text, api_key=None, target_indices=None):
-        return {
-            "sacrality_score": 0.05,
-            "legal_dualism_score": 0.10,
-            "church_independence_score": 0.50,
-            "conscience_status_score": 0.50,
-            "personalism_score": 0.50,
-            "public_morality_totality_score": 0.30
-        }
+        return {"sacrality_score": 0.05, "raw_ratings": {"koneczny_facts": _facts(
+            religion_governs_all_law="no", forces_supremacy="physical", public_law_separate="no",
+            camp_order="social", marriage_form="half_polygamy")}}
 
     monkeypatch.setattr("backend.analyzer.analyze_sample", mock_analyze_sample)
 
     res = analyzer.analyze_sample_jmantis("Tekst o konfucjanizmie, kulcie przodków i etykiecie Li w Chinach.", api_key="test_key")
     assert res["mode"] == "jmantis"
+    assert res["civ_key"] == "chinese"
     assert "Chińska" in res["primary_civilization"]
-    assert "mantis_gates" in res
     assert len(res["mantis_gates"]) == 5
-    assert res["mantis_gates"][0]["gate"] == 1
-    assert "Świecko" in res["mantis_gates"][0]["decision"]
-    assert "Chińska" in res["mantis_gates"][2]["decision"]
+    assert res["classification"]["status"] == "determined"
 
 def test_pdf_download_headers_and_parsing(monkeypatch):
     """Test 21: Verify PDF download uses browser headers and parses extracted text."""
