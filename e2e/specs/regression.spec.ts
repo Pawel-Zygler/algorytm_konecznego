@@ -2,7 +2,7 @@ import { test, expect, mockHtmlFixture, mockAnalyzeFixture } from '../fixtures/e
 
 test.describe('Regression Suite: Zaawansowane Scenariusze Cywilizacyjne i Interfejsowe', () => {
 
-  test('Scenariusz 1: German Confederation - weryfikacja profilu bizantyńskiego, radaru Quincunx i interaktywnych popoverów cytatów', async ({ page }) => {
+  test('Scenariusz 1: German Confederation - weryfikacja profilu bizantyńskiego, radaru Quincunx i tooltipów „dlaczego taki wynik”', async ({ page }) => {
     // 1. Mockowanie strony Wikipedii i odpowiedzi backendu (/api/analyze)
     await mockHtmlFixture(page, 'https://en.wikipedia.org/wiki/German_Confederation', 'mock_german_confederation.html');
     await mockAnalyzeFixture(page, 'mock_german_confederation_result.json');
@@ -30,45 +30,26 @@ test.describe('Regression Suite: Zaawansowane Scenariusze Cywilizacyjne i Interf
     await expect(quincunxBox).toContainText('DOMINACJA');
     await expect(quincunxBox).toContainText('Bizantyńska');
 
-    // 6. Asercja przycisków informacyjnych (ℹ) w sekcjach analitycznych
-    const infoTriggers = dashboard.locator('.section-info-trigger');
-    await expect(infoTriggers.first()).toBeVisible({ timeout: 5000 });
-    await expect(dashboard.locator('.section-info-trigger[data-section="civ"]').first()).toBeVisible();
-    await expect(dashboard.locator('.section-info-trigger[data-section="legal"]').first()).toBeVisible();
-    await expect(dashboard.locator('.section-info-trigger[data-section="rel"]').first()).toBeVisible();
-    await expect(dashboard.locator('.section-info-trigger[data-section="goal"]').first()).toBeVisible();
-    await expect(dashboard.locator('.section-info-trigger[data-section="fam"]').first()).toBeVisible();
+    // 6. Stare przyciski „ℹ Info” / „Dlaczego ten wynik?” usunięte; w każdej z 5 sekcji jest ikona ⓘ z tooltipem
+    await expect(dashboard.locator('.section-info-trigger')).toHaveCount(0);
+    await expect(dashboard).not.toContainText('Dlaczego ten wynik?');
+    for (const sec of ['civ', 'legal', 'rel', 'goal', 'fam']) {
+      await expect(dashboard.locator(`.why-tip-trigger[data-why="${sec}"]`)).toHaveCount(1);
+    }
 
-    // 7. Test wywołania popovera dla Sekcji 1: Cywilizacja Bizantyńska (NotebookLM style cytaty)
-    const civChipInfoBtn = dashboard.locator('.chip-info-trigger[data-section="civ"]');
-    await expect(civChipInfoBtn).toBeVisible();
-    await civChipInfoBtn.click();
+    // 7. Hover na ⓘ w sekcji Prawo → reguła z wartością i odnośniki do pytań indeksu
+    const tooltip = page.locator('#koneczny-why-tooltip');
+    await dashboard.locator('.why-tip-trigger[data-why="legal"]').hover();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText('Monizm Prawa Publicznego');
+    await expect(tooltip).toContainText('Dualizm prawny 33% < 48% → monizm');
+    await expect(tooltip).toContainText('LEGAL_DUALISM_INDEX · pyt. 6');
+    await expect(tooltip).toContainText('Czy istnieje nieskrępowane prawo sprzeciwu (opozycji) wobec władzy?');
+    await expect(tooltip.locator('.why-evidence-counter')).toHaveCount(1);
 
-    const popover = page.locator('#koneczny-section-info-popover');
-    await expect(popover).toBeVisible({ timeout: 5000 });
-    await expect(popover).toContainText('Cywilizacja');
-    await expect(popover).toContainText('Bizantyńska');
-    await expect(popover).toContainText('Uzasadnienie klasyfikacji (Koneczny)');
-    await expect(popover).toContainText('2 przykłady z analizowanego tekstu (dowody)');
-
-    // Weryfikacja obecności dokładnie 2 ponumerowanych przykładów cytatów
-    const examples = popover.locator('.example-item');
-    await expect(examples).toHaveCount(2);
-    await expect(examples.nth(0).locator('.example-num')).toContainText('1');
-    await expect(examples.nth(1).locator('.example-num')).toContainText('2');
-
-    // 8. Test wywołania popovera dla innej sekcji (Prawo)
-    const legalHeaderInfoBtn = dashboard.locator('.header-info-trigger[data-section="legal"]');
-    await legalHeaderInfoBtn.click();
-    await expect(popover).toBeVisible();
-    await expect(popover).toContainText('Prawo');
-    await expect(popover).toContainText('Monizm Prawa Publicznego');
-    await expect(popover.locator('.example-item')).toHaveCount(2);
-
-    // 9. Zamknięcie popovera przyciskiem ✕
-    const closePopoverBtn = popover.locator('.popover-close-btn');
-    await closePopoverBtn.click();
-    await expect(popover).not.toBeVisible();
+    // 8. Zjechanie kursorem chowa tooltip
+    await page.mouse.move(5, 5);
+    await expect(tooltip).toBeHidden();
   });
 
   test('Scenariusz 2: Weryfikacja zaawansowanej nawigacji po 5 zakładkach systematyki i relacji do czasu', async ({ page }) => {

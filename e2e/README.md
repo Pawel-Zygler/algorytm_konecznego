@@ -1,5 +1,26 @@
 # Algorytm Konecznego – Playwright E2E Automation Framework
 
+## Piramida testów (wersja 2.0)
+
+| Poziom | Gdzie | Ile | Co sprawdza | Uruchomienie |
+| :--- | :--- | :--- | :--- | :--- |
+| **Unit** (podstawa) | `tests/pw/unit/*.unit.spec.ts` | dużo, milisekundy | czyste funkcje (`extension/services/*.js`) i reguły kodu (np. „stare przyciski info nie wracają”) | `npm run test:unit` |
+| **Integration** (środek) | `tests/pw/integration/*.int.spec.ts` | średnio | moduł + DOM + CSS w prawdziwym Chromium, bez wtyczki (hover, focus, pozycjonowanie, gradient) | `npm run test:integration` |
+| **E2E** (szczyt) | `e2e/specs/*.spec.ts` | mało | wtyczka załadowana w Chromium, zamockowane `/api/analyze` | `npm run test:smoke`, `npm run test:e2e:why` |
+
+Całość od dołu: `npm run test:pyramid` (lub `make test-pyramid`). Testy w Pythonie (`pytest tests/unit`) dalej pokrywają backend.
+
+### Zasady
+1. **Każda funkcja ma nowy test** — logikę wydzielamy do czystego modułu w `extension/services/` i pokrywamy testem unit; zachowanie w DOM testem integration; jeden scenariusz użytkownika testem e2e.
+2. **Każdy bug = nowy test albo reguła** — nazwa testu zaczyna się od `bug:` (np. „bug: aktywna karta poza przewijanym rzędem”). Reguły kodu (statyczne) są w `tests/pw/unit/dashboardRules.unit.spec.ts`.
+3. **Testy pozytywne i negatywne** — każdy blok ma przypadki z prefiksem `negatywny:` (brak danych, `-1`, złe wejście, XSS).
+4. **Znany, nienaprawiony bug** — test z `test.fail()` i opisem; gdy ktoś go naprawi, test zrobi się czerwony i trzeba zdjąć oznaczenie.
+
+### Uruchamianie lokalnie bez `playwright install`
+`PW_CHROMIUM_PATH=/ścieżka/do/chromium` wskazuje własną binarkę, `PW_HEADLESS=1` uruchamia wtyczkę bez okna, `PW_NO_VIDEO=1` wyłącza nagrywanie wideo (gdy brak ffmpeg).
+
+---
+
 Kompleksowy framework testów automatycznych End-to-End dla wtyczki Chromium i Dashboardu **Algorytmu Konecznego** napisany w TypeScript w oparciu o silnik Playwright.
 
 Zaprojektowany według 4 fundamentalnych filarów inżynierii testów automatycznych:

@@ -1,4 +1,4 @@
-.PHONY: start run stop test test-smoke test-regression test-resume test-repeat test-ui test-debug test-trace test-logs test-api-logs test-report test-e2e test-all
+.PHONY: test-unit-pw test-integration test-pyramid start run stop test test-smoke test-regression test-resume test-repeat test-ui test-debug test-trace test-logs test-api-logs test-report test-e2e test-all
 
 start:
 	@echo "🏛️ Uruchamianie backendu Algorytmu Konecznego na porcie 8005..."
@@ -67,3 +67,15 @@ test-all: test test-smoke
 	@echo "✅ Wszystkie testy (Unit + Playwright Smoke) zakończone sukcesem!"
 
 
+
+test-unit-pw:
+	@echo "🧱 Playwright Unit (podstawa piramidy, bez przeglądarki)..."
+	@npm run test:unit
+
+test-integration:
+	@echo "🧩 Playwright Integration (moduły + DOM w Chromium)..."
+	@npm run test:integration
+
+test-pyramid:
+	@echo "🔺 Piramida testów: unit → integration → e2e..."
+	@npm run test:pyramid
