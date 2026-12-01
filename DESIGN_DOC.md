@@ -46,9 +46,9 @@ Przetwarzanie tekstu w silniku analitycznym realizowane jest według założeń 
 ```mermaid
 flowchart LR
     Input([📄 Tekst Źródłowy]) --> ModeSelect{Wybór Profilu Silnika}
-    ModeSelect -->|Mantis Pareto 80/20| MantisFlow[🦗 Mantis: 6 Bramek Decyzyjnych\nInformation Gain Pipeline]
+    ModeSelect -->|Mantis Pareto 80/20| MantisFlow[🦗 Mantis: klucz Konecznego s. 234\n13 pytań o fakty + 6 indeksów]
     ModeSelect -->|Lite Szybka Eksploracja| LiteFlow[⚡ Lite: 4 Kroki Główne\nNiskotokenowa orientacja]
-    ModeSelect -->|Full Pełna Synteza| FullFlow[🏛️ Full: 5 Kroków Indukcji\n27 Indeksów / 352 Kryteria]
+    ModeSelect -->|Full Pełna Synteza| FullFlow[🏛️ Full: 5 Kroków Indukcji\n25 Indeksów + 13 Pytań o Fakty]
     MantisFlow --> Synthesis[Synteza Dziejowa & Dashboard UI]
     LiteFlow --> Synthesis
     FullFlow --> Synthesis
@@ -61,53 +61,34 @@ flowchart LR
 #### 1. 🦗 Wersja Mantis (Drapieżna Modliszka Decyzyjna — Reguła Pareto 80/20)
 *Mantis* to ultra-precyzyjny silnik klasyfikacji o najwyższej efektywności zasobowej. Zamiast analizować wszystkie indeksy naraz, wykorzystuje Zasadę Pareto: **20% kluczowych indeksów rozstrzyga ponad 80% przypadków**, redukując zapytania LLM o ~75% i eliminując ryzyko przekroczenia limitów tokenów/minutę (RPM).
 
-Proces przebiega w sekwencji 6 logicznych bramek decyzyjnych (*Information Gain Decision Gates*):
+**Klasyfikacja 2.0 (wszystkie tryby): klucz Konecznego.** Od wersji 2.0 cywilizację rozstrzyga nie próg pojedynczego indeksu, lecz odpowiedzi modelu na 13 pytań o fakty (z cytatem z tekstu), ułożone tak jak tabela Konecznego (*O wielości cywilizacji*, Kraków 1935, s. 234). Jedno źródło reguł: `shared/koneczny_model.json` (wtyczka: `extension/services/konecznyModel.js`, backend: `backend/koneczny_model.py`; zgodność sprawdza wspólny zestaw przypadków `tests/fixtures/koneczny_model_cases.json`). Gdy tekst nie odpowiada na pytanie, krok bierze odpowiedź z indeksów (oznaczoną „z indeksów”), a gdy i tego brak — „brak danych”.
 
-1. **Bramka 1: `SACRALITY_INDEX` (Sakralność vs Świeckość)**:
-   - *Próg rozstrzygnięcia:* `score >= 0.40`.
-   - *Ścieżka Sakralna:* Prawo i ustrój są ufundowane na religijnym dogmacie/piśmie świętym (przejście do Bramki 6: warianty sakralne — uniwersalistyczny, wspólnotowo-rodowy, kastowy; w terminologii Konecznego: arabska, żydowska, bramińska).
-   - *Ścieżka Świecko-Rozumowa:* Prawo i moralność są stanowione i interpretowane przez rozum ludzki (przejście do Bramki 2: cywilizacje Łacińska, Bizantyńska, Turańska, Chińska).
-2. **Bramka 2: `LEGAL_DUALISM_INDEX` (Dualizm vs Monizm Prawa)**:
-   - *Skalpel Cywilizacji Łacińskiej:* Weryfikuje autonomię prawa prywatnego wobec publicznego oraz nadrzędność normy moralnej nad wolą państwa.
-   - Jeśli wykryto dualizm prawny (`score >= 0.40`) &rarr; jednoznaczna kwalifikacja: **CYWILIZACJA ŁACIŃSKA**.
-   - W razie monizmu prawnego (państwo pochłania sferę prywatną) &rarr; przejście do Bramki 3.
-3. **Bramka 3: `CHURCH_INDEPENDENCE_INDEX` (Niezależność Kościoła / Relacja Władza-Religia-Duch)**:
-   - *Cezaropapizm / Etatyzm:* Władza państwowa podporządkowuje sobie hierarchię kościelną i czyni z religii narzędzie administracji &rarr; przejście do Bramki 4 (Bizancjum).
-   - *Monizm Siły / Wodza:* Władca jest właścicielem całego terytorium i ludności, brak stabilnego prawa prywatnego &rarr; przejście do Bramki 5 (Turan).
-   - *Areligijność / Kult Przodków:* Ustrój rodowy (klanowy), konfucjański rytuał *Li* i etykieta zastępująca prawo &rarr; **CYWILIZACJA CHIŃSKA**.
-4. **Bramka 4: `CONSCIENCE_STATUS_INDEX` (Status Sumienia — Dwoistość vs Jedność)**:
-   - Wykrywa rozdwojenie etyki: sumienie obowiązuje w życiu prywatnym, lecz zostaje zawieszone w działalności państwowej na rzecz „racji stanu” i statolatrii &rarr; **CYWILIZACJA BIZANTYŃSKA**.
-5. **Bramka 5: `PERSONALISM_INDEX` (Podmiotowość Jednostki vs Ustrój Obozowy)**:
-   - Wykrywa redukcję człowieka do roli żołnierza/narzędzia w rękach wodza, ustrój obozowy oraz brak stabilnej własności ziemskiej &rarr; **CYWILIZACJA TURAŃSKA**.
-6. **Bramka 6: `PUBLIC_MORALITY_TOTALITY_INDEX` (Uniwersalizm vs Etyka Rodowo-Wspólnotowa na Ścieżce Sakralnej)**:
-   - *Wariant uniwersalistyczny:* Prawo religijne obowiązuje jednakowo każdego wyznawcę, teokracja &rarr; **Sakralna uniwersalistyczna** (wg Konecznego: arabska).
-   - *Wariant wspólnotowo-rodowy:* Prawo religijne obowiązuje przede wszystkim członków wspólnoty &rarr; **Sakralna wspólnotowo-rodowa** (wg Konecznego: żydowska).
-   - *Wariant kastowy:* Porządek oparty na podziale stanowo-kastowym i rytuale &rarr; **Sakralna kastowa** (wg Konecznego: bramińska).
-   - *Próg pewności:* przy braku danych o sumieniu/personalizmie albo gdy przesunięcie dowolnego wyniku o ±0.02 zmienia rozstrzygnięcie &rarr; **Sakralna (wariant nierozstrzygnięty)**. Klasyfikacja nie używa słów kluczowych z tekstu.
-   - Nazwy cywilizacji są terminami teorii Konecznego i opisują typ ustroju prawnego, nie współczesne narody ani wyznawców religii.
+1. **Krok 1: czy religia obejmuje całe prawo?** Sakralne są tylko dwie cywilizacje (s. 208): **żydowska** (prawo całej wspólnoty) i **bramińska** (kasty). Bez rozstrzygnięcia wariantu → „Sakralna (wariant nierozstrzygnięty)”. Próg indeksu sakralności dla odpowiedzi z indeksów: 0.45 ± 0.02.
+2. **Krok 2: supremacja sił duchowych czy fizycznych?** Siły duchowe → **łacińska**, pod warunkami koniecznymi: emancypacja rodziny, odrębne prawo publiczne, prawo publiczne pod etyką.
+3. **Krok 3: prawo publiczne odrębne czy wywiedzione z prywatnego?** Odrębne → **bizantyńska**.
+4. **Krok 4: ustrój obozowy czy społeczny?** Obozowy → **turańska**.
+5. **Krok 5: forma małżeństwa.** Poligamia → **arabska** (cywilizacja NIESAKRALNA w kluczu Konecznego, s. 234); półpoligamia → **chińska**.
+
+Statusy: określona, częściowa (brak części odpowiedzi), mieszanina (odpowiedzi wskazują różne cywilizacje), nieokreślona. Nazwy cywilizacji są terminami teorii Konecznego i opisują metodę ustroju życia zbiorowego, nie współczesne narody ani wyznawców religii. Sam Koneczny nazywa tę systematykę tymczasową („próbowanie systematyki”, s. 211–213, 243–245).
+
+Tryb Mantis różni się od Full tylko liczbą indeksów zadawanych modelowi (mniej zapytań); klucz i pytania o fakty są te same.
 
 ```mermaid
 flowchart TD
-    Start([📄 Cały Kosmos Tekstu]) --> B1{1. Sakralność vs Świeckość\nSACRALITY_INDEX}
-    
-    B1 -- "Wysoka (>= 0.40)\nŚcieżka Sakralna" --> B6{6. Moralność Publiczna\nPUBLIC_MORALITY_TOTALITY}
-    B1 -- "Niska (< 0.40)\nŚcieżka Świecko-Rozumowa" --> B2{2. Dualizm Prawny\nLEGAL_DUALISM_INDEX}
-    
-    B2 -- "Dualizm Prawny\nPrymat Etyki nad Prawem" --> CivLatin["CYWILIZACJA ŁACIŃSKA\n(Autonomia prawa prywatnego, wolność, sumienie)"]
-    B2 -- "Monizm Prawny\nWładza pochłania prawo prywatne" --> B3{3. Relacja Władza-Religia-Duch\nCHURCH_INDEPENDENCE}
-    
-    B3 -- "Cezaropapizm / Etatyzm\nBiurokracja Państwowa" --> B4{4. Status Sumienia\nCONSCIENCE_STATUS}
-    B3 -- "Monizm Siły / Wodza\nWładca właścicielem wszystkiego" --> B5{5. Podmiotowość Jednostki\nPERSONALISM_INDEX}
-    B3 -- "Areligijność / Kult Przodków\nUstrój Rodowy i Konfucjanizm" --> CivChina["CYWILIZACJA CHIŃSKA\n(Monizm Etykietalno-Rodowy / Rytuał Li)"]
-    
-    B4 -- "Dwoistość Sumienia\n(Etyka prywatna vs racja stanu)" --> CivByz["CYWILIZACJA BIZANTYŃSKA\n(Monizm Prawa Publicznego / Etatyzm)"]
-    
-    B5 -- "Ustrój Obozowy / Brak Własności\nWładza wodza jako źródło prawa" --> CivTur["CYWILIZACJA TURAŃSKA\n(Monizm Prawa Prywatnego Władcy)"]
-    
-    B6 -- "Monizm Prawa Sakralnego (Umma)\nTeokracja powszechna" --> CivArab["SAKRALNA UNIWERSALISTYCZNA\n(wg Konecznego: arabska)"]
-    B6 -- "Prawo sakralne wspólnoty" --> CivJew["SAKRALNA WSPÓLNOTOWO-RODOWA\n(wg Konecznego: żydowska)"]
-    B6 -- "Podział kastowy" --> CivBra["SAKRALNA KASTOWA\n(wg Konecznego: bramińska)"]
-    B6 -- "Brak danych / blisko progu" --> CivUnd["SAKRALNA\n(wariant nierozstrzygnięty)"]
+    Start([Tekst]) --> K1{1. Religia obejmuje całe prawo?}
+    K1 -- "tak" --> KV{wariant}
+    KV -- "wspólnota" --> CivJew["ŻYDOWSKA"]
+    KV -- "kasty" --> CivBra["BRAMIŃSKA"]
+    KV -- "brak danych" --> CivSac["SAKRALNA (wariant nierozstrzygnięty)"]
+    K1 -- "nie" --> K2{2. Supremacja sił}
+    K2 -- "duchowych" --> CivLatin["ŁACIŃSKA"]
+    K2 -- "fizycznych" --> K3{3. Prawo publiczne}
+    K3 -- "odrębne" --> CivByz["BIZANTYŃSKA"]
+    K3 -- "z prawa prywatnego" --> K4{4. Ustrój}
+    K4 -- "obozowy" --> CivTur["TURAŃSKA"]
+    K4 -- "społeczny" --> K5{5. Forma małżeństwa}
+    K5 -- "poligamia" --> CivArab["ARABSKA"]
+    K5 -- "półpoligamia" --> CivChina["CHIŃSKA"]
 ```
 
 ---
@@ -122,7 +103,7 @@ Tryb dedykowany natychmiastowej orientacji w profilu tekstu. Łączy analizę 4 
 
 ---
 
-#### 3. 🏛️ Wersja Full (Pełna Synteza Historiozoficzna — 5 Kroków Indukcji, 27 Indeksów, 352 Kryteria)
+#### 3. 🏛️ Wersja Full (Pełna Synteza Historiozoficzna — 5 Kroków Indukcji, 25 Indeksów, 13 Pytań o Fakty)
 Kompletne cyfrowe odwzorowanie całokształtu dorobku Feliksa Konecznego. Obejmuje 5 kolejnych kroków indukcyjnych:
 
 ```mermaid
@@ -221,7 +202,7 @@ Poniższa tabela przedstawia, jak algorytm odwzorowuje typy ustroju z teorii Kon
 | **Łacińska** | Wysoka (>50%) | Niska (<30%) | **Dualizm prawny** (prywatne + publiczne) | Religia niezależna od państwa | Monogamia, własność indywidualna | Historyzm, era liniowa |
 | **Bizantyńska** | Niska (<45%) | Niska | **Monizm prawa publicznego** | Religia powiązana z państwem | Rodzina regulowana przez administrację | Era, prawo stanowione |
 | **Turańska** | Bardzo niska (<30%) | Niska | **Monizm prawa prywatnego władcy** | Religia poza porządkiem prawnym | Ustrój obozowy | Czas bieżący |
-| **Sakralna uniwersalistyczna** (arabska) | Średnia/Niska | Bardzo wysoka (>60%) | **Monizm sakralny**, zasięg powszechny | Prawo religijne = prawo państwowe | Prawo rodzinne wynika z prawa religijnego | Era religijna |
+| **Arabska** (niesakralna, s. 234) | Niska (siły fizyczne) | Niska | **Prawo publiczne wywiedzione z prywatnego**, ustrój społeczny | Władza poddana zwierzchnictwu Koranu | Poligamia, ustrój rodowy | Era |
 | **Sakralna wspólnotowo-rodowa** (żydowska) | — | Wysoka (>50%) | **Monizm prawno-sakralny**, zasięg wspólnotowy | Prawo religijne wspólnoty | Tradycja rodowa | Kalendarz religijny |
 | **Sakralna kastowa** (bramińska) | Niska | Wysoka | **Monizm kastowo-rytualny** | Porządek kastowy | Ustrój rodowo-wielorodzinny | Czas cykliczny |
 | **Chińska** | Niska | Niska | **Monizm etykietalno-rodowy** | Kult przodków, rytuał | Ustrój rodowy | Czas cykliczny |
@@ -346,14 +327,14 @@ Dane zawarte w obiekcie eksportu zasilają poszczególne panele wizualne nakład
      - **Poziom 06: Naród** – dobrowolne zrzeszenie nadrzędne złączone wspólnym etosem i kulturą duchową.
 4. **Matryca Czwórmianu Ustrojowego i Klasyfikacji Cywilizacyjnej (Interaktywne Przyciski Info ℹ️)**:
    - Każda z 5 sekcji dashboardu posiada dedykowany przycisk `ℹ Info` na aktywnym chipie wyniku oraz w nagłówku sekcji (`ℹ Dlaczego ten wynik?`):
-     - **Sekcja 1: Cywilizacja** (`civ`): Łacińska, Bizantyńska, Turańska, Chińska, Sakralna uniwersalistyczna / wspólnotowo-rodowa / kastowa / nierozstrzygnięta (wg Konecznego: arabska, żydowska, bramińska), Mieszanka cywilizacyjna.
+     - **Sekcja 1: Cywilizacja** (`civ`): Łacińska, Bizantyńska, Turańska, Chińska, Arabska, Żydowska, Bramińska, Sakralna (wariant nierozstrzygnięty), Nieokreślona, Mieszanina cywilizacyjna — rozstrzygane kluczem Konecznego (s. 234).
      - **Sekcja 2: Prawo** (`legal`): `Dualizm Prawny` vs `Monizm Prawa Publicznego` (państwowy) vs `Monizm Prawa Prywatnego` (władcy) vs `Monizm Sakralny`.
      - **Sekcja 3: Religia** (`rel`): `Uniwersalna (Etyczna)` vs `Plemienna / Narodowa` vs `Państwowa / Sakralna` vs `Kastowa` vs `Areligijność / Świeckość`.
      - **Sekcja 4: Cele Społeczeństwa** (`goal`): `Spoza Walki o Byt (Naród & Osoba)` vs `Walka o Byt (Ustrój Obozowy)` vs `Machina Państwowa (Biurokracja)` vs `Formalizm / Rytuał` vs `Kultywowanie Rodu`.
      - **Sekcja 5: Emancypacja Rodziny** (`fam`): `Pełna Emancypacja (Monogamia i Własność Indywidualna)` vs `Klany Rodowe` vs `Poligamia / Brak Emancypacji` vs `Statolatria / Kolektywizm`.
    - **Interaktywny Popover Analityczny (Hover / Click Pinning)**:
      - Wyświetla pełne historiozoficzne uzasadnienie wg prof. Feliksa Konecznego.
-     - **Kryterium Rozróżniające (Kontrastowe):** jednoznacznie wyjaśnia, dlaczego przypisano badaną cywilizację, a nie inną konkurującą (np. dlaczego wariant wspólnotowo-rodowy, a nie uniwersalistyczny – zasięg prawa sakralnego ograniczony do wspólnoty vs. powszechny; dlaczego Łacińska, a nie Bizantyńska – nienaruszalny dualizm prawa prywatnego i personalizm vs. omnipotencja państwa i etatyzm; dlaczego nie sakralna itd.).
+     - **Kryterium Rozróżniające (Kontrastowe):** jednoznacznie wyjaśnia, dlaczego przypisano badaną cywilizację, a nie inną konkurującą (np. dlaczego żydowska, a nie bramińska – prawo sakralne wspólnoty vs. porządek kastowy; dlaczego Łacińska, a nie Bizantyńska – nienaruszalny dualizm prawa prywatnego i personalizm vs. omnipotencja państwa i etatyzm; dlaczego nie sakralna itd.).
      - Wskazuje **najbardziej dominujący wskaźnik** w analizowanym tekście wraz z jego wynikiem (%) oraz uzasadnieniem LLM.
      - Podaje **dokładnie 2 faktyczne, dosłowne cytaty źródłowe (verbatim) z badanego tekstu w estetyce NotebookLM**: długie, wielozdaniowe fragmenty tekstu z kontekstem źródłowym, plakietkami dowodowymi i historiozoficznym uzasadnieniem korelacji.
 5. **Karty Kroku 1 do 5 (Wskaźniki Szczegółowe)**:

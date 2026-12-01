@@ -3,7 +3,7 @@ import logging
 from fastapi import FastAPI, HTTPException, Header, BackgroundTasks
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional, Dict, Any
 import requests
 import fitz
@@ -53,6 +53,9 @@ class AnalysisRequest(BaseModel):
     mode: Optional[str] = None  # "jmantis", "lite" or "full"
 
 class AnalysisResponse(BaseModel):
+    # Pozostałe pola wyniku (generalia, Quincunx, czas itd.) przechodzą bez zmian.
+    model_config = ConfigDict(extra="allow")
+
     sacrality_score: float
     spirit_supremacy_score: float = 0.0
     legal_dualism_score: float = 0.0
@@ -72,6 +75,14 @@ class AnalysisResponse(BaseModel):
     civilization_diagnosis: Optional[str] = None
     explanation: Optional[str] = None
     mantis_gates: Optional[list[Dict[str, Any]]] = None
+    # Wersja 2.0: klasyfikator według klucza Konecznego (O wielości cywilizacji, s. 234)
+    civ_key: Optional[str] = None
+    classification: Optional[Dict[str, Any]] = None
+    koneczny_facts_resolved: Optional[Dict[str, Any]] = None
+    civ_similarity: Optional[list[Dict[str, Any]]] = None
+    development_stage: Optional[Dict[str, Any]] = None
+    dashboard_rows: Optional[Dict[str, Any]] = None
+    time_stage: Optional[str] = None
     raw_ratings: Dict[str, Any] = {}
     history_stats: Dict[str, Any] = {}
     source_text: Optional[str] = None
@@ -133,7 +144,8 @@ async def analyze_text(request: AnalysisRequest, x_gemini_api_key: Optional[str]
             result = analyzer.analyze_sample_jmantis(text_to_analyze, api_key=api_key)
             result["mode"] = "jmantis"
         elif req_mode == "full" or (not req_mode and request.target_indices and len(request.target_indices) > 0):
-            result = analyzer.analyze_sample(text_to_analyze, api_key=api_key, target_indices=request.target_indices)
+            result = analyzer.analyze_sample(text_to_analyze, api_key=api_key, target_indices=request.target_indices,
+                                             include_facts=not (request.target_indices and len(request.target_indices) > 0))
             result["mode"] = "full"
         else:
             result = analyzer.analyze_sample_lite(text_to_analyze, api_key=api_key)

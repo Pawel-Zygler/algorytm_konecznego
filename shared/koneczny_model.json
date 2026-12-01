@@ -1,0 +1,578 @@
+{
+  "version": "2.0.0",
+  "about": "Jedno źródło reguł Algorytmu Konecznego 2.0: pytania faktowe, klucz klasyfikacji (O wielości cywilizacji, Kraków 1935, s. 234), profile cywilizacji (s. 234–237), kroki rozwoju (O ład w historii, Londyn 1977, s. 14–16) i kierunek wskaźników. Wtyczka (extension/services/konecznyModel.js) i backend (backend/koneczny_model.py) czytają te same dane. Po zmianie uruchom: python3 scripts/sync_koneczny_model.py",
+  "thresholds": {
+    "sacral": 0.45,
+    "margin": 0.02,
+    "scale_mid": 0.5,
+    "min_similarity_facts": 3,
+    "min_quincunx_categories": 4,
+    "min_generalia_concepts": 4
+  },
+  "answer_values": {
+    "yes": 1.0,
+    "partly": 0.5,
+    "no": 0.0
+  },
+  "facts": [
+    {
+      "id": "religion_governs_all_law",
+      "axis": "sacral",
+      "pl": "Czy religia (prawo religijne) stanowi całość prawa prywatnego i publicznego oraz obyczaju, tak że poza nią nie ma osobnego prawa świeckiego?",
+      "en": "Does religion (religious law) make up the whole of private and public law and custom, leaving no separate secular law?",
+      "answers": [
+        "yes",
+        "partly",
+        "no",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 208, 234; O ład w historii, s. 25–28"
+    },
+    {
+      "id": "sacral_variant",
+      "axis": "sacral",
+      "pl": "Jeśli prawo jest religijne: czy jest związane z przynależnością do wspólnoty rodowo-religijnej, czy z podziałem na kasty?",
+      "en": "If law is religious: is it tied to membership of a lineage-religious community, or to a caste order?",
+      "answers": [
+        "communal",
+        "caste",
+        "none",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 208, 237; O ład w historii, s. 25–28"
+    },
+    {
+      "id": "forces_supremacy",
+      "axis": "forces",
+      "pl": "Czy w życiu publicznym pierwszeństwo mają siły duchowe (etyka, sumienie, niezależny Kościół, nauka) przed siłami fizycznymi (siła, władza, pieniądz)?",
+      "en": "In public life, do spiritual forces (ethics, conscience, an independent Church, science) take precedence over physical forces (force, power, money)?",
+      "answers": [
+        "spiritual",
+        "mixed",
+        "physical",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 224–228, 234; Prawa dziejowe, rozdz. IV, s. 72"
+    },
+    {
+      "id": "family_emancipation",
+      "axis": "trojprawo.family",
+      "pl": "Czy rodzina jest wyemancypowana spod władzy rodu (samodzielna, z własnym majątkiem, syn usamodzielnia się za życia ojca)?",
+      "en": "Is the family emancipated from the clan (independent, with its own property, the son becoming independent during the father's life)?",
+      "answers": [
+        "yes",
+        "partly",
+        "no",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 78, 237; O ład w historii, s. 14–16"
+    },
+    {
+      "id": "marriage_form",
+      "axis": "trojprawo.family",
+      "pl": "Jaka forma małżeństwa jest uznana przez prawo i obyczaj: monogamia, połowiczna poligamia (np. żona główna i nałożnice), czy poligamia?",
+      "en": "Which form of marriage do law and custom recognise: monogamy, half-polygamy (e.g. a principal wife and concubines), or polygamy?",
+      "answers": [
+        "monogamy",
+        "half_polygamy",
+        "polygamy",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 78, 234, 237"
+    },
+    {
+      "id": "public_law_separate",
+      "axis": "law.public_private",
+      "pl": "Czy istnieje odrębne prawo publiczne, niewywodzone z prawa prywatnego (rodowego albo władcy traktującego państwo jak swoją własność)?",
+      "en": "Is there a separate public law, not derived from private law (clan law, or a ruler treating the state as property)?",
+      "answers": [
+        "yes",
+        "partly",
+        "no",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 219–223, 234, 237"
+    },
+    {
+      "id": "public_law_under_ethics",
+      "axis": "ethics.public",
+      "pl": "Czy władza publiczna podlega tej samej etyce co życie prywatne (jedno sumienie, brak racji stanu ponad etyką)?",
+      "en": "Is public authority bound by the same ethics as private life (one conscience, no reason of state above ethics)?",
+      "answers": [
+        "yes",
+        "partly",
+        "no",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 224–228, 237; O ład w historii, s. 33–40"
+    },
+    {
+      "id": "camp_order",
+      "axis": "law.public_private",
+      "pl": "Czy zrzeszenie jest zorganizowane jak obóz (władza wodza nad wszystkim, prawo jako rozkaz), czy jako społeczeństwo z samorządnymi grupami?",
+      "en": "Is the association organised as a camp (the leader's power over everything, law as command), or as a society with self-governing groups?",
+      "answers": [
+        "camp",
+        "social",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 234, 237"
+    },
+    {
+      "id": "society_strata",
+      "axis": "development",
+      "pl": "Czy istnieje społeczeństwo zróżnicowane na warstwy lub stany z własnym samorządem, odrębne od państwa i od rodu?",
+      "en": "Is there a society differentiated into strata or estates with self-government, distinct from the state and from the clan?",
+      "answers": [
+        "yes",
+        "partly",
+        "no",
+        "no_data"
+      ],
+      "source": "O ład w historii, s. 14–16; O wielości cywilizacji, s. 237"
+    },
+    {
+      "id": "nation",
+      "axis": "development",
+      "pl": "Czy zrzeszenie ma ojczyznę i język ojczysty i rozumie się jako wspólnota narodowa wyrosła z historii (a nie z rozkazu władzy)?",
+      "en": "Does the association have a homeland and a native language, and see itself as a national community grown from history (not from a ruler's command)?",
+      "answers": [
+        "yes",
+        "partly",
+        "no",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 229–233, 237"
+    },
+    {
+      "id": "religion_type",
+      "axis": "religion",
+      "pl": "Jaki jest typ religii w opisanym porządku: uniwersalna (etyczna, dla wszystkich), plemienna lub narodowa, kastowa, państwowa (podporządkowana władzy), czy porządek jest areligijny?",
+      "en": "What type of religion does the described order have: universal (ethical, for everyone), tribal or national, caste-based, state-controlled, or is the order areligious?",
+      "answers": [
+        "universal",
+        "tribal",
+        "caste",
+        "state",
+        "areligious",
+        "no_data"
+      ],
+      "source": "Do metodologji nauki o cywilizacji (1925), ogniska krystalizacji; O ład w historii, s. 25–28"
+    },
+    {
+      "id": "society_goal",
+      "axis": "goal",
+      "pl": "Jaki cel ma zrzeszenie: cele ponad walką o byt (osoba, naród), sama walka o byt (ustrój obozowy), sprawność machiny państwowej, formalizm religijny, czy trwanie rodu?",
+      "en": "What is the association's aim: goals beyond survival (person, nation), survival alone (camp order), an efficient state machine, religious formalism, or the continuity of the clan?",
+      "answers": [
+        "beyond_existence",
+        "existence_struggle",
+        "state_machine",
+        "religious_formalism",
+        "clan_tradition",
+        "no_data"
+      ],
+      "source": "Do metodologji nauki o cywilizacji (1925), ogniska krystalizacji; O wielości cywilizacji, s. 237"
+    },
+    {
+      "id": "time_stage",
+      "axis": "time",
+      "pl": "Jaki najwyższy stopień stosunku do czasu widać w tekście: samo czasomiernictwo, kalendarz, cykle, era (liczenie lat od zdarzenia), czy historyzm (świadome korzystanie z dorobku przeszłości dla przyszłości)?",
+      "en": "What is the highest relation to time shown: time measurement only, calendar, cycles, an era (years counted from an event), or historicism (consciously using the past for the future)?",
+      "answers": [
+        "time_measurement",
+        "calendar",
+        "cycles",
+        "era",
+        "historicism",
+        "no_data"
+      ],
+      "source": "O wielości cywilizacji, s. 214–218, 236"
+    }
+  ],
+  "ordinal": {
+    "yes": [
+      "no",
+      "partly",
+      "yes"
+    ],
+    "forces_supremacy": [
+      "physical",
+      "mixed",
+      "spiritual"
+    ],
+    "marriage_form": [
+      "polygamy",
+      "half_polygamy",
+      "monogamy"
+    ],
+    "time_stage": [
+      "time_measurement",
+      "calendar",
+      "cycles",
+      "era",
+      "historicism"
+    ]
+  },
+  "civilizations": {
+    "latin": {
+      "pl": "Łacińska",
+      "en": "Latin",
+      "sacral": false
+    },
+    "byzantine": {
+      "pl": "Bizantyńska",
+      "en": "Byzantine",
+      "sacral": false
+    },
+    "turanian": {
+      "pl": "Turańska",
+      "en": "Turanian",
+      "sacral": false
+    },
+    "arab": {
+      "pl": "Arabska",
+      "en": "Arab",
+      "sacral": false
+    },
+    "chinese": {
+      "pl": "Chińska",
+      "en": "Chinese",
+      "sacral": false
+    },
+    "jewish": {
+      "pl": "Sakralna wspólnotowo-rodowa (wg Konecznego: żydowska)",
+      "en": "Communal-lineage sacral (Koneczny: Jewish)",
+      "sacral": true
+    },
+    "brahmin": {
+      "pl": "Sakralna kastowa (wg Konecznego: bramińska)",
+      "en": "Caste sacral (Koneczny: Brahmin)",
+      "sacral": true
+    },
+    "sacral": {
+      "pl": "Sakralna (wariant nierozstrzygnięty)",
+      "en": "Sacral (variant undetermined)",
+      "sacral": true
+    },
+    "undetermined": {
+      "pl": "Nierozstrzygnięta (za mało danych)",
+      "en": "Undetermined (not enough data)",
+      "sacral": false
+    },
+    "mixed": {
+      "pl": "Cechy kilku modeli (wg Konecznego: mieszanka)",
+      "en": "Features of several models (Koneczny: mixture)",
+      "sacral": false
+    }
+  },
+  "profiles": {
+    "latin": {
+      "religion_governs_all_law": "no",
+      "forces_supremacy": "spiritual",
+      "family_emancipation": "yes",
+      "marriage_form": "monogamy",
+      "public_law_separate": "yes",
+      "public_law_under_ethics": "yes",
+      "camp_order": "social",
+      "society_strata": "yes",
+      "nation": "yes",
+      "time_stage": "historicism"
+    },
+    "byzantine": {
+      "religion_governs_all_law": "no",
+      "forces_supremacy": "physical",
+      "family_emancipation": "yes",
+      "marriage_form": "monogamy",
+      "public_law_separate": "yes",
+      "public_law_under_ethics": "no",
+      "camp_order": "social",
+      "society_strata": "partly",
+      "nation": "no",
+      "time_stage": "era"
+    },
+    "turanian": {
+      "religion_governs_all_law": "no",
+      "forces_supremacy": "physical",
+      "family_emancipation": "no",
+      "marriage_form": "polygamy",
+      "public_law_separate": "no",
+      "public_law_under_ethics": "no",
+      "camp_order": "camp",
+      "society_strata": "no",
+      "nation": "no",
+      "time_stage": "cycles"
+    },
+    "arab": {
+      "religion_governs_all_law": "partly",
+      "forces_supremacy": "physical",
+      "family_emancipation": "partly",
+      "marriage_form": "polygamy",
+      "public_law_separate": "no",
+      "public_law_under_ethics": "partly",
+      "camp_order": "social",
+      "nation": "no",
+      "time_stage": "era"
+    },
+    "chinese": {
+      "religion_governs_all_law": "no",
+      "forces_supremacy": "physical",
+      "family_emancipation": "partly",
+      "marriage_form": "half_polygamy",
+      "public_law_separate": "no",
+      "public_law_under_ethics": "no",
+      "camp_order": "social",
+      "society_strata": "partly",
+      "nation": "no",
+      "time_stage": "cycles"
+    },
+    "jewish": {
+      "religion_governs_all_law": "yes",
+      "sacral_variant": "communal"
+    },
+    "brahmin": {
+      "religion_governs_all_law": "yes",
+      "sacral_variant": "caste",
+      "family_emancipation": "no",
+      "marriage_form": "half_polygamy",
+      "public_law_separate": "no",
+      "public_law_under_ethics": "no",
+      "society_strata": "partly",
+      "nation": "no",
+      "time_stage": "calendar"
+    }
+  },
+  "profile_sources": {
+    "latin": "O wielości cywilizacji, s. 234, 236, 237",
+    "byzantine": "O wielości cywilizacji, s. 234, 236, 237",
+    "turanian": "O wielości cywilizacji, s. 234, 236, 237",
+    "arab": "O wielości cywilizacji, s. 194–196, 208 (półsakralna), 234, 236, 237",
+    "chinese": "O wielości cywilizacji, s. 234, 236, 237",
+    "jewish": "O wielości cywilizacji, s. 208, 234, 237 (Koneczny nazywa ją „zmienną” i nie opisuje jej w tabeli cech)",
+    "brahmin": "O wielości cywilizacji, s. 208, 234, 236, 237"
+  },
+  "development_steps": [
+    {
+      "id": "clan",
+      "fact": null,
+      "pl": "Ustrój rodowy",
+      "en": "Clan order",
+      "source": "O wielości cywilizacji, s. 69–73; O ład w historii, s. 7"
+    },
+    {
+      "id": "family_emancipation",
+      "fact": "family_emancipation",
+      "pl": "Emancypacja rodziny spod rodu",
+      "en": "Family emancipated from the clan",
+      "source": "O wielości cywilizacji, s. 78; O ład w historii, s. 14–16"
+    },
+    {
+      "id": "public_law",
+      "fact": "public_law_separate",
+      "pl": "Odrębne prawo publiczne",
+      "en": "Separate public law",
+      "source": "O wielości cywilizacji, s. 219–223, 235"
+    },
+    {
+      "id": "society",
+      "fact": "society_strata",
+      "pl": "Społeczeństwo (warstwy z samorządem)",
+      "en": "Society (self-governing strata)",
+      "source": "O ład w historii, s. 14–16"
+    },
+    {
+      "id": "spiritual_forces",
+      "fact": "forces_supremacy",
+      "pl": "Emancypacja sił duchowych",
+      "en": "Emancipation of spiritual forces",
+      "source": "O wielości cywilizacji, s. 227–228, 235"
+    },
+    {
+      "id": "nation",
+      "fact": "nation",
+      "pl": "Naród",
+      "en": "Nation",
+      "source": "O wielości cywilizacji, s. 229–233"
+    }
+  ],
+  "negative_indicators": {
+    "law_source_pluralism_scores": [
+      "SINGLE_LAW_SOURCE",
+      "SINGLE_IMMUTABLE_SOURCE",
+      "STATE_ONLY_LAW_SOURCE",
+      "SOCIALIST_DOCTRINE_COERCION",
+      "WODZ_WILL_VS_MULTIPLE",
+      "MEDITATION_VS_EXPERIENCE"
+    ],
+    "aposteriori_apriori_scores": [
+      "STATE_AS_EDUCATOR",
+      "SOCIAL_ENGINEERING_CULT",
+      "MECHANICAL_SOCIETY_METHOD",
+      "ENDLESS_UTOPIAN_PLANNING",
+      "EXCESSIVE_LEGISLATION_APRIORI",
+      "NORMS_IMMUTABLE_VS_EVOLVING"
+    ],
+    "organism_mechanism_scores": [
+      "ENGINEERING_GOVERNMENT",
+      "BUREAUCRACY_ELEPHANTIASIS",
+      "APRIORISM_PLANNING",
+      "COERCION_AS_MAIN_BOND"
+    ],
+    "personalism_scores": [
+      "STATUS_BY_BIRTH_PRIVILEGE",
+      "STATUS_BY_CASTE_MEMBERSHIP",
+      "LEGAL_MONISM_PRESENCE",
+      "UNIFORMITY_MECHANICISM_PRESENCE"
+    ],
+    "family_law_autonomy_scores": [
+      "state_religion_interferes_home_life",
+      "polygamy_exists",
+      "state_regulates_private_life",
+      "family_autonomy_disappears_to_state",
+      "sacralization_of_life"
+    ]
+  },
+  "fallback_from_scores": {
+    "religion_governs_all_law": {
+      "score": "sacrality_score",
+      "threshold": "sacral"
+    },
+    "forces_supremacy": {
+      "score": "spirit_supremacy_score",
+      "threshold": "scale_mid",
+      "high": "spiritual",
+      "low": "physical"
+    },
+    "family_emancipation": {
+      "score": "family_law_autonomy_score",
+      "threshold": "scale_mid"
+    },
+    "public_law_separate": {
+      "score": "legal_dualism_score",
+      "threshold": "scale_mid"
+    },
+    "public_law_under_ethics": {
+      "score": "public_morality_totality_score",
+      "threshold": "scale_mid"
+    }
+  },
+  "negative_indicators_note": "Wskaźniki opisujące zjawisko przeciwne do bieguna 1.0 indeksu. Model ocenia OBECNOŚĆ zjawiska (1.0 = występuje w pełni), silnik odwraca wynik (1 − x) przed uśrednieniem i zapisuje odwrócony wynik w raw_ratings (pole raw_score zachowuje odpowiedź modelu). Dla kluczy A_VS_B 1.0 oznacza przewagę A.",
+  "answer_labels": {
+    "yes": {
+      "pl": "tak",
+      "en": "yes"
+    },
+    "no": {
+      "pl": "nie",
+      "en": "no"
+    },
+    "partly": {
+      "pl": "częściowo",
+      "en": "partly"
+    },
+    "no_data": {
+      "pl": "brak danych",
+      "en": "no data"
+    },
+    "communal": {
+      "pl": "wspólnotowy (prawo całej wspólnoty)",
+      "en": "communal"
+    },
+    "caste": {
+      "pl": "kastowy",
+      "en": "caste"
+    },
+    "none": {
+      "pl": "brak",
+      "en": "none"
+    },
+    "mixed": {
+      "pl": "mieszane",
+      "en": "mixed"
+    },
+    "spiritual": {
+      "pl": "duchowe",
+      "en": "spiritual"
+    },
+    "physical": {
+      "pl": "fizyczne",
+      "en": "physical"
+    },
+    "monogamy": {
+      "pl": "monogamia",
+      "en": "monogamy"
+    },
+    "half_polygamy": {
+      "pl": "półpoligamia",
+      "en": "half-polygamy"
+    },
+    "polygamy": {
+      "pl": "poligamia",
+      "en": "polygamy"
+    },
+    "camp": {
+      "pl": "obozowy",
+      "en": "camp"
+    },
+    "social": {
+      "pl": "społeczny",
+      "en": "social"
+    },
+    "universal": {
+      "pl": "uniwersalna",
+      "en": "universal"
+    },
+    "tribal": {
+      "pl": "plemienna",
+      "en": "tribal"
+    },
+    "state": {
+      "pl": "państwowa",
+      "en": "state"
+    },
+    "areligious": {
+      "pl": "bez religii",
+      "en": "areligious"
+    },
+    "beyond_existence": {
+      "pl": "cele ponad bytowe",
+      "en": "goals beyond existence"
+    },
+    "existence_struggle": {
+      "pl": "walka o byt",
+      "en": "struggle for existence"
+    },
+    "state_machine": {
+      "pl": "maszyna państwowa",
+      "en": "state machine"
+    },
+    "religious_formalism": {
+      "pl": "formalizm religijny",
+      "en": "religious formalism"
+    },
+    "clan_tradition": {
+      "pl": "tradycja rodu",
+      "en": "clan tradition"
+    },
+    "time_measurement": {
+      "pl": "czasomiernictwo",
+      "en": "time measurement"
+    },
+    "calendar": {
+      "pl": "kalendarz",
+      "en": "calendar"
+    },
+    "cycles": {
+      "pl": "cykle",
+      "en": "cycles"
+    },
+    "era": {
+      "pl": "era",
+      "en": "era"
+    },
+    "historicism": {
+      "pl": "historyzm",
+      "en": "historicism"
+    }
+  }
+}

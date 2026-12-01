@@ -1324,7 +1324,7 @@
       id: 'full',
       shortLabel: 'FULL KOSMOS',
       label: 'FULL KOSMOS',
-      tag: 'Pełna Historiozofia (24 prompty / 352 pytania)',
+      tag: 'Pełna Historiozofia (24 indeksy + 13 pytań o fakty)',
       color: '#ec4899',
       desc: 'Supernowa Quincunxa z podwójnym, przeciwbieżnym przerywanym pierścieniem.',
       auraClass: 'aura-full',
@@ -3100,9 +3100,9 @@
       : timeMasteryScore;
 
     const chyznoscDiagnosis = data.time_mastery_efficiency_diagnosis || (
-      chyznoscScore >= 65 ? 'Wysoka Chyżość Historyczna (Akumulacja Dorobku / Łacina)' :
-        chyznoscScore >= 35 ? 'Umiarkowana Wydajność Cywilizacyjna' :
-          'Niska Chyżość Historyczna (niski wskaźnik historyzmu)'
+      chyznoscScore >= 65 ? 'Wyraźny stosunek do czasu (historyzm, akumulacja dorobku)' :
+        chyznoscScore >= 35 ? 'Umiarkowany stosunek do czasu' :
+          'Słaby stosunek do czasu (mało cech historyzmu)'
     );
 
     const chyznoscHero = buildDarkHero(
@@ -3171,8 +3171,6 @@
         </button>` : `<div style="color:#666; font-size:14px; padding:15px; background:rgba(255,255,255,0.05); border-radius:8px;">Indeks obecnie wyłączony</div>`}
       </div>`;
 
-    // Primary Civilization Assignment & Legal Structure strictly based on Feliks Koneczny's Methodology
-    const rawTextUpper = ((document.title || '') + ' ' + (window.konecznyResults.text || '') + ' ' + (data.civilization_diagnosis || '')).toUpperCase();
 
     const calcSpiritScore = data.spirit_supremacy_score !== undefined ? data.spirit_supremacy_score : -1.0;
     const calcSacralScore = data.sacrality_score !== undefined ? data.sacrality_score : -1.0;
@@ -3180,139 +3178,75 @@
     const calcDualScore = data.legal_dualism_score !== undefined ? data.legal_dualism_score : -1.0;
     const calcPersScore = data.personalism_score !== undefined ? data.personalism_score : -1.0;
 
-    let activeCivKey = 'latin';
-
-    // 1. First priority: Use backend primary_civilization if present
-    if (data.primary_civilization) {
-      const pCiv = data.primary_civilization.toLowerCase();
-      if (pCiv.includes('łaciń')) activeCivKey = 'latin';
-      else if (pCiv.includes('nierozstrzyg')) activeCivKey = 'sacral';
-      else if (pCiv.includes('żydow')) activeCivKey = 'jewish';
-      else if (pCiv.includes('bramiń') || pCiv.includes('bramin')) activeCivKey = 'brahmin';
-      else if (pCiv.includes('arab')) activeCivKey = 'arab';
-      else if (pCiv.includes('sakral')) activeCivKey = 'sacral';
-      else if (pCiv.includes('bizant')) activeCivKey = 'byzantine';
-      else if (pCiv.includes('turań')) activeCivKey = 'turanian';
-      else if (pCiv.includes('chiń')) activeCivKey = 'chinese';
-      else if (pCiv.includes('mieszanka') || pCiv.includes('acywil')) activeCivKey = 'syncretic';
-    } else {
-      // Fallback: wyłącznie na podstawie wyników (bez słów kluczowych w tekście)
-      if (calcSacralScore >= 0.45) {
-        activeCivKey = 'sacral';
-      } else {
-        // Non-sacral
-        if (calcDualScore >= 0.48 || (calcSpiritScore >= 0.48 && calcEthicScore >= 4.0)) {
-          activeCivKey = 'latin';
-        } else {
-          if (calcPersScore >= 0 && calcPersScore < 0.25) {
-            activeCivKey = 'turanian';
-          } else {
-            activeCivKey = 'byzantine';
-          }
-        }
-      }
-    }
+    // Klasyfikacja 2.0: klucz Konecznego (O wielości cywilizacji, s. 234) z extension/services/konecznyModel.js.
+    // Wynik to KLUCZ cywilizacji, nie tekst etykiety (koniec z dopasowaniem podłańcuchów).
+    const KM = globalThis.KonecznyModel;
+    const kAnalysis = KM.analyze(data);
+    const kFacts = kAnalysis.facts;
+    const kClass = kAnalysis.classification;
+    const civKeyFromModel = data.civ_key || kClass.key;
+    let activeCivKey = civKeyFromModel === 'mixed' ? 'syncretic' : civKeyFromModel;
 
     const civOptions = [
       { key: 'latin', label: t('Łacińska', 'Latin'), color: '#6366f1' },
       { key: 'byzantine', label: t('Bizantyńska', 'Byzantine'), color: '#0ea5e9' },
       { key: 'turanian', label: t('Turańska', 'Turanian'), color: '#14b8a6' },
-      { key: 'arab', label: t('Sakralna uniwersalistyczna (wg Konecznego: arabska)', 'Universalist sacral (Koneczny: Arab)'), color: '#22c55e' },
+      { key: 'arab', label: t('Arabska', 'Arab'), color: '#22c55e' },
       { key: 'jewish', label: t('Sakralna wspólnotowo-rodowa (wg Konecznego: żydowska)', 'Communal-lineage sacral (Koneczny: Jewish)'), color: '#a855f7' },
       { key: 'brahmin', label: t('Sakralna kastowa (wg Konecznego: bramińska)', 'Caste sacral (Koneczny: Brahmin)'), color: '#f59e0b' },
       { key: 'sacral', label: t('Sakralna (wariant nierozstrzygnięty)', 'Sacral (variant undetermined)'), color: '#64748b' },
       { key: 'chinese', label: t('Chińska', 'Chinese'), color: '#eab308' },
-      { key: 'syncretic', label: t('Mieszanka cywilizacyjna', 'Civilizational mixture'), color: '#94a3b8' }
+      { key: 'syncretic', label: t('Cechy kilku modeli (mieszanka)', 'Features of several models (mixture)'), color: '#94a3b8' },
+      { key: 'undetermined', label: t('Nierozstrzygnięta (za mało danych)', 'Undetermined (not enough data)'), color: '#475569' }
     ];
 
     // --- STEP B: LEGAL STRUCTURE ASSIGNMENT (DUALIZM VS MONIZM) ---
-    let activeLegalKey = 'dualism';
-    if (calcSacralScore >= 0.45 || activeCivKey === 'arab' || activeCivKey === 'jewish' || activeCivKey === 'brahmin' || activeCivKey === 'sacral') {
-      activeLegalKey = 'monism_sacral';
-    } else if (calcDualScore >= 0.48 || activeCivKey === 'latin') {
-      activeLegalKey = 'dualism';
-    } else if (activeCivKey === 'turanian') {
-      activeLegalKey = 'monism_private';
-    } else {
-      activeLegalKey = 'monism_public';
-    }
+    // Wiersze 2–5 są MIERZONE pytaniami faktowymi (a nie wyprowadzane z etykiety cywilizacji).
+    const kRows = kAnalysis.rows;
+    const NO_DATA_OPTION = { key: 'no_data', label: t('Brak danych w tekście', 'No data in text'), color: '#475569' };
+    let activeLegalKey = kRows.legal;
 
     const legalOptions = [
       { key: 'dualism', label: t('Dualizm Prawny', 'Legal Dualism'), color: '#6366f1' },
       { key: 'monism_public', label: t('Monizm Prawa Publicznego (Państwowy)', 'Public Law Monism (State)'), color: '#0ea5e9' },
       { key: 'monism_private', label: t('Monizm Prawa Prywatnego (Władcy)', 'Private Law Monism (Ruler)'), color: '#14b8a6' },
-      { key: 'monism_sacral', label: t('Monizm Sakralny (Religijny)', 'Sacral Law Monism (Religious)'), color: '#f59e0b' }
+      { key: 'monism_sacral', label: t('Monizm Sakralny (Religijny)', 'Sacral Law Monism (Religious)'), color: '#f59e0b' },
+      NO_DATA_OPTION
     ];
 
     // --- STEP C: RELIGION CATEGORY (ROW 3) ---
-    let activeRelKey = 'rel_universal';
-    if (calcSacralScore >= 0.45 && activeCivKey === 'arab') {
-      activeRelKey = 'rel_state';
-    } else if (calcSacralScore >= 0.45 && activeCivKey === 'jewish') {
-      activeRelKey = 'rel_tribal';
-    } else if (calcSacralScore >= 0.45 && activeCivKey === 'brahmin') {
-      activeRelKey = 'rel_caste';
-    } else if (activeCivKey === 'latin') {
-      activeRelKey = 'rel_universal';
-    } else if (activeCivKey === 'byzantine') {
-      activeRelKey = 'rel_state';
-    } else if (activeCivKey === 'turanian' || activeCivKey === 'chinese') {
-      activeRelKey = 'rel_areligious';
-    } else {
-      activeRelKey = 'rel_universal';
-    }
+    let activeRelKey = kRows.religion;
 
     const relOptions = [
       { key: 'rel_universal', label: t('Uniwersalna (Etyczna)', 'Universal (Ethical)'), color: '#6366f1' },
       { key: 'rel_tribal', label: t('Plemienna / Narodowa', 'Tribal / National'), color: '#a855f7' },
       { key: 'rel_state', label: t('Państwowa / Sakralna', 'State Church / Sacral'), color: '#0ea5e9' },
       { key: 'rel_caste', label: t('Kastowa / Monolatria', 'Caste / Monolatry'), color: '#f59e0b' },
-      { key: 'rel_areligious', label: t('Areligijność / Świeckość', 'Secular / Areligious'), color: '#eab308' }
+      { key: 'rel_areligious', label: t('Areligijność / Świeckość', 'Secular / Areligious'), color: '#eab308' },
+      NO_DATA_OPTION
     ];
 
     // --- STEP D: SOCIETY GOALS CATEGORY (ROW 4) ---
-    let activeGoalKey = 'goal_beyond_exist';
-    if (calcSacralScore >= 0.45 || activeCivKey === 'arab' || activeCivKey === 'jewish' || activeCivKey === 'brahmin' || activeCivKey === 'sacral') {
-      activeGoalKey = 'goal_religious_formalism';
-    } else if (activeCivKey === 'latin') {
-      activeGoalKey = 'goal_beyond_exist';
-    } else if (activeCivKey === 'byzantine') {
-      activeGoalKey = 'goal_state_machine';
-    } else if (activeCivKey === 'turanian') {
-      activeGoalKey = 'goal_exist_struggle';
-    } else {
-      activeGoalKey = 'goal_beyond_exist';
-    }
+    let activeGoalKey = kRows.goal;
 
     const goalOptions = [
       { key: 'goal_beyond_exist', label: t('Spoza Walki o Byt (Osoba & Naród)', 'Beyond Survival (Person & Nation)'), color: '#6366f1' },
       { key: 'goal_exist_struggle', label: t('Walka o Byt (Ustrój Obozowy)', 'Survival Struggle (Camp Order)'), color: '#14b8a6' },
       { key: 'goal_state_machine', label: t('Machina Państwowa (Biurokracja)', 'State Machine (Bureaucracy)'), color: '#0ea5e9' },
       { key: 'goal_religious_formalism', label: t('Formalizm / Rytuał', 'Formalism / Ritual'), color: '#f59e0b' },
-      { key: 'goal_clan_tradition', label: t('Kultywowanie Rodu', 'Lineage & Clan Tradition'), color: '#eab308' }
+      { key: 'goal_clan_tradition', label: t('Kultywowanie Rodu', 'Lineage & Clan Tradition'), color: '#eab308' },
+      NO_DATA_OPTION
     ];
 
     // --- STEP E: FAMILY EMANCIPATION CATEGORY (ROW 5) ---
-    let activeFamKey = 'fam_full_emanc';
-    if (calcSacralScore >= 0.45 && activeCivKey === 'arab') {
-      activeFamKey = 'fam_polygamy';
-    } else if (calcSacralScore >= 0.45 && (activeCivKey === 'jewish' || activeCivKey === 'brahmin')) {
-      activeFamKey = 'fam_clan_system';
-    } else if (activeCivKey === 'latin') {
-      activeFamKey = 'fam_full_emanc';
-    } else if (activeCivKey === 'byzantine') {
-      activeFamKey = 'fam_state_collectivism';
-    } else if (activeCivKey === 'turanian') {
-      activeFamKey = 'fam_state_collectivism';
-    } else {
-      activeFamKey = 'fam_full_emanc';
-    }
+    let activeFamKey = kRows.family;
 
     const famOptions = [
       { key: 'fam_full_emanc', label: t('Pełna Emancypacja (Monogamia & Własność)', 'Full Emancipation (Monogamy & Property)'), color: '#6366f1' },
       { key: 'fam_clan_system', label: t('Ustrój Rodowy / Klany', 'Clan System / Lineage'), color: '#eab308' },
       { key: 'fam_polygamy', label: t('Poligamia / Brak Emancypacji', 'Polygamy / No Emancipation'), color: '#22c55e' },
-      { key: 'fam_state_collectivism', label: t('Statolatria / Kolektywizm', 'Statolatry / Collectivism'), color: '#0ea5e9' }
+      { key: 'fam_partial_emanc', label: t('Emancypacja częściowa', 'Partial emancipation'), color: '#0ea5e9' },
+      NO_DATA_OPTION
     ];
 
     function escapeHtml(str) {
@@ -3325,42 +3259,13 @@
         .replace(/'/g, '&#39;');
     }
 
-    function calculateCivSpectrum(data, rawTextUpper) {
-      if (data.civilization_spectrum && Array.isArray(data.civilization_spectrum) && data.civilization_spectrum.length > 0) {
-        return data.civilization_spectrum;
-      }
-
-      const spirit = data.spirit_supremacy_score !== undefined && data.spirit_supremacy_score >= 0 ? data.spirit_supremacy_score : 0.5;
-      const sacral = data.sacrality_score !== undefined && data.sacrality_score >= 0 ? data.sacrality_score : 0.05;
-      const ethic = data.ethical_coherence_score !== undefined && data.ethical_coherence_score >= 0 ? (data.ethical_coherence_score / 7.0) : 0.5;
-      const dual = data.legal_dualism_score !== undefined && data.legal_dualism_score >= 0 ? data.legal_dualism_score : spirit;
-
-      const latW = Math.round((dual * 0.45 + ethic * 0.35 + Math.max(0, 1.0 - sacral) * 0.20) * 100);
-      const bizW = (dual < 0.48) ? Math.round((1.0 - dual) * 60 + (1.0 - ethic) * 20) : Math.round((1.0 - ethic) * 15);
-      const turW = (dual < 0.40) ? Math.round((1.0 - dual) * 35) : 5;
-      const arabW = sacral >= 0.35 ? Math.round(sacral * 60) : 0;
-      const jewW = sacral >= 0.35 ? Math.round(sacral * 35) : 0;
-
-      const chinW = (dual < 0.48 && ethic >= 0.35) ? Math.round((1.0 - dual) * 55) : 0;
-      const tot = latW + bizW + turW + chinW + arabW + jewW || 100;
-      const spec = [
-        { key: 'latin', label: 'Łacińska', color: '#6366f1', pct: Math.round((latW / tot) * 100) },
-        { key: 'byzantine', label: 'Bizantyńska', color: '#0ea5e9', pct: Math.round((bizW / tot) * 100) },
-        { key: 'turanian', label: 'Turańska', color: '#14b8a6', pct: Math.round((turW / tot) * 100) },
-        { key: 'chinese', label: 'Chińska', color: '#eab308', pct: Math.round((chinW / tot) * 100) },
-        { key: 'arab', label: 'Sakralna uniwersalistyczna (wg K.: arabska)', color: '#22c55e', pct: Math.round((arabW / tot) * 100) },
-        { key: 'jewish', label: 'Sakralna wspólnotowo-rodowa (wg K.: żydowska)', color: '#a855f7', pct: Math.round((jewW / tot) * 100) }
-      ].filter(x => x.pct > 0);
-
-      const currentSum = spec.reduce((acc, curr) => acc + curr.pct, 0);
-      if (spec.length > 0 && currentSum !== 100) {
-        spec[0].pct += (100 - currentSum);
-      }
-
-      return spec;
-    }
-
-    const spectrumItems = calculateCivSpectrum(data, rawTextUpper);
+    // Podobieństwo do 7 modeli (O wielości cywilizacji, s. 234–237). Zastępuje „spektrum wpływów”:
+    // wyniki NIE sumują się do 100%, bo cywilizacje się nie sumują (brak syntez, s. 238–242).
+    const civColorByKey = {};
+    civOptions.forEach(o => { civColorByKey[o.key] = o.color; });
+    const similarityItems = (Array.isArray(data.civ_similarity) && data.civ_similarity.length ? data.civ_similarity : kAnalysis.similarity)
+      .map(x => ({ ...x, label: currentLanguage === 'en' ? x.label_en : x.label_pl, color: civColorByKey[x.key] || '#94a3b8' }));
+    const spectrumItems = similarityItems.filter(x => typeof x.pct === 'number');
 
     // --- NATĘŻENIE CECH CYWILIZACJI (gradient karty w sekcji 1) ---
     // Opisuje, jak wyraźnie tekst wykazuje cechy przypisanej cywilizacji.
@@ -3393,102 +3298,92 @@
       </div>
     ` : '';
 
+    const similarityRowsHtml = similarityItems.map(item => {
+      const has = typeof item.pct === 'number';
+      return `
+            <div class="civ-similarity-row" data-civ="${item.key}" title="${escapeHtml(item.source || '')}" style="display: grid; grid-template-columns: minmax(120px, 1.4fr) 3fr 64px; gap: 8px; align-items: center; font-size: 11px; color: #e2e8f0;">
+              <span style="display: flex; align-items: center; gap: 5px; font-weight: 600;">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: ${item.color}; display: inline-block; flex-shrink: 0;"></span>
+                <span>${escapeHtml(item.label)}</span>
+              </span>
+              <span style="height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden;">
+                ${has ? `<span style="display: block; width: ${item.pct}%; height: 100%; background: ${item.color};"></span>` : ''}
+              </span>
+              <span style="text-align: right; font-weight: 800; color: ${has ? '#ffffff' : '#64748b'};">${has ? `${item.pct}%` : t('brak danych', 'no data')}</span>
+            </div>`;
+    }).join('');
+
     const spectrumBarHtml = `
-      <div style="margin-top: 10px; margin-bottom: 6px; padding: 10px 14px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px;">
+      <div class="civ-similarity-box" style="margin-top: 10px; margin-bottom: 6px; padding: 10px 14px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; gap: 8px; flex-wrap: wrap;">
           <div style="font-size: 11px; font-weight: 700; color: #cbd5e1; letter-spacing: 0.02em; display: flex; align-items: center; gap: 6px;">
             <span style="width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; display: inline-block;"></span>
-            <span>${t('Spektrum Wpływów Cywilizacyjnych w Tekście:', 'Spectrum of Civilizational Influences in Text:')}</span>
+            <span>${t('Podobieństwo do modeli cywilizacji (wg Konecznego):', 'Similarity to civilization models (Koneczny):')}</span>
           </div>
-          <div style="font-size: 10.5px; font-weight: 800; color: #38bdf8;">
-            ${t('Łącznie: 100%', 'Total: 100%')}
+          <div style="font-size: 10px; color: #94a3b8; font-style: italic;">
+            ${t('Wyniki nie sumują się do 100% · O wielości cywilizacji, s. 234–237', 'Scores do not add up to 100% · O wielości cywilizacji, pp. 234–237')}
           </div>
         </div>
-
-        <div style="width: 100%; height: 10px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; display: flex; margin-bottom: 9px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.4);">
-          ${spectrumItems.map(item => `<div style="width: ${item.pct}%; height: 100%; background: ${item.color}; transition: width 0.6s ease;" title="${item.label}: ${item.pct}%"></div>`).join('')}
-        </div>
-
-        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 11px;">
-          ${spectrumItems.map(item => `
-            <div style="display: flex; align-items: center; gap: 5px; color: #e2e8f0; font-weight: 600;">
-              <span style="width: 8px; height: 8px; border-radius: 50%; background: ${item.color}; display: inline-block;"></span>
-              <span>${item.label}:</span>
-              <span style="font-weight: 800; color: #ffffff;">${item.pct}%</span>
-            </div>
-          `).join('')}
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+          ${similarityRowsHtml}
         </div>
       </div>
     `;
 
-    const civStagesData = [
-      {
-        num: "01",
-        name: t("Przedrodowy", "Pre-clan"),
-        title: t("01. Etap przedrodowy (bez nazwisk dziedzicznych)", "01. Pre-clan stage (no hereditary surnames)"),
-        quote: t("Brak nazwisk dziedzicznych, wspólnota bez wyodrębnionych rodów", "No hereditary surnames, community without distinct lineages"),
-        desc: t("W modelu Konecznego: brak nazwisk dziedzicznych i utrwalonej genealogii; tożsamość prawna opiera się na wspólnocie, a nie na rodzie czy rodzinie.", "In Koneczny's model: no hereditary surnames or recorded genealogy; legal identity rests on the community rather than on lineage or family."),
-        achievement: t("Brak dziedziczenia i brak pamiątek przeszłości", "Absence of inheritance and historical memory"),
-        roleHeader: t("Rola Nazwiska Dziedzicznego:", "Role of the Hereditary Surname:"),
-        roleDesc: t("Koneczny podkreślał, że dopóki ludność nie posiada dziedzicznych nazwisk rodowych, dopóty nie istnieje prawo majątkowe ani świadomość dziejowa.", "Koneczny stressed that until people possess hereditary family surnames, property law and historical consciousness cannot exist."),
-        roleExample: t("Przykład: W wielu społecznościach starożytnych używano jedynie imion i przydomków zmiennych w każdym pokoleniu.", "Example: Many ancient communities used only given names and bynames that changed with each generation.")
+    // Kroki rozwoju w obrębie ścieżki (O ład w historii, s. 14–16). To NIE ranking cywilizacji:
+    // szczebel (zmiana ilościowa) to co innego niż rodzaj cywilizacji (O wielości, s. 218, 238–242).
+    const kDev = (data.development_stage && Array.isArray(data.development_stage.steps)) ? data.development_stage : kAnalysis.development;
+    const STEP_TEXTS = {
+      clan: {
+        desc: t('Punkt wyjścia: ustrój rodowy, w którym trójprawo (rodzinne, majątkowe, spadkowe) jest prawem rodu. Koneczny opisuje kilka odmian ustroju rodowego.', 'Starting point: clan order, where the three laws (family, property, inheritance) belong to the clan. Koneczny describes several kinds of clan order.'),
+        example: t('O wielości cywilizacji, s. 69–73; O ład w historii, s. 7', 'O wielości cywilizacji, pp. 69–73; O ład w historii, p. 7')
       },
-      {
-        num: "02",
-        name: t("Ród Imienny", "Named Clan"),
-        title: t("02. Ród Imienny (Pojawienie się Nazwisk)", "02. Named Clan (Emergence of Surnames)"),
-        quote: t("Ciągłość pokoleniowa i początek prawa majątkowego", "Generational continuity and genesis of property law"),
-        desc: t("Kluczowy krok cywilizacyjny. Wprowadzenie dziedzicznego miana rodowego umożliwia: ciągłość pokoleniową (pamięć o przodkach), prawo dziedziczenia własności oraz ochronę prawną (ród odpowiada za swoich członków i żąda zadośćuczynienia za ich krzywdy).", "Key civilizational step. Introducing hereditary lineage names allows: generational continuity (ancestral memory), property inheritance law, and legal protection."),
-        achievement: t("Dziedziczne nazwiska rodowe i prawo spadkowe", "Hereditary surnames and inheritance law"),
-        roleHeader: t("Solidarność i Odpowiedzialność Rodowa:", "Lineage Solidarity and Responsibility:"),
-        roleDesc: t("Ród staje się podmiotem prawnym i gospodarczym. Członkowie rodu są złączeni wspólnym mianem i wspólną odpowiedzialnością prawno-majątkową.", "The clan becomes a legal and economic entity, bound by a shared name and collective liability."),
-        roleExample: t("Przykład: Klany szkockie, arabskie plemiona Beduinów czy rzymskie gentes w początkowej fazie prawa kwirytarnego.", "Example: Scottish clans, Bedouin tribes, or Roman gentes in early Quiritary law.")
+      family_emancipation: {
+        desc: t('Rodzina wyodrębnia się spod władzy rodu: ma własny majątek, syn usamodzielnia się za życia ojca. Zupełna emancypacja rodziny jest możliwa tylko przy monogamii.', 'The family separates from the clan: it has its own property, the son becomes independent during the father\'s life. Full emancipation is possible only under monogamy.'),
+        example: t('O wielości cywilizacji, s. 78; O ład w historii, s. 14–16', 'O wielości cywilizacji, p. 78; O ład w historii, pp. 14–16')
       },
-      {
-        num: "03",
-        name: t("Monizm", "Monism"),
-        title: t("03. Pętla Monizmu / Cezaryzmu", "03. Loop of Monism / Caesarism"),
-        quote: t("Próba absorpcji rodu przez machinę państwową", "Attempted absorption of the clan by the state machine"),
-        desc: t("W cywilizacjach turańskiej czy bizantyńskiej państwo lub samowładca próbuje zniszczyć lub podporządkować ród, zamieniając ludzi w poddanych/urzędników bez praw prywatnych.", "In Turanian or Byzantine civilizations, the state or autocrat tries to subordinate the clan, turning individuals into subjects/officials without private rights."),
-        achievement: t("Centralizacja aparatu przymusu kosztem wolności prywatnej", "Centralization of coercion at the expense of private freedom"),
-        roleHeader: t("Zagrożenie Statolatrią:", "Danger of Statolatry:"),
-        roleDesc: t("Prawo publiczne pochłania prawo prywatne. Etyka zostaje zredukowana do posłuszeństwa władcy i racji stanu.", "Public law swallows private law. Ethics is reduced to obedience to ruler and reason of state."),
-        roleExample: t("Przykład: Cezaropapizm bizantyński, carski absolutyzm oraz ustrój obozowy państw totalitarnych i komunistycznych.", "Example: Byzantine caesaropapism, tsarist absolutism, and camp order of totalitarian states.")
+      public_law: {
+        desc: t('Powstaje prawo publiczne odrębne od prywatnego (rodowego lub władcy). Koneczny: „monizm czy dualizm prawny” to formuła zrzeszeń, które przeprowadziły emancypację rodziny.', 'A public law separate from private (clan or ruler) law appears. Koneczny: “legal monism or dualism” is the formula for associations that have emancipated the family.'),
+        example: t('O wielości cywilizacji, s. 219–223, 235; O ład w historii, s. 14–16', 'O wielości cywilizacji, pp. 219–223, 235; O ład w historii, pp. 14–16')
       },
-      {
-        num: "04",
-        name: t("Rodzina", "Family"),
-        title: t("04. Emancypacja Rodziny z Rodu", "04. Family Emancipation from Clan"),
-        quote: t("Monogamia dożywotnia fundamentem własności indywidualnej", "Lifelong monogamy as the foundation of individual property"),
-        desc: t("W cywilizacji łacińskiej dochodzi do przełomu – mała rodzina (ojciec, matka, dzieci) wyodrębnia się z wielkiego klanu rodowego dzięki ścisłej monogamii dożywotniej.", "In Latin civilization, a breakthrough occurs: the nuclear family separates from the clan thanks to strict lifelong monogamy."),
-        achievement: t("Wyodrębnienie małej rodziny i niezależność syna za życia ojca", "Nuclear family separation and son's independence during father's life"),
-        roleHeader: t("Emancypacja z Ekonomii Rodowej:", "Emancipation from Clan Economy:"),
-        roleDesc: t("Monogamia jest warunkiem wstępnym własności indywidualnej. Poligamia zawsze uderza we własność prywatną i cofa ustrój do poziomu klanowego.", "Monogamy is a prerequisite for individual property. Polygamy undermines private property and reverts society to a clan level."),
-        roleExample: t("Przykład: Przełom prawa zachodniego — rozbicie rodowładztwa na rzecz nienaruszalności ogniska domowego.", "Example: Western legal breakthrough - breaking clan rule in favor of home hearth inviolability.")
+      society: {
+        desc: t('Społeczność różnicuje się na warstwy z samorządem: powstaje społeczeństwo odrębne od państwa i od rodu.', 'The community differentiates into self-governing strata: a society distinct from the state and the clan.'),
+        example: t('O ład w historii, s. 14–16; O wielości cywilizacji, s. 237', 'O ład w historii, pp. 14–16; O wielości cywilizacji, p. 237')
       },
-      {
-        num: "05",
-        name: t("Personalizm", "Personalism"),
-        title: t("05. Personalizm (Emancypacja Osoby Ludzkiej)", "05. Personalism (Emancipation of the Person)"),
-        quote: t("Moralność wykwita ze społeczeństwa tylko przy dualizmie prawa", "Morality blooms from society only under legal dualism"),
-        desc: t("Szczytowe osiągnięcie łacińskie. Moralność rozwija się przez obowiązkowość dobrowolną i wykwita ze społeczeństwa, a nie z państwa — rozwój jej wszechstronny dokonywać się może tylko tam, gdzie państwo nie pożera społeczeństwa, a zatem tylko przy dualizmie prawa.", "Peak Latin achievement. Morality develops through voluntary duty and blooms from society, not the state, thriving only where the state does not swallow society."),
-        achievement: t("Dualizm Prawny (Rozdzielność prawa prywatnego i publicznego)", "Legal Dualism (Separation of private and public law)"),
-        roleHeader: t("Prymat Etyki nad Ustawą:", "Primacy of Ethics over Statute:"),
-        roleDesc: t("Państwo nie dopomoże etyce sankcjami — moralność wykwita z wolnej woli osoby ludzkiej i autonomii prawa prywatnego.", "The state cannot enforce ethics with sanctions - morality springs from human free will and private law autonomy."),
-        roleExample: t("Przykład: Zasada Neminem captivabimus, aequitas oraz tomistyczna filozofia prawa naturalnego.", "Example: Neminem captivabimus principle, aequitas, and Thomistic natural law philosophy.")
+      spiritual_forces: {
+        desc: t('Siły duchowe (etyka, sumienie, niezależny Kościół, nauka) uzyskują pierwszeństwo przed siłami fizycznymi. Wymaga emancypacji rodziny i odrębnego prawa publicznego.', 'Spiritual forces (ethics, conscience, an independent Church, science) gain precedence over physical forces. Requires family emancipation and separate public law.'),
+        example: t('O wielości cywilizacji, s. 224–228, 235', 'O wielości cywilizacji, pp. 224–228, 235')
       },
-      {
-        num: "06",
-        name: t("Naród", "Organic Nation"),
-        title: t("06. Zrzeszenie Obywatelskie (Naród Organiczny)", "06. Civic Association (Organic Nation)"),
-        quote: t("Patriotyzm moralny vs egoistyczny nacjonalizm (sacro egoismo)", "Moral patriotism vs selfish nationalism (sacro egoismo)"),
-        desc: t("Wolne osoby łączą się w dobrowolny naród oparty na patriotyzmie i hegemonii etyki. Tym różni się patriotyzm od nacjonalizmu, który kieruje się bezwzględnym 'sacro egoismo', w mylnym mniemaniu, jakoby można było trwale służyć własnemu narodowi będąc szkodnikiem dla świata.", "Free individuals unite into a voluntary nation based on patriotism and ethical hegemony, rejecting sacro egoismo."),
-        achievement: t("Organy Dobrowolnego Ładu i Etyka Uniwersalna", "Voluntary Order and Universal Ethics"),
-        roleHeader: t("Naród Ponad Państwem:", "Nation above the State:"),
-        roleDesc: t("Naród to zrzeszenie wolnych osób połączonych wspólną tradycją i etyką ogólnoludzką — odrzucające sobkostwo narodowe na rzecz dobra wspólnego.", "A nation is an association of free persons united by tradition and universal ethics, rejecting selfish isolationism for common good."),
-        roleExample: t("Przykład: Dojrzała polska świadomość republikańska (Rzeczpospolita) oraz wolne narody oparte na prymacie dobra wspólnego.", "Example: Mature republican consciousness (Commonwealth) and free nations based on common good.")
+      nation: {
+        desc: t('Naród: zrzeszenie cywilizacyjne posiadające ojczyznę i język ojczysty; narodowość jest aposterioryczna, wyrasta z historii.', 'Nation: a civilizational association with a homeland and a native language; nationality is a posteriori, grown from history.'),
+        example: t('O wielości cywilizacji, s. 229–233', 'O wielości cywilizacji, pp. 229–233')
       }
-    ];
+    };
+    const STEP_STATE_LABELS = {
+      start: t('punkt wyjścia', 'starting point'),
+      yes: t('tak (z tekstu lub indeksów)', 'yes (from text or indices)'),
+      partly: t('częściowo: krok w toku', 'partly: step in progress'),
+      no: t('nie', 'no'),
+      unknown: t('brak danych w tekście', 'no data in text'),
+      not_reached: t('nie sprawdzano (wcześniejszy krok nieosiągnięty)', 'not checked (earlier step not reached)')
+    };
+    const civStagesData = kDev.steps.map((st, idx) => {
+      const txt = STEP_TEXTS[st.id] || { desc: '', example: st.source || '' };
+      const fact = st.fact ? kFacts[st.fact] : null;
+      const evidence = fact && Array.isArray(fact.evidence) && fact.evidence.length ? `„${escapeHtml(fact.evidence[0])}”` : '';
+      return {
+        num: String(idx + 1).padStart(2, '0'),
+        name: currentLanguage === 'en' ? st.en : st.pl,
+        title: `${String(idx + 1).padStart(2, '0')}. ${currentLanguage === 'en' ? st.en : st.pl}`,
+        quote: STEP_STATE_LABELS[st.state] || st.state,
+        desc: txt.desc,
+        achievement: STEP_STATE_LABELS[st.state] || st.state,
+        roleHeader: t('Odpowiedź z tekstu:', 'Answer from the text:'),
+        roleDesc: evidence || (fact && fact.origin === 'indices' ? t('Odczytane z wyników indeksów (model nie podał cytatu).', 'Read from index scores (no quote from the model).') : t('Brak cytatu w tekście.', 'No quote in the text.')),
+        roleExample: txt.example,
+        state: st.state
+      };
+    });
 
     function renderStageDetail(stage) {
       return `
@@ -3497,7 +3392,7 @@
           <div style="flex: 1 1 280px; min-width: 260px; display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <span style="font-size: 9px; font-weight: 800; background: #0284c7; color: #ffffff; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">${t('SZCZEBEL', 'STAGE')} ${parseInt(stage.num)} ${t('Z 6', 'OF 6')}</span>
+                <span style="font-size: 9px; font-weight: 800; background: #0284c7; color: #ffffff; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">${t('KROK', 'STEP')} ${parseInt(stage.num)} ${t('Z 6', 'OF 6')}</span>
                 <span style="font-size: 13px; font-weight: 800; color: #f8fafc;">${stage.title}</span>
               </div>
               <div style="font-size: 11.5px; font-weight: 700; color: #38bdf8; font-style: italic; margin-bottom: 6px;">
@@ -3508,7 +3403,7 @@
               </div>
             </div>
             <div style="margin-top: 8px; font-size: 11px; font-weight: 700; color: #34d399; display: flex; align-items: center; gap: 5px;">
-              <span>${t('Kluczowe Osiągnięcie:', 'Key Achievement:')} ${stage.achievement}</span>
+              <span>${t('Stan kroku:', 'Step state:')} ${stage.achievement}</span>
             </div>
           </div>
 
@@ -3523,27 +3418,15 @@
               </div>
             </div>
             <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 6px 8px; font-size: 10.5px; color: #cbd5e1; line-height: 1.35;">
-              <span style="font-weight: 700; color: #93c5fd;">${t('Przykład:', 'Example:')}</span> ${stage.roleExample}
+              <span style="font-weight: 700; color: #93c5fd;">${t('Źródło:', 'Source:')}</span> ${stage.roleExample}
             </div>
           </div>
         </div>
       `;
     }
 
-    let defaultStageIdx = 4;
-    if (rawTextUpper.includes('BEZIMIEN') || rawTextUpper.includes('STAD')) {
-      defaultStageIdx = 0;
-    } else if (activeFamKey === 'fam_clan_system' || activeCivKey === 'chinese' || activeCivKey === 'jewish' || rawTextUpper.includes('RODOW') || rawTextUpper.includes('KLAN')) {
-      defaultStageIdx = 1;
-    } else if (activeCivKey === 'byzantine' || activeCivKey === 'turanian' || activeCivKey === 'arab' || activeLegalKey === 'monism_public' || activeLegalKey === 'monism_sacral' || activeLegalKey === 'monism_private') {
-      defaultStageIdx = 2;
-    } else if (activeFamKey === 'fam_full_emanc' && calcSpiritScore < 0.50) {
-      defaultStageIdx = 3;
-    } else if (activeCivKey === 'latin' && (rawTextUpper.includes('NARÓD') || rawTextUpper.includes('NARODOW') || rawTextUpper.includes('RZECZPOSPOLIT'))) {
-      defaultStageIdx = 5;
-    } else if (activeCivKey === 'latin' || calcSpiritScore >= 0.50) {
-      defaultStageIdx = 4;
-    }
+    // Szczebel = ostatni krok, dla którego wszystkie wcześniejsze mają „tak” (bez słów kluczowych w tekście).
+    const defaultStageIdx = Math.max(0, Math.min(civStagesData.length - 1, kDev.reached_index || 0));
 
     // Mountain climber descending order (Level 06 at the top, down to Level 01 at the bottom)
     const mountainOrder = [5, 4, 3, 2, 1, 0];
@@ -3561,14 +3444,14 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; flex-wrap: wrap; gap: 6px;">
           <div>
             <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
-              <span>${t('ZAAWANSOWANIE CYWILIZACYJNE ZRZESZENIA', 'CIVILIZATIONAL ADVANCEMENT OF ASSOCIATION')}</span>
+              <span>${t('KROKI ROZWOJU ZRZESZENIA (WG KONECZNEGO)', 'DEVELOPMENT STEPS OF THE ASSOCIATION (KONECZNY)')}</span>
             </div>
             <div style="font-size: 10px; color: #94a3b8; margin-top: 1px;">
-              ${t('Trójkątne schody wspinaczki od gromadztwa po naród (Ewolucja od bezimiennej gromady po personalizm i nazwiska)', 'Ascending stages from primitive horde to organic nation (Evolution towards personalism & surnames)')}
+              ${t('Kolejność z O ład w historii, s. 14–16. Kroki w obrębie ścieżki, nie ranking cywilizacji (O wielości, s. 218).', 'Order from O ład w historii, pp. 14–16. Steps within a path, not a ranking of civilizations (O wielości, p. 218).')}
             </div>
           </div>
           <div id="civ-stage-badge" style="font-size: 10.5px; font-weight: 800; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8; padding: 3px 9px; border-radius: 6px;">
-            ${t('Obecny Szczebel:', 'Current Stage:')} Stage #${civStagesData[defaultStageIdx].num}
+            ${t('Osiągnięty krok:', 'Step reached:')} #${civStagesData[defaultStageIdx].num}
           </div>
         </div>
 
@@ -3581,12 +3464,12 @@
             return `
               <button class="civ-stage-btn" data-stage="${idx}" style="width: ${w}; background: ${isInitialActive ? 'rgba(56, 189, 248, 0.14)' : 'rgba(15, 23, 42, 0.6)'}; border: 1.5px solid ${isInitialActive ? '#38bdf8' : 'rgba(255, 255, 255, 0.08)'}; border-radius: 7px; padding: 7px 12px; cursor: pointer; text-align: left; transition: all 0.2s ease; display: flex; justify-content: space-between; align-items: center; box-shadow: ${isInitialActive ? '0 0 10px rgba(56, 189, 248, 0.25)' : 'none'};">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                  <span class="stg-num" style="font-size: 9.5px; font-weight: 800; color: #38bdf8; letter-spacing: 0.04em;">${t('POZIOM', 'LEVEL')} ${stg.num}</span>
+                  <span class="stg-num" style="font-size: 9.5px; font-weight: 800; color: #38bdf8; letter-spacing: 0.04em;">${t('KROK', 'STEP')} ${stg.num}</span>
                   <span class="stg-name" style="font-size: 11.5px; font-weight: 700; color: ${isInitialActive ? '#ffffff' : '#cbd5e1'};">${stg.name}</span>
                 </div>
                 <div class="stg-badge-wrap">
                   ${idx === defaultStageIdx ? `
-                    <span class="stg-curr-pill" style="font-size: 9px; font-weight: 800; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #34d399; padding: 2px 7px; border-radius: 4px; text-transform: uppercase;">${t('OBECNY POZIOM', 'CURRENT LEVEL')}</span>
+                    <span class="stg-curr-pill" style="font-size: 9px; font-weight: 800; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #34d399; padding: 2px 7px; border-radius: 4px; text-transform: uppercase;">${t('OSIĄGNIĘTY KROK', 'STEP REACHED')}</span>
                   ` : ''}
                 </div>
               </button>
@@ -3665,35 +3548,43 @@
       ];
       const labelSvgHtml = labels.map(l => `<text x="${l.x}" y="${l.y}" text-anchor="${l.anchor}" fill="#e2e8f0" font-size="11" font-weight="700">${l.text}</text>`).join('');
 
-      let civText = t("Łacińska (88%)", "Latin (88%)");
-      if (activeCivKey === 'byzantine') civText = t("Bizantyńska (85%)", "Byzantine (85%)");
-      else if (activeCivKey === 'turanian') civText = t("Turańska (92%)", "Turanian (92%)");
-      else if (activeCivKey === 'arab') civText = t("Sakralna uniwersalistyczna (95%)", "Universalist sacral (95%)");
-      else if (activeCivKey === 'jewish') civText = t("Sakralna wspólnotowo-rodowa (89%)", "Communal-lineage sacral (89%)");
-      else if (activeCivKey === 'brahmin') civText = t("Sakralna kastowa (87%)", "Caste sacral (87%)");
-      else if (activeCivKey === 'sacral') civText = t("Sakralna, wariant nierozstrzygnięty", "Sacral, variant undetermined");
-      else if (activeCivKey === 'chinese') civText = t("Chińska (90%)", "Chinese (90%)");
-      else if (activeCivKey === 'syncretic') civText = t("Mieszanka cywilizacyjna (75%)", "Civilizational mixture (75%)");
-      else if (data.primary_civilization) civText = `${data.primary_civilization}`;
+      // Bez stałych procentów: etykieta z klasyfikatora + podobieństwo do modelu, jeśli policzone.
+      const activeSim = similarityItems.find(x => x.key === (activeCivKey === 'syncretic' ? '' : activeCivKey));
+      const activeCivOption = civOptions.find(o => o.key === activeCivKey);
+      let civText = activeCivOption ? activeCivOption.label : (data.primary_civilization || t('Nierozstrzygnięta', 'Undetermined'));
+      if (activeSim && typeof activeSim.pct === 'number') civText += ` (${t('podobieństwo', 'similarity')} ${activeSim.pct}%)`;
 
       let lawText = t("Dualizm (Prawo Prywatne / Publiczne)", "Dualism (Private / Public Law)");
-      if (activeLegalKey === 'monism_public') lawText = t("Monizm Prawa Publicznego (Państwowy)", "Public Law Monism (State)");
+      if (activeLegalKey === 'no_data') lawText = t("Brak danych w tekście", "No data in text");
+      else if (activeLegalKey === 'monism_public') lawText = t("Monizm Prawa Publicznego (Państwowy)", "Public Law Monism (State)");
       else if (activeLegalKey === 'monism_private') lawText = t("Monizm Prawa Prywatnego (Władcy)", "Private Law Monism (Ruler)");
       else if (activeLegalKey === 'monism_sacral') lawText = t("Monizm Sakralny (Religijny)", "Sacral Law Monism (Religious)");
 
       let ethicText = t("Hegemonia Etyki (Etyka ponad prawem)", "Hegemony of Ethics (Ethics above law)");
-      if (data.sacrality_score >= 0.5 || activeCivKey === 'arab') ethicText = t("Sakralizm (Religia ponad etyką)", "Sacralism (Religion above ethics)");
-      else if (activeCivKey === 'byzantine' || activeCivKey === 'turanian') ethicText = t("Etyka Podporządkowana Państwu", "Ethics Subordinated to State");
+      const ethicsFact = (kFacts.public_law_under_ethics || {}).answer;
+      if ((kFacts.religion_governs_all_law || {}).answer === 'yes') ethicText = t("Sakralizm (Religia stanowi całość prawa)", "Sacralism (Religion is the whole of law)");
+      else if (ethicsFact === 'no') ethicText = t("Etyka Podporządkowana Państwu", "Ethics Subordinated to State");
+      else if (ethicsFact === 'partly') ethicText = t("Etyka częściowo wiąże władzę", "Ethics partly binds power");
+      else if (ethicsFact !== 'yes') ethicText = t("Brak danych w tekście", "No data in text");
 
-      let timeText = t("Linearny / Progresywny (Planowanie pokoleniowe)", "Linear / Progressive (Generational planning)");
-      if (data.time_mastery_efficiency_score < 0.45) timeText = t("Ahistoryczność / Czas Cykliczny", "Ahistoricism / Cyclical Time");
+      // Stopień sekwencji czasomiernictwo → kalendarz → cykle → era → historyzm (O wielości, s. 214–218, 236).
+      const TIME_STAGE_LABELS = {
+        time_measurement: t("Czasomiernictwo", "Time measurement"),
+        calendar: t("Kalendarz", "Calendar"),
+        cycles: t("Cykle", "Cycles"),
+        era: t("Era (bez historyzmu)", "Era (without historicism)"),
+        historicism: t("Historyzm", "Historicism")
+      };
+      const timeStageKey = data.time_stage || kAnalysis.time.stage;
+      let timeText = TIME_STAGE_LABELS[timeStageKey] || t("Brak danych w tekście", "No data in text");
 
       let personText = t("Personalizm (Godność osoby ludzkiej)", "Personalism (Dignity of the person)");
       if (activeFamKey === 'fam_clan_system') personText = t("Klanizm / Ustrój Rodowy", "Clanism / Lineage System");
-      else if (activeFamKey === 'fam_state_collectivism') personText = t("Kolektywizm Państwowy / Statolatria", "State Collectivism / Statolatry");
+      else if (activeFamKey === 'fam_partial_emanc') personText = t("Emancypacja rodziny częściowa", "Partial family emancipation");
+      else if (activeFamKey === 'no_data') personText = t("Brak danych w tekście", "No data in text");
       else if (activeFamKey === 'fam_polygamy') personText = t("Poligamia (Brak emancypacji)", "Polygamy (No emancipation)");
 
-      const quincunxPurity = data.quincunx_coherence_score >= 0 ? Math.round(data.quincunx_coherence_score * 100) : (data.ethical_coherence_score >= 0 ? Math.round((data.ethical_coherence_score / 7.0) * 100) : 89);
+      const quincunxPurity = data.quincunx_coherence_score >= 0 ? `${Math.round(data.quincunx_coherence_score * 100)}%` : t('brak danych', 'no data');
 
       return `
         <!-- WARIANT #2: QUINCUNX RADAR GRID -->
@@ -3752,7 +3643,7 @@
 
               <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 12px;">
                 <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">${t('CZYSTOŚĆ METODY', 'METHOD PURITY')}</div>
-                <div style="font-size: 14px; font-weight: 900; color: #34d399; margin-top: 2px;">${quincunxPurity}%</div>
+                <div style="font-size: 14px; font-weight: 900; color: #34d399; margin-top: 2px;">${quincunxPurity}</div>
               </div>
             </div>
           </div>
@@ -3760,344 +3651,135 @@
       `;
     }
 
+    // Drzewo „klucza Konecznego” (O wielości cywilizacji, Kraków 1935, s. 234). Arabska jest NIESAKRALNA:
+    // supremacja sił fizycznych → prawo prywatne → ustrój społeczny → poligamia (s. 234; sakralne tylko żydowska
+    // i bramińska, s. 208). Węzły = kroki klasyfikatora z services/konecznyModel.js.
     const CIVILIZATIONS_TREE = [
-      {
-        id: 'lacinska',
-        key: 'latin',
-        name: 'ŁACIŃSKA',
-        tag: 'Statolatria / Wolność',
-        subtag: 'Personalizm / Wolność',
-        sacrality: 'Niska (< 0.40)',
-        isSacral: false,
-        legalDualism: 'Dualizm Prawny',
-        powerRelation: 'Autonomia / Hegemonia Etyki',
-        desc: 'Prymat osoby ludzkiej, dualizm prawa publicznego i prywatnego, etyka ponad państwem.',
-        pathNodes: ['root', 'sacral_low', 'dualism_yes', 'civ_lacinska'],
-        breadcrumbs: ['Kosmos Tekstu', 'Sakralność Niska (<0.40)', 'Dualizm Prawny', 'CYWILIZACJA ŁACIŃSKA']
-      },
-      {
-        id: 'bizantynska',
-        key: 'byzantine',
-        name: 'BIZANTYŃSKA',
-        tag: 'Statolatria',
-        subtag: 'Cezaropapizm',
-        sacrality: 'Niska (< 0.40)',
-        isSacral: false,
-        legalDualism: 'Monizm Prawny',
-        powerRelation: 'Cezaropapizm',
-        desc: 'Biurokracja, podporządkowanie Kościoła państwu, brak etyki w życiu publicznym.',
-        pathNodes: ['root', 'sacral_low', 'dualism_no', 'rel_cezar', 'civ_bizantynska'],
-        breadcrumbs: ['Kosmos Tekstu', 'Sakralność Niska (<0.40)', 'Monizm Prawny', 'Cezaropapizm', 'CYWILIZACJA BIZANTYŃSKA']
-      },
-      {
-        id: 'turanska',
-        key: 'turanian',
-        name: 'TURAŃSKA',
-        tag: 'Ustrój Obozowy',
-        subtag: 'Monizm Siły',
-        sacrality: 'Niska (< 0.40)',
-        isSacral: false,
-        legalDualism: 'Monizm Prawny',
-        powerRelation: 'Monizm Siły',
-        desc: 'Władza wodza, obozowa organizacja społeczeństwa, prymat racji stanu i woli wodza nad etyką.',
-        pathNodes: ['root', 'sacral_low', 'dualism_no', 'rel_sila', 'civ_turanska'],
-        breadcrumbs: ['Kosmos Tekstu', 'Sakralność Niska (<0.40)', 'Monizm Prawny', 'Monizm Siły', 'CYWILIZACJA TURAŃSKA']
-      },
-      {
-        id: 'chinska',
-        key: 'chinese',
-        name: 'CHIŃSKA',
-        tag: 'Konfucjanizm, Rytuał "Li", Kult Rodu',
-        subtag: 'Kult Rodu "Li"',
-        sacrality: 'Niska (< 0.40)',
-        isSacral: false,
-        legalDualism: 'Monizm Prawny',
-        powerRelation: 'Areligijność / Kult Rodu',
-        desc: 'Cesarz jako ojciec rodu, rytuał Konfucjański "Li", państwo jako wyolbrzymiona rodzina.',
-        pathNodes: ['root', 'sacral_low', 'dualism_no', 'rel_rod', 'civ_chinska'],
-        breadcrumbs: ['Kosmos Tekstu', 'Sakralność Niska (<0.40)', 'Monizm Prawny', 'Areligijność / Kult Rodu', 'CYWILIZACJA CHIŃSKA']
-      },
-      {
-        id: 'arabska',
-        key: 'arab',
-        name: 'ARABSKA',
-        tag: 'Teokracja Koraniczna',
-        subtag: 'Teokracja',
-        sacrality: 'Wysoka (>= 0.40)',
-        isSacral: true,
-        legalDualism: 'Monizm Sakralny',
-        powerRelation: 'Szariat / Teokracja',
-        desc: 'Prawo publiczne wywiedzione z prywatnego (Koran), brak samorządności społeczeństwa.',
-        pathNodes: ['root', 'sacral_high', 'sac_quran', 'civ_arabska'],
-        breadcrumbs: ['Kosmos Tekstu', 'Sakralność Wysoka (>=0.40)', 'Prawo Szariatu', 'CYWILIZACJA ARABSKA']
-      },
-      {
-        id: 'zydowska',
-        key: 'jewish',
-        name: 'ŻYDOWSKA',
-        tag: 'Monizm Prawa Sakralnego',
-        subtag: 'Prawo Rodowe',
-        sacrality: 'Wysoka (>= 0.40)',
-        isSacral: true,
-        legalDualism: 'Monizm Sakralny',
-        powerRelation: 'Etyka Rodowo-Wspólnotowa',
-        desc: 'Aprioryczny sakralizm prawny, obrzędowość rodowa, monizm rodowo-religijny.',
-        pathNodes: ['root', 'sacral_high', 'sac_talmud', 'civ_zydowska'],
-        breadcrumbs: ['Kosmos Tekstu', 'Sakralność Wysoka (>=0.40)', 'Prawo Sakralne', 'CYWILIZACJA ŻYDOWSKA']
-      },
-      {
-        id: 'braminska',
-        key: 'brahmin',
-        name: 'BRAMIŃSKA',
-        tag: 'System Kastowy & Karma',
-        subtag: 'Kasty',
-        sacrality: 'Wysoka (>= 0.40)',
-        isSacral: true,
-        legalDualism: 'Monizm Kastowy',
-        powerRelation: 'Kasty / Vedy / Karma',
-        desc: 'Sakralna struktura kastowa, prymat racji stanu nad etyką, ścisły podział społeczny.',
-        pathNodes: ['root', 'sacral_high', 'sac_kasty', 'civ_braminska'],
-        breadcrumbs: ['Kosmos Tekstu', 'Sakralność Wysoka (>=0.40)', 'Podział Kastowy', 'CYWILIZACJA BRAMIŃSKA']
-      }
+      { id: 'zydowska', key: 'jewish', name: 'ŻYDOWSKA', short: t('wspólnotowa', 'communal'), color: '#ec4899', pathNodes: ['root', 'sacral', 'communal'] },
+      { id: 'braminska', key: 'brahmin', name: 'BRAMIŃSKA', short: t('kastowa', 'caste'), color: '#8b5cf6', pathNodes: ['root', 'sacral', 'caste'] },
+      { id: 'lacinska', key: 'latin', name: 'ŁACIŃSKA', short: t('siły duchowe', 'spiritual forces'), color: '#10b981', pathNodes: ['root', 'nonsacral', 'spiritual'] },
+      { id: 'bizantynska', key: 'byzantine', name: 'BIZANTYŃSKA', short: t('prawo publiczne', 'public law'), color: '#a855f7', pathNodes: ['root', 'nonsacral', 'physical', 'public_law'] },
+      { id: 'turanska', key: 'turanian', name: 'TURAŃSKA', short: t('ustrój obozowy', 'camp order'), color: '#f59e0b', pathNodes: ['root', 'nonsacral', 'physical', 'private_law', 'camp'] },
+      { id: 'arabska', key: 'arab', name: 'ARABSKA', short: t('poligamia', 'polygamy'), color: '#0284c7', pathNodes: ['root', 'nonsacral', 'physical', 'private_law', 'social', 'polygamy'] },
+      { id: 'chinska', key: 'chinese', name: 'CHIŃSKA', short: t('półpoligamia', 'half-polygamy'), color: '#f43f5e', pathNodes: ['root', 'nonsacral', 'physical', 'private_law', 'social', 'half_polygamy'] }
     ];
 
-    let defaultCivTreeId = 'lacinska';
-    if (activeCivKey === 'byzantine' || (data.primary_civilization && data.primary_civilization.toLowerCase().includes('bizant'))) defaultCivTreeId = 'bizantynska';
-    else if (activeCivKey === 'turanian' || (data.primary_civilization && data.primary_civilization.toLowerCase().includes('turan'))) defaultCivTreeId = 'turanska';
-    else if (activeCivKey === 'chinese' || (data.primary_civilization && data.primary_civilization.toLowerCase().includes('chiń'))) defaultCivTreeId = 'chinska';
-    else if (activeCivKey === 'arab' || (data.primary_civilization && data.primary_civilization.toLowerCase().includes('arab'))) defaultCivTreeId = 'arabska';
-    else if (activeCivKey === 'jewish' || (data.primary_civilization && data.primary_civilization.toLowerCase().includes('żyd'))) defaultCivTreeId = 'zydowska';
-    else if (activeCivKey === 'brahmin' || (data.primary_civilization && data.primary_civilization.toLowerCase().includes('bram'))) defaultCivTreeId = 'braminska';
-    else if (activeCivKey === 'latin' || (data.primary_civilization && data.primary_civilization.toLowerCase().includes('łac'))) defaultCivTreeId = 'lacinska';
+    const TREE_ID_BY_KEY = { latin: 'lacinska', byzantine: 'bizantynska', turanian: 'turanska', chinese: 'chinska', arab: 'arabska', jewish: 'zydowska', brahmin: 'braminska' };
+    // Podświetlenie drzewek wyłącznie z KLUCZA klasyfikatora (bez dopasowania podłańcuchów w etykiecie).
+    let defaultCivTreeId = TREE_ID_BY_KEY[activeCivKey] || 'lacinska';
 
     let currentTreeCivId = defaultCivTreeId;
     let currentTreeTab = 'mantis';
 
     function generateDecisionTreeFlowchartContent(civId, selectedCiv) {
       const isNodeActive = (nodeId) => selectedCiv.pathNodes.includes(nodeId);
-      const isPathActive = (nodeA, nodeB) => isNodeActive(nodeA) && isNodeActive(nodeB);
+      const esc = (v) => String(v === undefined || v === null ? '' : v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+      const node = (id, label, sub, color) => `
+        <div class="k-key-node" data-node="${id}" style="padding: 5px 9px; border-radius: 8px; text-align: center; font-size: 10px; transition: all 0.2s ease; ${
+          isNodeActive(id)
+            ? `background: rgba(15, 23, 42, 0.95); border: 1.5px solid ${color}; color: #f8fafc; font-weight: 800; box-shadow: 0 0 12px ${hexToRgba(color, 0.35)};`
+            : 'background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); color: #64748b;'
+        }">
+          <span style="display: block; font-weight: 800;">${label}</span>
+          ${sub ? `<span style="display: block; font-size: 8.5px; opacity: 0.85; margin-top: 1px;">${sub}</span>` : ''}
+        </div>`;
+      const civBtn = (c) => `
+        <button class="civ-tree-btn" data-civ="${c.id}" style="width: 100%; padding: 6px 4px; border-radius: 8px; cursor: pointer; text-align: center; transition: all 0.2s ease; ${
+          selectedCiv.id === c.id
+            ? `background: ${c.color}; color: #ffffff; font-weight: 900; border: 1.5px solid ${c.color}; box-shadow: 0 0 14px ${hexToRgba(c.color, 0.45)};`
+            : 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;'
+        }">
+          <span style="font-size: 9.5px; font-weight: 800; display: block;">${c.name}</span>
+          <span style="font-size: 8px; display: block; opacity: 0.85; margin-top: 1px;">${c.short}</span>
+        </button>`;
+      const byId = (id) => CIVILIZATIONS_TREE.find(c => c.id === id);
+      const arrow = (on, color) => `<div style="width: 2px; height: 10px; margin: 0 auto; background: ${on ? color : 'rgba(255,255,255,0.1)'};"></div>`;
+      const col = (inner) => `<div style="display: flex; flex-direction: column; align-items: stretch; gap: 4px;">${inner}</div>`;
+
+      // Ścieżka TEGO tekstu (kroki klasyfikatora z odpowiedziami i źródłem odpowiedzi)
+      const ORIGIN = { text: t('z tekstu', 'from text'), indices: t('z indeksów', 'from indices'), none: t('brak danych', 'no data') };
+      const STATUS = {
+        determined: t('określona', 'determined'),
+        partial: t('częściowa (brak części odpowiedzi)', 'partial (some answers missing)'),
+        mixed: t('mieszanina — odpowiedzi wskazują różne cywilizacje', 'mixture — answers point to different civilizations'),
+        undetermined: t('nieokreślona — za mało danych', 'undetermined — not enough data')
+      };
+      const classPath = (kClass && Array.isArray(kClass.path)) ? kClass.path : [];
+      const pathRows = classPath.map((st, i) => {
+        const fact = (kFacts && kFacts[st.fact]) || {};
+        const origin = fact.origin && ORIGIN[fact.origin] ? ORIGIN[fact.origin] : '';
+        return `
+          <div class="k-path-step" style="display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,0.06);">
+            <span style="font-family: monospace; font-weight: 900; color: #38bdf8;">${i + 1}.</span>
+            <span style="font-size: 10.5px; color: #e2e8f0; line-height: 1.45;">
+              ${esc(currentLanguage === 'en' ? (st.question_en || st.question_pl) : st.question_pl)}
+              <strong style="color: #f8fafc;">→ ${esc(st.answer === 'no_data' ? t('brak danych', 'no data') : KM.answerLabel(st.answer, currentLanguage))}</strong>
+              ${origin ? `<span style="color: #94a3b8;"> · ${origin}</span>` : ''}
+              ${st.source ? `<span style="color: #64748b;"> · ${esc(st.source)}</span>` : ''}
+              <span style="display: block; color: #a5b4fc; font-size: 10px;">${esc(currentLanguage === 'en' ? st.decision_en : st.decision_pl)}</span>
+            </span>
+          </div>`;
+      }).join('');
 
       return `
-        <!-- PASEK OKRUSZKÓW AKTYWNEJ ŚCIEŻKI -->
-        <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 6px 10px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
-          <div style="display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">
-            <span>⚡</span>
-            <span>Aktywny Ślad Bramkowania Mantis:</span>
-          </div>
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-family: monospace; font-size: 10px;">
-            ${selectedCiv.breadcrumbs.map((crumb, idx) => `
-              <span style="padding: 2px 7px; border-radius: 4px; font-weight: 700; ${
-                idx === selectedCiv.breadcrumbs.length - 1
-                  ? 'background: #38bdf8; color: #020617; box-shadow: 0 0 10px rgba(56,189,248,0.4);'
-                  : 'background: rgba(15, 23, 42, 0.9); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.25);'
-              }">${crumb}</span>
-              ${idx < selectedCiv.breadcrumbs.length - 1 ? '<span style="color: #475569; font-size: 10px;">&gt;</span>' : ''}
-            `).join('')}
+        <div style="font-size: 10.5px; color: #94a3b8; line-height: 1.5; margin-bottom: 10px;">
+          ${t('Klucz Konecznego: kolejne pytania o fakty rozdzielają cywilizacje jak w jego tabeli (<em>O wielości cywilizacji</em>, s. 234). Kliknij cywilizację, aby zobaczyć jej ścieżkę; poniżej ścieżka analizowanego tekstu.',
+              'Koneczny\'s key: successive fact questions separate civilizations as in his table (<em>O wielości cywilizacji</em>, p. 234). Click a civilization to see its path; the analysed text\'s path is below.')}
+        </div>
+
+        <div style="min-width: 620px; display: flex; flex-direction: column; gap: 6px;">
+          ${node('root', t('1. Czy religia obejmuje całe prawo (prawo sakralne)?', '1. Does religion govern all of law (sacral law)?'), 's. 208, 234', '#38bdf8')}
+          <div style="display: grid; grid-template-columns: 1fr 2.6fr; gap: 12px; align-items: start;">
+            ${col(`
+              ${node('sacral', t('TAK — sakralne', 'YES — sacral'), t('tylko dwie (s. 208)', 'only two (p. 208)'), '#818cf8')}
+              ${arrow(isNodeActive('sacral'), '#818cf8')}
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+                ${col(`${node('communal', t('wspólnota', 'community'), '', '#ec4899')}${civBtn(byId('zydowska'))}`)}
+                ${col(`${node('caste', t('kasty', 'castes'), '', '#8b5cf6')}${civBtn(byId('braminska'))}`)}
+              </div>
+            `)}
+            ${col(`
+              ${node('nonsacral', t('NIE — niesakralne', 'NO — non-sacral'), '', '#38bdf8')}
+              ${arrow(isNodeActive('nonsacral'), '#38bdf8')}
+              <div style="font-size: 9.5px; font-weight: 800; color: #cbd5e1; text-align: center;">${t('2. Supremacja sił: duchowych czy fizycznych?', '2. Supremacy of forces: spiritual or physical?')}</div>
+              <div style="display: grid; grid-template-columns: 1fr 3fr; gap: 6px;">
+                ${col(`${node('spiritual', t('duchowych', 'spiritual'), t('+ emancypacja rodziny, odrębne prawo publiczne pod etyką', '+ family emancipation, separate public law under ethics'), '#10b981')}${civBtn(byId('lacinska'))}`)}
+                ${col(`
+                  ${node('physical', t('fizycznych', 'physical'), '', '#f59e0b')}
+                  <div style="font-size: 9.5px; font-weight: 800; color: #cbd5e1; text-align: center;">${t('3. Prawo publiczne odrębne czy wywiedzione z prywatnego?', '3. Public law separate or derived from private law?')}</div>
+                  <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 6px;">
+                    ${col(`${node('public_law', t('publiczne', 'public'), '', '#a855f7')}${civBtn(byId('bizantynska'))}`)}
+                    ${col(`
+                      ${node('private_law', t('prywatne', 'private'), '', '#f59e0b')}
+                      <div style="font-size: 9.5px; font-weight: 800; color: #cbd5e1; text-align: center;">${t('4. Ustrój obozowy czy społeczny?', '4. Camp or social order?')}</div>
+                      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 6px;">
+                        ${col(`${node('camp', t('obozowy', 'camp'), '', '#f59e0b')}${civBtn(byId('turanska'))}`)}
+                        ${col(`
+                          ${node('social', t('społeczny', 'social'), t('5. forma małżeństwa', '5. form of marriage'), '#0284c7')}
+                          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+                            ${col(`${node('polygamy', t('poligamia', 'polygamy'), '', '#0284c7')}${civBtn(byId('arabska'))}`)}
+                            ${col(`${node('half_polygamy', t('półpoligamia', 'half-polygamy'), '', '#f43f5e')}${civBtn(byId('chinska'))}`)}
+                          </div>
+                        `)}
+                      </div>
+                    `)}
+                  </div>
+                `)}
+              </div>
+            `)}
           </div>
         </div>
 
-        <!-- SIATKA DRZEWA MANTIS -->
-        <div style="min-width: 680px; display: flex; flex-direction: column; align-items: center;">
-          
-          <!-- KROK 0: CAŁY KOSMOS TEKSTU -->
-          <div style="padding: 6px 18px; border-radius: 10px; font-size: 11px; font-weight: 900; font-family: monospace; transition: all 0.3s ease; ${
-            isNodeActive('root')
-              ? 'background: #06b6d4; color: #020617; border: 1.5px solid #67e8f9; box-shadow: 0 0 16px rgba(6,182,212,0.5);'
-              : 'background: rgba(15, 23, 42, 0.9); color: #64748b; border: 1px solid rgba(255,255,255,0.08);'
-          }">
-            [CAŁY KOSMOS TEKSTU]
+        <div class="k-text-path" style="margin-top: 14px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 10px 12px;">
+          <div style="font-size: 10px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">
+            ${t('Ścieżka analizowanego tekstu', 'Path of the analysed text')}: ${esc(currentLanguage === 'en' ? kClass.label_en : kClass.label_pl)} · ${STATUS[kClass.status] || esc(kClass.status)}
           </div>
+          ${pathRows || `<div style="font-size: 10.5px; color: #94a3b8;">${t('Brak odpowiedzi na pytania o fakty.', 'No answers to the fact questions.')}</div>`}
+        </div>
 
-          <!-- Pionowa linia z Root do Krok 1 -->
-          <div style="width: 2px; height: 16px; background: ${
-            isPathActive('root', 'sacral_low') || isPathActive('root', 'sacral_high')
-              ? '#38bdf8; box-shadow: 0 0 8px rgba(56,189,248,0.8);'
-              : 'rgba(255,255,255,0.1);'
-          } transition: all 0.4s ease;"></div>
-
-          <!-- KROK 1: SACRALITY INDEX -->
-          <div style="text-align: center; font-weight: 700; font-size: 11px; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(15, 23, 42, 0.95); padding: 5px 14px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.3); box-shadow: 0 2px 8px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 6px;">
-            <span style="color: #38bdf8; font-size: 12px;">📊</span>
-            <span>1. SACRALITY_INDEX (Sakralność vs Świeckość)</span>
-          </div>
-
-          <!-- Poziomy łącznik rozgałęzienia Krok 1 -->
-          <div style="width: 58%; height: 2px; position: relative; margin: 6px 0; background: rgba(255,255,255,0.08);">
-            ${isNodeActive('sacral_low') ? `
-              <div style="position: absolute; left: 0; width: 50%; height: 100%; background: #38bdf8; box-shadow: 0 0 8px rgba(56,189,248,0.8);"></div>
-            ` : ''}
-            ${isNodeActive('sacral_high') ? `
-              <div style="position: absolute; right: 0; width: 50%; height: 100%; background: #818cf8; box-shadow: 0 0 8px rgba(129,140,248,0.8);"></div>
-            ` : ''}
-          </div>
-
-          <!-- GŁÓWNY PODZIAŁ 2 KOLUMN (NISKA vs WYSOKA SAKRALNOŚĆ) -->
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; max-width: 820px; align-items: start;">
-            
-            <!-- LEWA GAŁĄŹ: NISKA SAKRALNOŚĆ -->
-            <div style="display: flex; flex-direction: column; align-items: center;">
-              <div style="width: 100%; padding: 8px 10px; border-radius: 10px; text-align: center; transition: all 0.3s ease; ${
-                isNodeActive('sacral_low')
-                  ? 'background: rgba(8, 51, 68, 0.9); border: 1.5px solid #38bdf8; color: #7dd3fc; box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);'
-                  : 'background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); color: #64748b;'
-              }">
-                <span style="font-family: monospace; font-size: 10.5px; font-weight: 800; display: block; color: ${isNodeActive('sacral_low') ? '#38bdf8' : '#94a3b8'};">[Niska &lt; 0.40]</span>
-                <span style="font-size: 10px; font-weight: 600; display: block; margin-top: 1px;">(Łac / Biz / Tur / CHIŃSKA)</span>
-              </div>
-
-              <!-- Linia pionowa do Krok 2 -->
-              <div style="width: 2px; height: 14px; background: ${
-                isNodeActive('sacral_low') ? '#38bdf8; box-shadow: 0 0 8px rgba(56,189,248,0.8);' : 'rgba(255,255,255,0.1);'
-              }"></div>
-
-              <!-- KROK 2: LEGAL DUALISM INDEX -->
-              <div style="width: 100%; text-align: center; background: rgba(15, 23, 42, 0.9); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
-                <span style="font-size: 10px; font-weight: 800; color: #38bdf8; text-transform: uppercase; display: block;">2. LEGAL_DUALISM_INDEX</span>
-                <span style="font-size: 9px; color: #94a3b8; display: block;">(Dualizm vs Monizm Prawa)</span>
-              </div>
-
-              <!-- Poziomy łącznik dla Dualizmu i Monizmu -->
-              <div style="width: 76%; height: 2px; position: relative; margin: 6px 0; background: rgba(255,255,255,0.08);">
-                ${isNodeActive('dualism_yes') ? `
-                  <div style="position: absolute; left: 0; width: 50%; height: 100%; background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.8);"></div>
-                ` : ''}
-                ${isNodeActive('dualism_no') ? `
-                  <div style="position: absolute; right: 0; width: 50%; height: 100%; background: #38bdf8; box-shadow: 0 0 8px rgba(56,189,248,0.8);"></div>
-                ` : ''}
-              </div>
-
-              <!-- Pod-gałęzie: Dualizm vs Monizm -->
-              <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; width: 100%;">
-                
-                <!-- DUALIZM -> ŁACIŃSKA -->
-                <div style="display: flex; flex-direction: column; align-items: center;">
-                  <div style="width: 100%; padding: 5px; border-radius: 6px; text-align: center; transition: all 0.2s ease; ${
-                    isNodeActive('dualism_yes')
-                      ? 'background: rgba(6, 78, 59, 0.9); border: 1.5px solid #10b981; color: #a7f3d0; font-weight: 800;'
-                      : 'background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.06); color: #64748b;'
-                  }">
-                    <span style="font-size: 9px; font-family: monospace; text-transform: uppercase; display: block;">[Dualizm]</span>
-                  </div>
-
-                  <!-- Strzałka do Łacińskiej -->
-                  <div style="width: 2px; height: 10px; background: ${isNodeActive('dualism_yes') ? '#10b981; box-shadow: 0 0 8px rgba(16,185,129,0.8);' : 'rgba(255,255,255,0.1);'}"></div>
-                  <span style="font-size: 11px; margin-top: -4px; color: ${isNodeActive('dualism_yes') ? '#10b981' : '#475569'};">&darr;</span>
-
-                  <button class="civ-tree-btn" data-civ="lacinska" style="margin-top: 2px; width: 100%; padding: 7px 6px; border-radius: 8px; cursor: pointer; text-align: center; transition: all 0.2s ease; ${
-                    selectedCiv.id === 'lacinska'
-                      ? 'background: #10b981; color: #020617; font-weight: 900; border: 1.5px solid #6ee7b7; box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);'
-                      : 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;'
-                  }">
-                    <span style="font-size: 11px; font-weight: 800; display: block;">ŁACIŃSKA</span>
-                    <span style="font-size: 8px; display: block; opacity: 0.85; margin-top: 1px;">Personalizm / Wolność</span>
-                  </button>
-                </div>
-
-                <!-- MONIZM -> KROK 3 RELACJA WŁADZA -->
-                <div style="display: flex; flex-direction: column; align-items: center;">
-                  <div style="width: 100%; padding: 5px; border-radius: 6px; text-align: center; transition: all 0.2s ease; ${
-                    isNodeActive('dualism_no')
-                      ? 'background: rgba(8, 51, 68, 0.9); border: 1.5px solid #38bdf8; color: #bae6fd; font-weight: 800;'
-                      : 'background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.06); color: #64748b;'
-                  }">
-                    <span style="font-size: 9px; font-family: monospace; text-transform: uppercase; display: block;">[Monizm]</span>
-                  </div>
-
-                  <div style="width: 2px; height: 10px; background: ${isNodeActive('dualism_no') ? '#38bdf8; box-shadow: 0 0 8px rgba(56,189,248,0.8);' : 'rgba(255,255,255,0.1);'}"></div>
-
-                  <div style="width: 100%; background: rgba(15, 23, 42, 0.9); padding: 5px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); text-align: center;">
-                    <span style="font-size: 8.5px; font-weight: 800; color: #cbd5e1; display: block; text-transform: uppercase;">3. RELACJA WŁADZA - DUCH</span>
-                  </div>
-
-                  <!-- 3 Cywilizacje Monizmu Świeckiego -->
-                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; width: 100%; margin-top: 5px;">
-                    <button class="civ-tree-btn" data-civ="bizantynska" style="padding: 5px 3px; border-radius: 6px; cursor: pointer; text-align: center; transition: all 0.2s ease; ${
-                      selectedCiv.id === 'bizantynska'
-                        ? 'background: #a855f7; color: #ffffff; font-weight: 900; border: 1.5px solid #d8b4fe; box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);'
-                        : 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;'
-                    }">
-                      <span style="font-size: 7.5px; display: block; opacity: 0.8;">Cezaryzm</span>
-                      <span style="font-size: 8.5px; font-weight: 800; display: block;">BIZANTYŃSKA</span>
-                    </button>
-
-                    <button class="civ-tree-btn" data-civ="turanska" style="padding: 5px 3px; border-radius: 6px; cursor: pointer; text-align: center; transition: all 0.2s ease; ${
-                      selectedCiv.id === 'turanska'
-                        ? 'background: #f59e0b; color: #020617; font-weight: 900; border: 1.5px solid #fde68a; box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);'
-                        : 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;'
-                    }">
-                      <span style="font-size: 7.5px; display: block; opacity: 0.8;">Siła</span>
-                      <span style="font-size: 8.5px; font-weight: 800; display: block;">TURAŃSKA</span>
-                    </button>
-
-                    <button class="civ-tree-btn" data-civ="chinska" style="padding: 5px 3px; border-radius: 6px; cursor: pointer; text-align: center; transition: all 0.2s ease; ${
-                      selectedCiv.id === 'chinska'
-                        ? 'background: #f43f5e; color: #ffffff; font-weight: 900; border: 1.5px solid #fecdd3; box-shadow: 0 0 12px rgba(244, 63, 94, 0.4);'
-                        : 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;'
-                    }">
-                      <span style="font-size: 7.5px; display: block; opacity: 0.8;">Kult Rodu</span>
-                      <span style="font-size: 8.5px; font-weight: 800; display: block;">CHIŃSKA</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- PRAWA GAŁĄŹ: WYSOKA SAKRALNOŚĆ -->
-            <div style="display: flex; flex-direction: column; align-items: center;">
-              <div style="width: 100%; padding: 8px 10px; border-radius: 10px; text-align: center; transition: all 0.3s ease; ${
-                isNodeActive('sacral_high')
-                  ? 'background: rgba(30, 27, 75, 0.9); border: 1.5px solid #818cf8; color: #c7d2fe; box-shadow: 0 0 14px rgba(129, 140, 248, 0.35);'
-                  : 'background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); color: #64748b;'
-              }">
-                <span style="font-family: monospace; font-size: 10.5px; font-weight: 800; display: block; color: ${isNodeActive('sacral_high') ? '#818cf8' : '#94a3b8'};">[Wysoka &gt;= 0.40]</span>
-                <span style="font-size: 10px; font-weight: 600; display: block; margin-top: 1px;">(Arab / Żyd / Bram)</span>
-              </div>
-
-              <div style="width: 2px; height: 14px; background: ${
-                isNodeActive('sacral_high') ? '#818cf8; box-shadow: 0 0 8px rgba(129,140,248,0.8);' : 'rgba(255,255,255,0.1);'
-              }"></div>
-
-              <div style="width: 100%; text-align: center; background: rgba(15, 23, 42, 0.9); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
-                <span style="font-size: 9.5px; font-weight: 800; color: #818cf8; text-transform: uppercase; display: block;">STRUKTURA MONIZMU SAKRALNEGO</span>
-                <span style="font-size: 9px; color: #94a3b8; display: block;">(Objawienie / Obowiązek Obrzędowy)</span>
-              </div>
-
-              <!-- 3 Gałęzie Sakralne -->
-              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; width: 100%; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08);">
-                
-                <button class="civ-tree-btn" data-civ="arabska" style="padding: 7px 4px; border-radius: 8px; cursor: pointer; text-align: center; transition: all 0.2s ease; ${
-                  selectedCiv.id === 'arabska'
-                    ? 'background: #0284c7; color: #ffffff; font-weight: 900; border: 1.5px solid #7dd3fc; box-shadow: 0 0 14px rgba(2, 132, 199, 0.4);'
-                    : 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;'
-                }">
-                  <span style="font-size: 8px; font-family: monospace; display: block; color: ${selectedCiv.id === 'arabska' ? '#ffffff' : '#38bdf8'}; text-transform: uppercase;">[KORAN]</span>
-                  <span style="font-size: 9.5px; font-weight: 800; display: block; margin: 2px 0;">ARABSKA</span>
-                  <span style="font-size: 8px; opacity: 0.8; display: block;">Teokracja</span>
-                </button>
-
-                <button class="civ-tree-btn" data-civ="zydowska" style="padding: 7px 4px; border-radius: 8px; cursor: pointer; text-align: center; transition: all 0.2s ease; ${
-                  selectedCiv.id === 'zydowska'
-                    ? 'background: #ec4899; color: #ffffff; font-weight: 900; border: 1.5px solid #fbcfe8; box-shadow: 0 0 14px rgba(236, 72, 153, 0.4);'
-                    : 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;'
-                }">
-                  <span style="font-size: 8px; font-family: monospace; display: block; color: ${selectedCiv.id === 'zydowska' ? '#ffffff' : '#f472b6'}; text-transform: uppercase;">[PRAWO SAKRALNE]</span>
-                  <span style="font-size: 9.5px; font-weight: 800; display: block; margin: 2px 0;">ŻYDOWSKA</span>
-                  <span style="font-size: 8px; opacity: 0.8; display: block;">Prawo Rodowe</span>
-                </button>
-
-                <button class="civ-tree-btn" data-civ="braminska" style="padding: 7px 4px; border-radius: 8px; cursor: pointer; text-align: center; transition: all 0.2s ease; ${
-                  selectedCiv.id === 'braminska'
-                    ? 'background: #8b5cf6; color: #ffffff; font-weight: 900; border: 1.5px solid #c4b5fd; box-shadow: 0 0 14px rgba(139, 92, 246, 0.4);'
-                    : 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;'
-                }">
-                  <span style="font-size: 8px; font-family: monospace; display: block; color: ${selectedCiv.id === 'braminska' ? '#ffffff' : '#a78bfa'}; text-transform: uppercase;">[VEDY]</span>
-                  <span style="font-size: 9.5px; font-weight: 800; display: block; margin: 2px 0;">BRAMIŃSKA</span>
-                  <span style="font-size: 8px; opacity: 0.8; display: block;">Kasty</span>
-                </button>
-              </div>
-            </div>
-
-          </div>
+        <div class="k-provisional-note" style="margin-top: 10px; font-size: 10px; color: #94a3b8; line-height: 1.5; border-left: 3px solid #fbbf24; padding-left: 10px;">
+          ${t('Sam Koneczny nazywa ten podział „próbowaniem systematyki” i pisze: „tabelki te uważam za »tymczasowość z zastrzeżeniem«”. Klasyfikacja jest więc tymczasowa i do poprawienia przez dalsze badania (<em>O wielości cywilizacji</em>, s. 211–213, 236, 243–245). Cywilizacje są różne, nie „wyższe” i „niższe”.',
+              'Koneczny himself calls this division an "attempt at systematics" and writes: "I regard these tables as \'provisional, with reservation\'". The classification is therefore provisional and open to correction by further research (<em>O wielości cywilizacji</em>, pp. 211–213, 236, 243–245). Civilizations are different, not "higher" or "lower".')}
         </div>
       `;
     }
@@ -4954,26 +4636,26 @@
         <div style="margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px;">
           <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #38bdf8; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
             <span>⏳</span>
-            <span>Historiozofia Czasu Feliksa Konecznego a Krok 4 Algorytmu (Chyżość Historyczna):</span>
+            <span>Stosunek do czasu: rodzaj, nie szczebel</span>
           </div>
 
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
             <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px; padding: 12px 14px; font-size: 11px; color: #cbd5e1; line-height: 1.5;">
-              <strong style="color: #38bdf8; display: block; margin-bottom: 4px;">Czas jako Kryterium Dojrzałości Cywilizacji:</strong>
-              Dla Konecznego stosunek zrzeszenia do czasu decyduje o dynamizmie jego rozwoju. Cywilizacje, które poprzestały na <em>kalendarzu</em> (bramińska) lub <em>cyklach</em> (chińska, turańska), ugrzęzły w ahistoryzmie i bezczasowości. Nawet wprowadzenie <em>ery</em> (arabska, bizantyńska) nie dało wolności twórczej z powodu fatalizmu Kismetu lub paraliżu biurokracji państwowej.
+              <strong style="color: #38bdf8; display: block; margin-bottom: 4px;">Co pokazuje ta tabelka:</strong>
+              Koneczny zestawia cywilizacje według tego, jak daleko sięga ich rachuba czasu: kalendarz (bramińska), cykle (chińska, turańska), era (arabska, bizantyńska), historyzm (łacińska). To cecha <em>rodzaju</em> cywilizacji, a nie stopień na drabinie: szczebel (zmiana ilościowa) i rodzaj to dwie różne rzeczy (<em>O wielości cywilizacji</em>, s. 218).
             </div>
 
             <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 10px; padding: 12px 14px; font-size: 11px; color: #cbd5e1; line-height: 1.5;">
-              <strong style="color: #10b981; display: block; margin-bottom: 4px;">Opanowanie Czasu, Termin i Chyżość Dziejowa:</strong>
-              Dopiero w cywilizacji łacińskiej czas stał się wartością etyczną i kapitałem — dobrem rzadkim, którego nie wolno trwonić. Pojęcie <em>terminu</em> zrodziło rygor dotrzymywania umów i planowania, a <em>historycyzm</em> (poczucie ciągłości pokoleń i celowości) wywołał najwyższą w dziejach <strong>chyżość historyczną</strong>.
+              <strong style="color: #10b981; display: block; margin-bottom: 4px;">Jak to mierzy wtyczka:</strong>
+              Etap stosunku do czasu w wyniku pochodzi z osobnego pytania o fakt („do czego sięga rachuba czasu w tekście”), z cytatem z analizowanego tekstu. Indeks opanowania czasu to zwykła średnia ocen pytań, bez wag. Żaden etap nie oznacza „lepszej” cywilizacji, tylko inną.
             </div>
 
             <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px; padding: 12px 14px; font-size: 11.5px; color: #e2e8f0; font-style: italic; line-height: 1.5; display: flex; flex-direction: column; justify-content: space-between;">
               <div>
-                "Dla przykładu dorysujmy sobie jeszcze tabelkę według stosunku do czasu (...) Tam dopiero powstaje historia, gdzie zrzeszenie panuje nad czasem, zamiast trwać biernie w kołowrocie przyrody."
+                "Dla przykładu dorysujmy sobie jeszcze tabelkę według stosunku do czasu (...) Powtarzam, że tabelki te uważam za „tymczasowość z zastrzeżeniem”."
               </div>
               <div style="font-size: 9.5px; color: #94a3b8; font-style: normal; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 4px;">
-                — <strong>Prof. Feliks Koneczny</strong> (Wykład o stosunku do czasu w dziejach)
+                — <strong>Feliks Koneczny</strong>, <em>O wielości cywilizacji</em>, Kraków 1935, s. 236
               </div>
             </div>
           </div>
@@ -5018,15 +4700,15 @@
           name: 'ARABSKA',
           isPillar: false,
           icon: '◆',
-          badge: 'Monizm Koranu & Despotyzm',
+          badge: 'Prawo prywatne, poligamia (niesakralna, s. 234)',
           color: '#0284c7',
           rodzina: 'Ustrój rodowy, dochodząca do emancypacji rodziny w kulturze kordowańskiej, poligamiczna',
           czas: 'Posiadająca erę (Hedżra), lecz nie dochodząca do historyzmu',
-          spoleczenstwo: 'Ustrój rodowy (Umma); narodowości nie wytwarza',
+          spoleczenstwo: 'Ustrój rodowy; narodowości nie wytwarza',
           panstwo: 'W życiu politycznym despotyczna, lecz poddająca władzę zwierzchnictwu Koranu',
-          etyka: 'Podporządkowanie etyki i prawa zwierzchnictwu Koranu (monizm sakralny)',
+          etyka: 'Władza poddana zwierzchnictwu Koranu; w kluczu Konecznego cywilizacja NIESAKRALNA (supremacja sił fizycznych → prawo prywatne → ustrój społeczny → poligamia, s. 234)',
           laczy: 'Rachuba ery, dążenie do emancypacji rodziny w kulturze kordowańskiej, zwierzchnictwo norm nad wolą władcy',
-          dzieli: 'Ustrój rodowy, poligamia, brak historyzmu, despotyzm polityczny, monizm sakralny, brak narodu'
+          dzieli: 'Ustrój rodowy, poligamia, brak historyzmu, despotyzm polityczny, brak narodu'
         },
         {
           id: 'chinska',
@@ -5174,7 +4856,7 @@
                   Wytwarza poczucie narodowe (Państwo na społeczeństwie)
                 </td>
                 <td style="padding: 8px 8px; color: #cbd5e1; text-align: center;">Etatyzm, biurokracja; brak narodu</td>
-                <td style="padding: 8px 8px; color: #cbd5e1; text-align: center;">Ustrój rodowy (Umma); brak narodu</td>
+                <td style="padding: 8px 8px; color: #cbd5e1; text-align: center;">Ustrój rodowy; brak narodu</td>
                 <td style="padding: 8px 8px; color: #cbd5e1; text-align: center;">Autonomia rodu; brak narodu</td>
                 <td style="padding: 8px 8px; color: #cbd5e1; text-align: center;">Niezróżnicowane; ustrój obozowy</td>
                 <td style="padding: 8px 8px; color: #cbd5e1; text-align: center;">Autonomia kastowa; brak narodu</td>
@@ -5389,7 +5071,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
             <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.85); padding: 4px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); flex-wrap: wrap;">
               <button class="tree-subtab-btn" data-tree-tab="mantis" style="padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; border: 1px solid ${activeTab === 'mantis' ? '#38bdf8' : 'transparent'}; background: ${activeTab === 'mantis' ? 'rgba(56, 189, 248, 0.22)' : 'transparent'}; color: ${activeTab === 'mantis' ? '#ffffff' : '#94a3b8'}; display: flex; align-items: center; gap: 5px; box-shadow: ${activeTab === 'mantis' ? '0 0 10px rgba(56,189,248,0.3)' : 'none'};">
-                <span>${t('1. Drzewo Mantis (Algorytm)', '1. Mantis Tree (Algorithm)')}</span>
+                <span>${t('1. Klucz Konecznego (s. 234)', '1. Koneczny\'s key (p. 234)')}</span>
               </button>
 
               <button class="tree-subtab-btn" data-tree-tab="koneczny" style="padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; border: 1px solid ${activeTab === 'koneczny' ? '#38bdf8' : 'transparent'}; background: ${activeTab === 'koneczny' ? 'rgba(56, 189, 248, 0.22)' : 'transparent'}; color: ${activeTab === 'koneczny' ? '#ffffff' : '#94a3b8'}; display: flex; align-items: center; gap: 5px; box-shadow: ${activeTab === 'koneczny' ? '0 0 10px rgba(56,189,248,0.3)' : 'none'};">
@@ -5657,7 +5339,7 @@
         });
 
         const badge = content.querySelector('#civ-stage-badge');
-        if (badge) badge.innerText = `Obecny Szczebel: Stage #${stage.num}`;
+        if (badge) badge.innerText = `${t('Wybrany krok:', 'Selected step:')} #${stage.num}`;
 
         const container = content.querySelector('#civ-stage-details-container');
         if (container) container.innerHTML = renderStageDetail(stage);
@@ -5706,7 +5388,17 @@
       civKey: activeCivKey,
       civLabel: (civOptions.find(o => o.key === activeCivKey) || {}).label || '',
       primaryCivilization: data.primary_civilization || '',
-      mantisGates: Array.isArray(data.mantis_gates) ? data.mantis_gates : [],
+      // 2.0: kroki klucza Konecznego z tej samej klasyfikacji, którą pokazuje karta (jedna prawda w całym UI).
+      mantisGates: (kClass.path || []).map(p => ({
+        gate: p.step,
+        name: `${t('Krok', 'Step')} ${p.step}: ${currentLanguage === 'en' ? (p.question_en || p.question_pl) : p.question_pl}`,
+        fact: p.fact,
+        answer: p.answer,
+        answer_label: KM.answerLabel(p.answer, currentLanguage),
+        origin: kFacts[p.fact] ? kFacts[p.fact].origin : 'none',
+        source: p.source,
+        decision: currentLanguage === 'en' ? p.decision_en : p.decision_pl
+      })),
       sacral: calcSacralScore,
       dual: calcDualScore,
       pers: calcPersScore

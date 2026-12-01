@@ -2476,6 +2476,83 @@
             "Emigracja poetów i pisarzy (np. Heinrich Heine) z przyczyn politycznych"
           ]
         }
+      },
+      "koneczny_facts": {
+        "religion_governs_all_law": {
+          "answer": "no",
+          "evidence_quotes": [
+            "State administration emphasized monistic public law, raison d'etat, and administrative obedience"
+          ],
+          "explanation": "Prawo wynika z administracji państwowej, nie z religii."
+        },
+        "sacral_variant": {
+          "answer": "no_data",
+          "evidence_quotes": [],
+          "explanation": ""
+        },
+        "forces_supremacy": {
+          "answer": "physical",
+          "evidence_quotes": [
+            "bureaucratic centralization, strict censorship under the Carlsbad Decrees, and police oversight"
+          ],
+          "explanation": "Przewaga przymusu administracyjnego i policyjnego."
+        },
+        "family_emancipation": {
+          "answer": "no_data",
+          "evidence_quotes": [],
+          "explanation": ""
+        },
+        "marriage_form": {
+          "answer": "no_data",
+          "evidence_quotes": [],
+          "explanation": ""
+        },
+        "public_law_separate": {
+          "answer": "yes",
+          "evidence_quotes": [
+            "State administration emphasized monistic public law"
+          ],
+          "explanation": "Odrębne prawo publiczne państwa."
+        },
+        "public_law_under_ethics": {
+          "answer": "no",
+          "evidence_quotes": [
+            "raison d'etat, and administrative obedience over local autonomous custom"
+          ],
+          "explanation": "Racja stanu ponad etyką."
+        },
+        "camp_order": {
+          "answer": "no_data",
+          "evidence_quotes": [],
+          "explanation": ""
+        },
+        "society_strata": {
+          "answer": "no_data",
+          "evidence_quotes": [],
+          "explanation": ""
+        },
+        "nation": {
+          "answer": "no_data",
+          "evidence_quotes": [],
+          "explanation": ""
+        },
+        "religion_type": {
+          "answer": "no_data",
+          "evidence_quotes": [],
+          "explanation": ""
+        },
+        "society_goal": {
+          "answer": "state_machine",
+          "evidence_quotes": [
+            "bureaucratic centralization"
+          ],
+          "explanation": "Cel: sprawność machiny państwowej."
+        },
+        "time_stage": {
+          "answer": "no_data",
+          "evidence_quotes": [],
+          "explanation": ""
+        }
       }
     },
     "sacrality_score": -1,

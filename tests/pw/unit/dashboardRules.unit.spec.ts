@@ -45,6 +45,12 @@ test.describe('Reguła: manifest ładuje moduł przed content.js', () => {
   test('negatywny: plik modułu istnieje', () => {
     expect(fs.existsSync(path.join(ROOT, 'extension/services/whyTooltip.js'))).toBeTruthy();
   });
+  test('2.0: services/konecznyModel.js jest przed whyTooltip.js i content.js', () => {
+    const js: string[] = manifest.content_scripts[0].js;
+    expect(js.indexOf('services/konecznyModel.js')).toBeGreaterThanOrEqual(0);
+    expect(js.indexOf('services/konecznyModel.js')).toBeLessThan(js.indexOf('services/whyTooltip.js'));
+    expect(fs.existsSync(path.join(ROOT, 'extension/services/konecznyModel.js'))).toBeTruthy();
+  });
 });
 
 test.describe('Reguła: gradient natężenia — bez ostrej krawędzi (bug „gradient niewidoczny”)', () => {

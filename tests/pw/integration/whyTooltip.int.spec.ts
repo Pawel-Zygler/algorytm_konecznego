@@ -25,8 +25,8 @@ const HARNESS = `
     <div id="content">
       <div class="chip-row" id="row-civ">
         <span class="chip">Łacińska</span><span class="chip">Bizantyńska</span><span class="chip">Turańska</span>
-        <span class="chip">Sakralna uniwersalistyczna (wg Konecznego: arabska)</span>
-        <span class="chip chip-active" id="active-civ">Sakralna wspólnotowo-rodowa <span class="why-tip-trigger" data-why="civ" tabindex="0" role="button">i</span></span>
+        <span class="chip">Chińska</span><span class="chip">Arabska</span><span class="chip">Sakralna (wariant nierozstrzygnięty)</span><span class="chip">Nierozstrzygnięta (za mało danych)</span>
+        <span class="chip chip-active" id="active-civ">Żydowska <span class="why-tip-trigger" data-why="civ" tabindex="0" role="button">i</span></span>
       </div>
       <div style="margin-top: 380px; text-align: right;">
         <span class="chip chip-active">Monizm <span class="why-tip-trigger" data-why="legal" tabindex="0" role="button">i</span></span>

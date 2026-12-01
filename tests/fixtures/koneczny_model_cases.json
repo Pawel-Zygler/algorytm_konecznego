@@ -1,0 +1,544 @@
+{
+  "about": "Wspólne przypadki klasyfikatora 2.0 dla testów JS (Playwright unit) i Python (pytest). Oczekiwane wyniki przejrzane ręcznie względem klucza z O wielości cywilizacji, s. 234.",
+  "cases": [
+    {
+      "name": "R1 łacińska: siły duchowe + warunki konieczne (s. 234, 227–228)",
+      "facts": {
+        "religion_governs_all_law": "no",
+        "forces_supremacy": "spiritual",
+        "family_emancipation": "yes",
+        "public_law_separate": "yes",
+        "public_law_under_ethics": "yes",
+        "camp_order": "social",
+        "marriage_form": "monogamy",
+        "society_strata": "yes",
+        "nation": "yes",
+        "religion_type": "universal",
+        "society_goal": "beyond_existence",
+        "time_stage": "historicism"
+      },
+      "expected": {
+        "key": "latin",
+        "status": "determined",
+        "rows": {
+          "legal": "dualism",
+          "religion": "rel_universal",
+          "goal": "goal_beyond_exist",
+          "family": "fam_full_emanc"
+        },
+        "reached_index": 5,
+        "stop": null,
+        "similarity": {
+          "latin": 100,
+          "byzantine": 63,
+          "chinese": 40,
+          "arab": 36,
+          "brahmin": 16,
+          "turanian": 15,
+          "jewish": null
+        }
+      }
+    },
+    {
+      "name": "R2 bizantyńska: siły fizyczne + odrębne prawo publiczne (s. 234, 237)",
+      "facts": {
+        "religion_governs_all_law": "no",
+        "forces_supremacy": "physical",
+        "family_emancipation": "yes",
+        "public_law_separate": "yes",
+        "public_law_under_ethics": "no",
+        "marriage_form": "monogamy",
+        "religion_type": "state",
+        "society_goal": "state_machine",
+        "time_stage": "era",
+        "society_strata": "partly"
+      },
+      "expected": {
+        "key": "byzantine",
+        "status": "determined",
+        "rows": {
+          "legal": "monism_public",
+          "religion": "rel_state",
+          "goal": "goal_state_machine",
+          "family": "fam_full_emanc"
+        },
+        "reached_index": 2,
+        "stop": "partly",
+        "similarity": {
+          "byzantine": 100,
+          "chinese": 72,
+          "latin": 66,
+          "turanian": 53,
+          "arab": 50,
+          "brahmin": 43,
+          "jewish": null
+        }
+      }
+    },
+    {
+      "name": "R3 turańska: prawo prywatne + ustrój obozowy (s. 234, 237)",
+      "facts": {
+        "religion_governs_all_law": "no",
+        "forces_supremacy": "physical",
+        "family_emancipation": "no",
+        "public_law_separate": "no",
+        "camp_order": "camp",
+        "marriage_form": "polygamy",
+        "society_goal": "existence_struggle",
+        "time_stage": "cycles"
+      },
+      "expected": {
+        "key": "turanian",
+        "status": "determined",
+        "rows": {
+          "legal": "monism_private",
+          "religion": "no_data",
+          "goal": "goal_exist_struggle",
+          "family": "fam_polygamy"
+        },
+        "reached_index": 0,
+        "stop": "no",
+        "similarity": {
+          "turanian": 100,
+          "chinese": 71,
+          "arab": 68,
+          "brahmin": 65,
+          "byzantine": 39,
+          "latin": 21,
+          "jewish": null
+        }
+      }
+    },
+    {
+      "name": "R4 arabska jest niesakralna: prawo prywatne + ustrój społeczny + poligamia (s. 208, 234)",
+      "facts": {
+        "religion_governs_all_law": "partly",
+        "forces_supremacy": "physical",
+        "family_emancipation": "partly",
+        "public_law_separate": "no",
+        "public_law_under_ethics": "partly",
+        "camp_order": "social",
+        "marriage_form": "polygamy",
+        "time_stage": "era"
+      },
+      "expected": {
+        "key": "arab",
+        "status": "determined",
+        "rows": {
+          "legal": "monism_private",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "fam_polygamy"
+        },
+        "reached_index": 0,
+        "stop": "partly",
+        "similarity": {
+          "arab": 100,
+          "chinese": 78,
+          "turanian": 66,
+          "brahmin": 58,
+          "byzantine": 56,
+          "latin": 41,
+          "jewish": null
+        }
+      }
+    },
+    {
+      "name": "R5 chińska: prawo prywatne + ustrój społeczny + połowiczna poligamia (s. 234, 237)",
+      "facts": {
+        "religion_governs_all_law": "no",
+        "forces_supremacy": "physical",
+        "family_emancipation": "partly",
+        "public_law_separate": "no",
+        "camp_order": "social",
+        "marriage_form": "half_polygamy",
+        "religion_type": "areligious",
+        "time_stage": "cycles"
+      },
+      "expected": {
+        "key": "chinese",
+        "status": "determined",
+        "rows": {
+          "legal": "monism_private",
+          "religion": "rel_areligious",
+          "goal": "no_data",
+          "family": "fam_polygamy"
+        },
+        "reached_index": 0,
+        "stop": "partly",
+        "similarity": {
+          "chinese": 100,
+          "arab": 82,
+          "turanian": 71,
+          "byzantine": 68,
+          "brahmin": 65,
+          "latin": 50,
+          "jewish": null
+        }
+      }
+    },
+    {
+      "name": "R6 sakralna wspólnotowo-rodowa (s. 208, 234)",
+      "facts": {
+        "religion_governs_all_law": "yes",
+        "sacral_variant": "communal",
+        "religion_type": "tribal",
+        "society_goal": "religious_formalism"
+      },
+      "expected": {
+        "key": "jewish",
+        "status": "determined",
+        "rows": {
+          "legal": "monism_sacral",
+          "religion": "rel_tribal",
+          "goal": "goal_religious_formalism",
+          "family": "no_data"
+        },
+        "reached_index": 0,
+        "stop": "unknown",
+        "similarity": {
+          "latin": null,
+          "byzantine": null,
+          "turanian": null,
+          "arab": null,
+          "chinese": null,
+          "jewish": null,
+          "brahmin": null
+        }
+      }
+    },
+    {
+      "name": "R7 sakralna kastowa (s. 208, 234, 237)",
+      "facts": {
+        "religion_governs_all_law": "yes",
+        "sacral_variant": "caste",
+        "family_emancipation": "no",
+        "marriage_form": "half_polygamy",
+        "religion_type": "caste",
+        "time_stage": "calendar"
+      },
+      "expected": {
+        "key": "brahmin",
+        "status": "determined",
+        "rows": {
+          "legal": "monism_sacral",
+          "religion": "rel_caste",
+          "goal": "no_data",
+          "family": "fam_polygamy"
+        },
+        "reached_index": 0,
+        "stop": "no",
+        "similarity": {
+          "brahmin": 100,
+          "turanian": 56,
+          "chinese": 56,
+          "arab": 50,
+          "byzantine": 25,
+          "latin": 19,
+          "jewish": null
+        }
+      }
+    },
+    {
+      "name": "R8 sakralna, wariant bez danych",
+      "facts": {
+        "religion_governs_all_law": "yes"
+      },
+      "expected": {
+        "key": "sacral",
+        "status": "partial",
+        "rows": {
+          "legal": "monism_sacral",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "no_data"
+        },
+        "reached_index": 0,
+        "stop": "unknown",
+        "similarity": {
+          "latin": null,
+          "byzantine": null,
+          "turanian": null,
+          "arab": null,
+          "chinese": null,
+          "jewish": null,
+          "brahmin": null
+        }
+      }
+    },
+    {
+      "name": "R9 negatywny: brak danych → nierozstrzygnięta",
+      "facts": {},
+      "expected": {
+        "key": "undetermined",
+        "status": "undetermined",
+        "rows": {
+          "legal": "no_data",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "no_data"
+        },
+        "reached_index": 0,
+        "stop": "unknown",
+        "similarity": {
+          "latin": null,
+          "byzantine": null,
+          "turanian": null,
+          "arab": null,
+          "chinese": null,
+          "jewish": null,
+          "brahmin": null
+        }
+      }
+    },
+    {
+      "name": "R10 negatywny: siły duchowe bez emancypacji rodziny → mieszanka (s. 227–228)",
+      "facts": {
+        "religion_governs_all_law": "no",
+        "forces_supremacy": "spiritual",
+        "family_emancipation": "no",
+        "public_law_separate": "yes",
+        "public_law_under_ethics": "yes"
+      },
+      "expected": {
+        "key": "mixed",
+        "status": "mixed",
+        "rows": {
+          "legal": "dualism",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "fam_clan_system"
+        },
+        "reached_index": 0,
+        "stop": "no",
+        "similarity": {
+          "latin": 80,
+          "byzantine": 40,
+          "turanian": 40,
+          "arab": 30,
+          "chinese": 30,
+          "brahmin": 25,
+          "jewish": null
+        }
+      }
+    },
+    {
+      "name": "R11 negatywny: monogamia przy prawie prywatnym → mieszanka",
+      "facts": {
+        "forces_supremacy": "physical",
+        "public_law_separate": "no",
+        "camp_order": "social",
+        "marriage_form": "monogamy"
+      },
+      "expected": {
+        "key": "mixed",
+        "status": "mixed",
+        "rows": {
+          "legal": "monism_private",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "no_data"
+        },
+        "reached_index": 0,
+        "stop": "unknown",
+        "similarity": {
+          "chinese": 88,
+          "byzantine": 75,
+          "arab": 75,
+          "latin": 50,
+          "turanian": 50,
+          "jewish": null,
+          "brahmin": null
+        }
+      }
+    },
+    {
+      "name": "R12 łacińska częściowo: siły duchowe, warunki bez danych",
+      "facts": {
+        "forces_supremacy": "spiritual"
+      },
+      "expected": {
+        "key": "latin",
+        "status": "partial",
+        "rows": {
+          "legal": "no_data",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "no_data"
+        },
+        "reached_index": 0,
+        "stop": "unknown",
+        "similarity": {
+          "latin": null,
+          "byzantine": null,
+          "turanian": null,
+          "arab": null,
+          "chinese": null,
+          "jewish": null,
+          "brahmin": null
+        }
+      }
+    },
+    {
+      "name": "R13 z indeksów: sakralność 0.47 ≥ próg 0.45 + margines → sakralna",
+      "facts": {},
+      "metrics": {
+        "sacrality_score": 0.47
+      },
+      "expected": {
+        "key": "sacral",
+        "status": "partial",
+        "rows": {
+          "legal": "monism_sacral",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "no_data"
+        },
+        "reached_index": 0,
+        "stop": "unknown",
+        "similarity": {
+          "latin": null,
+          "byzantine": null,
+          "turanian": null,
+          "arab": null,
+          "chinese": null,
+          "jewish": null,
+          "brahmin": null
+        }
+      }
+    },
+    {
+      "name": "R14 z indeksów: sakralność 0.46 w marginesie progu → ścieżka niesakralna, nierozstrzygnięta",
+      "facts": {},
+      "metrics": {
+        "sacrality_score": 0.46
+      },
+      "expected": {
+        "key": "undetermined",
+        "status": "undetermined",
+        "rows": {
+          "legal": "no_data",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "no_data"
+        },
+        "reached_index": 0,
+        "stop": "unknown",
+        "similarity": {
+          "latin": null,
+          "byzantine": null,
+          "turanian": null,
+          "arab": null,
+          "chinese": null,
+          "jewish": null,
+          "brahmin": null
+        }
+      }
+    },
+    {
+      "name": "R15 z indeksów: sakralność 0.42 → niesakralna; duch 0.8, rodzina 0.8, dualizm 0.8, etyka 0.8 → łacińska",
+      "facts": {},
+      "metrics": {
+        "sacrality_score": 0.42,
+        "spirit_supremacy_score": 0.8,
+        "family_law_autonomy_score": 0.8,
+        "legal_dualism_score": 0.8,
+        "public_morality_totality_score": 0.8
+      },
+      "expected": {
+        "key": "latin",
+        "status": "determined",
+        "rows": {
+          "legal": "dualism",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "fam_full_emanc"
+        },
+        "reached_index": 2,
+        "stop": "unknown",
+        "similarity": {
+          "latin": 100,
+          "byzantine": 60,
+          "arab": 30,
+          "chinese": 30,
+          "turanian": 20,
+          "brahmin": 0,
+          "jewish": null
+        }
+      }
+    },
+    {
+      "name": "R16 z indeksów: poligamia w surowych ocenach → arabska",
+      "facts": {},
+      "metrics": {
+        "sacrality_score": 0.2,
+        "spirit_supremacy_score": 0.3,
+        "legal_dualism_score": 0.2,
+        "personalism_score": 0.4
+      },
+      "raw_ratings": {
+        "family_law_autonomy_scores": {
+          "polygamy_exists": {
+            "score": 0.1,
+            "raw_score": 0.9,
+            "inverted": true
+          }
+        }
+      },
+      "expected": {
+        "key": "arab",
+        "status": "determined",
+        "rows": {
+          "legal": "monism_private",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "fam_polygamy"
+        },
+        "reached_index": 0,
+        "stop": "unknown",
+        "similarity": {
+          "arab": 90,
+          "chinese": 90,
+          "turanian": 80,
+          "byzantine": 60,
+          "brahmin": 50,
+          "latin": 40,
+          "jewish": null
+        }
+      }
+    },
+    {
+      "name": "R17 odpowiedź z tekstu ma pierwszeństwo przed indeksami",
+      "facts": {
+        "religion_governs_all_law": "no",
+        "forces_supremacy": "physical",
+        "public_law_separate": "no",
+        "camp_order": "camp"
+      },
+      "metrics": {
+        "sacrality_score": 0.9
+      },
+      "expected": {
+        "key": "turanian",
+        "status": "determined",
+        "rows": {
+          "legal": "monism_private",
+          "religion": "no_data",
+          "goal": "no_data",
+          "family": "no_data"
+        },
+        "reached_index": 0,
+        "stop": "unknown",
+        "similarity": {
+          "turanian": 100,
+          "chinese": 75,
+          "arab": 63,
+          "byzantine": 50,
+          "latin": 25,
+          "jewish": null,
+          "brahmin": null
+        }
+      }
+    }
+  ]
+}

@@ -93,7 +93,7 @@ W popupie wtyczki przełącz tryb na **Lokalny Backend (Python)**.
 1. **Sakralność:** sacrum vs profanum (świeckość a teokracja).
 2. **Supremacja Ducha:** prymat etyki, dualizm prawny, wolność rodziny i własności.
 3. **Generalia Etyki:** 7 kategorii moralnych (Szereg Personalistyczny).
-4. **Chyżość Historyczna:** zdolność akumulacji dorobku pokoleń.
+4. **Stosunek do czasu:** jak daleko sięga rachuba czasu (kalendarz, cykle, era, historyzm; *O wielości cywilizacji*, s. 214–218, 236) — rodzaj, nie szczebel (s. 218).
 5. **Quincunx (Pięciomian Bytu):** współmierność sfer: Dobro, Prawda, Zdrowie, Dobrobyt, Piękno.
 
 </details>
@@ -132,7 +132,7 @@ flowchart TD
 - **Niezależność Kościoła:** etatyzm vs siła vs kult rodu vs wolność sumienia.
 - **Status sumienia:** jedność etyczna vs podwójna moralność.
 - **Personalizm:** wolna osoba vs narzędzie władzy.
-- **Moralność publiczna:** wariant ustroju sakralnego (uniwersalistyczny, wspólnotowo-rodowy, kastowy). Przy braku danych lub wynikach blisko progu wariant jest nierozstrzygnięty.
+- **Moralność publiczna:** czy prawo publiczne podlega etyce. Wariant sakralny (wspólnotowy = żydowska, kastowy = bramińska; arabska jest niesakralna, s. 234) rozstrzyga pytanie o fakt; przy braku danych lub wyniku blisko progu wariant jest nierozstrzygnięty.
 
 > Nazwy cywilizacji to terminy teorii Konecznego (lata 30. XX w.) opisujące typy ustroju prawnego. Nie opisują współczesnych narodów ani wyznawców religii, a niski wynik na skali oznacza inny model, nie gorszy.
 
@@ -144,7 +144,7 @@ Szybki skan (1-3 prompty) kluczowych indeksów dający wstępny profil w parę s
 ---
 
 ### 3. Full Kosmos
-Pełna synteza: 27 indeksów, 352 pytania, radar Quincunxa i Szereg Personalistyczny.
+Pełna synteza: 25 indeksów (24 z pytaniami + 1 złożony), 13 pytań o fakty (klucz Konecznego, s. 234), radar Quincunxa i Szereg Personalistyczny.
 
 </details>
 

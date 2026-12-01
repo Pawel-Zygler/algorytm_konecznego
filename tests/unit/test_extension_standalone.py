@@ -110,11 +110,13 @@ console.log(JSON.stringify({
 }));
 """)
 
-    assert js_out["mantisCount"] == 6
-    assert js_out["liteCount"] == 7
-    assert js_out["fullCount"] == 24
+    # 2.0: każdy pełny tryb dostaje +1 zadanie z pytaniami o fakty (klucz Konecznego, s. 234);
+    # analiza wybranych indeksów (spirit) go nie dostaje.
+    assert js_out["mantisCount"] == 7
+    assert js_out["liteCount"] == 8
+    assert js_out["fullCount"] == 25
     assert js_out["spiritCount"] == 12
-    assert js_out["pdfCount"] == 6
+    assert js_out["pdfCount"] == 7
     assert "załączony dokument PDF" in js_out["pdfPrompt"]
     assert "news_examples" in js_out["requiredFields"]
 
@@ -249,8 +251,10 @@ const text = 'Talibowie wprowadzili szariat oparty na Koranie i prześladowali m
 const res = applyMantisGates(text, metrics);
 console.log(JSON.stringify(res));
 """)
-    assert js_out["primary_civilization"] == "Sakralna uniwersalistyczna (wg Konecznego: arabska)"
-    assert "kastowy" not in js_out["civilization_diagnosis"].lower()
+    # 2.0: arabska jest niesakralna (s. 234); bez odpowiedzi o wariant → wariant nierozstrzygnięty, nie bramińska.
+    assert js_out["civ_key"] == "sacral"
+    assert js_out["primary_civilization"] == "Sakralna (wariant nierozstrzygnięty)"
+    assert "kastow" not in js_out["civilization_diagnosis"].lower()
 
 
 @pytest.mark.unit
@@ -270,8 +274,8 @@ const res = applyMantisGates(text, metrics);
 console.log(JSON.stringify(res));
 """)
     assert js_out["primary_civilization"] != "Chińska"
-    assert js_out["primary_civilization"] == "Nieokreślona (Brak danych)"
-    assert len(js_out["mantis_gates"]) == 5
+    assert js_out["civ_key"] == "undetermined"
+    assert js_out["classification"]["status"] == "undetermined"
 
 
 @pytest.mark.unit

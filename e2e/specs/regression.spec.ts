@@ -42,7 +42,9 @@ test.describe('Regression Suite: Zaawansowane Scenariusze Cywilizacyjne i Interf
     await dashboard.locator('.why-tip-trigger[data-why="legal"]').hover();
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toContainText('Monizm Prawa Publicznego');
-    await expect(tooltip).toContainText('Dualizm prawny 33% < 48% → monizm');
+    // 2.0: wiersz prawa mierzony pytaniami o fakty; dualizm prawny tylko pomocniczo
+    await expect(tooltip).toContainText('Wiersz mierzony pytaniami o fakty');
+    await expect(tooltip).toContainText('Pomocniczo: dualizm prawny 33%');
     await expect(tooltip).toContainText('LEGAL_DUALISM_INDEX · pyt. 6');
     await expect(tooltip).toContainText('Czy istnieje nieskrępowane prawo sprzeciwu (opozycji) wobec władzy?');
     await expect(tooltip.locator('.why-evidence-counter')).toHaveCount(1);

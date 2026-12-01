@@ -25,9 +25,11 @@ test.describe('E2E: info przy wynikach i gradient natężenia', () => {
     await dashboard.locator('.why-tip-trigger[data-why="civ"]').hover();
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toContainText('Dlaczego taki wynik');
-    await expect(tooltip).toContainText('Bramka 1 (7%)');
-    await expect(tooltip).toContainText('Bramka 2 (70%)');
-    await expect(tooltip).toContainText('silne · 70 pkt');
+    // 2.0: kroki klucza Konecznego (s. 234) z odpowiedzią, pochodzeniem i źródłem
+    await expect(tooltip).toContainText('Krok 1: Czy religia');
+    await expect(tooltip).toContainText('= nie [z tekstu; O wielości cywilizacji, s. 208, 234');
+    await expect(tooltip).toContainText('Krok 2: ');
+    await expect(tooltip).toContainText('silne · 100 pkt');
     // Pierwszy dowód z indeksu przewodniego (dualizm prawny), z numerem i treścią pytania
     const first = tooltip.locator('.why-evidence-support').first();
     await expect(first).toHaveAttribute('data-index', 'LEGAL_DUALISM_INDEX');
@@ -44,14 +46,17 @@ test.describe('E2E: info przy wynikach i gradient natężenia', () => {
     const chip = dashboard.locator('.chip-active[data-section="civ"]');
     const bg = await chip.evaluate((el: HTMLElement) => getComputedStyle(el).backgroundImage);
     expect(bg).toContain('linear-gradient');
-    await expect(dashboard.locator('.civ-intensity-marker')).toHaveAttribute('data-score', '70');
+    await expect(dashboard.locator('.civ-intensity-marker')).toHaveAttribute('data-score', '100');
   });
 
   test('bug: wariant sakralny (słabe natężenie) — aktywna karta widoczna, gradient i tooltip działają', async ({ page }) => {
     await mockHtmlFixture(page, POLSKA, 'mock_polska.html');
     await mockAnalyzeFixturePatched(page, 'mock_polska_result.json', d => ({
       ...d,
-      primary_civilization: 'Sakralna wspólnotowo-rodowa (wg Konecznego: żydowska)',
+      // 2.0: wynik to klucz klasyfikatora (civ_key), nie etykieta tekstowa
+      civ_key: 'jewish',
+      primary_civilization: 'Żydowska',
+      raw_ratings: { ...d.raw_ratings, koneczny_facts: undefined },
       sacrality_score: 0.3,
       // wtyczka bierze wynik z klasyfikacja_dashboard, gdy jest obecna
       klasyfikacja_dashboard: { ...d.klasyfikacja_dashboard, cywilizacja_główna: 'Sakralna wspólnotowo-rodowa (wg Konecznego: żydowska)', sakralność: 0.3 }
