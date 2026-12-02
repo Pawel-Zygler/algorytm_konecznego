@@ -6,6 +6,12 @@ Format opiera się na zasadach [Keep a Changelog](https://keepachangelog.com/pl/
 
 ## [Unreleased]
 
+### Karta wyniku — kompaktowy widok wyników dashboardu (2026-12-02)
+- **Jeden wiersz na pytanie**: Cywilizacja, Prawo, Religia, Cele społeczeństwa i Emancypacja rodziny pokazują tylko aktywny wynik z ikoną ⓘ („dlaczego taki wynik”); nieaktywne opcje są schowane pod przyciskiem „+N”. Gradient natężenia karty cywilizacji bez zmian.
+- **Etyka i Kategoria czasu** przeniesione z kafelków pod pajęczyną do tej samej tabeli. Kafelki Dominacja, Trójprawo i Osoba/Klan usunięte, bo dublowały wiersze Cywilizacja, Prawo i Emancypacja rodziny.
+- **Kroki rozwoju zrzeszenia** jako jeden pasek 01–06 zamiast schodów; karta kroku otwiera się po kliknięciu. Czystość metody przy pasku kroków.
+- Nowy moduł `extension/services/resultCard.js` (testy: `tests/pw/unit/resultCard.unit.spec.ts`, `tests/pw/integration/resultCard.int.spec.ts`).
+
 ### Metoda 2.0 (specyfikacja „Algorytm Konecznego 2.0 — metoda, audyt i specyfikacja”, 2026-12-01)
 - **Klucz Konecznego zamiast progów jednego indeksu**: cywilizację rozstrzyga 5 kroków z tabeli w *O wielości cywilizacji* (Kraków 1935, s. 234) na podstawie 13 pytań o fakty, na które model odpowiada z cytatem z tekstu. Gdy tekst milczy, krok bierze odpowiedź z indeksów (oznaczoną), a gdy i tego brak — „brak danych”. Statusy: określona, częściowa, mieszanina, nieokreślona. Wynik to klucz cywilizacji, nie dopasowanie podłańcuchów w etykiecie.
 - **Arabska jest cywilizacją niesakralną** (siły fizyczne → prawo prywatne → ustrój społeczny → poligamia, s. 234; sakralne tylko żydowska i bramińska, s. 208). Usunięto „Sakralna uniwersalistyczna”, „monizm sakralny” i „Umma” z opisu arabskiej.
