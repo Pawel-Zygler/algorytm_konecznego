@@ -26,9 +26,10 @@ test.describe('Regression Suite: Zaawansowane Scenariusze Cywilizacyjne i Interf
 
     // 5. Asercja UI: dominująco bizantyńska
     await expect(dashboard).toContainText('Bizantyńska');
-    const quincunxBox = dashboard.locator('.quincunx-radar-box');
-    await expect(quincunxBox).toContainText('DOMINACJA');
-    await expect(quincunxBox).toContainText('Bizantyńska');
+    await expect(dashboard.locator('.rc-row[data-row="civ"] .chip-active')).toContainText('Bizantyńska');
+    // Karta wyniku: nieaktywne opcje schowane, kafelka „Dominacja” już nie ma (dublował wiersz Cywilizacja)
+    await expect(dashboard.locator('.rc-row[data-row="civ"] .rc-alts')).toBeHidden();
+    await expect(dashboard.locator('.quincunx-radar-box')).not.toContainText('DOMINACJA');
 
     // 6. Stare przyciski „ℹ Info” / „Dlaczego ten wynik?” usunięte; w każdej z 5 sekcji jest ikona ⓘ z tooltipem
     await expect(dashboard.locator('.section-info-trigger')).toHaveCount(0);

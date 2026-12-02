@@ -59,9 +59,11 @@ test.describe('Reguła: gradient natężenia — bez ostrej krawędzi (bug „gr
     expect(contentJs).not.toMatch(/\$\{intensity\.score\}%, \$\{hexToRgba\(opt\.color, 0\.06\)\} \$\{intensity\.score\}%/);
     expect(contentJs).toContain('Why.intensityBackground(opt.color, intensity)');
   });
-  test('aktywna karta jest przewijana do widoku (bug: wariant sakralny poza ekranem)', () => {
-    expect(contentJs).toContain('Why.scrollActiveChipsIntoView(content)');
-    expect((contentJs.match(/class="chip-row"/g) || []).length).toBe(5);
+  test('aktywna karta zawsze widoczna (bug: wariant sakralny poza ekranem)', () => {
+    // Karta wyniku: aktywna opcja jest jedyną kartą w .rc-value, nieaktywne są schowane pod „+N”,
+    // więc nie ma już przewijanych rzędów chipów, w których aktywna mogłaby wypaść poza ekran.
+    expect(contentJs).toContain('renderChips([active], active.key, sectionKey, intensity)');
+    expect(contentJs).not.toContain('class="chip-row"');
   });
 });
 

@@ -60,41 +60,51 @@ test.describe('Smoke Suite: Inicjalizacja Wtyczki i Dashboardu na Wikipedii', ()
     await expect(dashboard.locator('.civ-intensity-legend')).toContainText('umiarkowane 45–69');
     await expect(dashboard.locator('.civ-intensity-legend')).toContainText('wskaźnik: podobieństwo do modelu');
 
-    // Asercja 1: KROKI ROZWOJU (O ład w historii, s. 14–16) z faktów, bez słów kluczowych
+    // Asercja 1: KROKI ROZWOJU (O ład w historii, s. 14–16) z faktów, bez słów kluczowych — jeden pasek (karta wyniku)
     const timelineBox = dashboard.locator('.civ-timeline-box');
     await expect(timelineBox).toBeVisible();
-    await expect(timelineBox).toContainText('KROKI ROZWOJU ZRZESZENIA (WG KONECZNEGO)');
+    await expect(timelineBox).toContainText('Kroki rozwoju zrzeszenia (wg Konecznego)');
     await expect(timelineBox).toContainText('nie ranking cywilizacji');
     await expect(timelineBox.locator('#civ-stage-badge')).toContainText('Osiągnięty krok: #05');
-    await expect(timelineBox.locator('button.civ-stage-btn[data-stage="4"]')).toContainText('KROK 05');
-    await expect(timelineBox.locator('button.civ-stage-btn[data-stage="4"]')).toContainText('Emancypacja sił duchowych');
-    await expect(timelineBox.locator('button.civ-stage-btn[data-stage="4"]')).toContainText('OSIĄGNIĘTY KROK');
-    await expect(timelineBox.locator('#civ-stage-details-container')).toContainText('05. Emancypacja sił duchowych');
-    await expect(timelineBox.locator('#civ-stage-details-container')).toContainText('istotną rolę odgrywają normy etyczne');
-    await expect(timelineBox.locator('#civ-stage-details-container')).toContainText('O wielości cywilizacji, s. 224–228, 235');
+    const step5 = timelineBox.locator('button.civ-stage-btn[data-stage="4"]');
+    await expect(step5).toContainText('05');
+    await expect(step5).toContainText('Emancypacja sił duchowych');
+    await expect(step5).toHaveClass(/rc-step--reached/);
+    // Karta kroku schowana do kliknięcia
+    const stageDetail = timelineBox.locator('#civ-stage-details-container');
+    await expect(stageDetail).toBeHidden();
+    await step5.click();
+    await expect(stageDetail).toBeVisible();
+    await expect(stageDetail).toContainText('05. Emancypacja sił duchowych');
+    await expect(stageDetail).toContainText('istotną rolę odgrywają normy etyczne');
+    await expect(stageDetail).toContainText('O wielości cywilizacji, s. 224–228, 235');
+    await step5.click();
+    await expect(stageDetail).toBeHidden();
 
-    // Asercja 2: PAJĘCZYNA QUINCUNXA (5 SFER BYTU) dla Polski
+    // Asercja 1b: KARTA WYNIKU — tylko aktywny wynik w wierszu, reszta pod „+N”
+    const civRow = dashboard.locator('.rc-row[data-row="civ"]');
+    await expect(civRow.locator('.chip-active')).toContainText('Łacińska');
+    await expect(civRow.locator('.rc-alts')).toBeHidden();
+    await civRow.locator('.rc-more').click();
+    await expect(civRow.locator('.rc-alts')).toBeVisible();
+    await expect(civRow.locator('.rc-alts')).toContainText('Bizantyńska');
+    const table = dashboard.locator('.rc-table');
+    await expect(table.locator('.rc-row[data-row="ethics"]')).toContainText('Hegemonia Etyki (Etyka ponad prawem)');
+    await expect(table.locator('.rc-row[data-row="time"]')).toContainText('Historyzm');
+    await expect(dashboard.locator('.rc-purity')).toContainText('89%');
+
+    // Asercja 2: PAJĘCZYNA QUINCUNXA (5 SFER BYTU) dla Polski — bez zdublowanych kafelków statusu
     const quincunxBox = dashboard.locator('.quincunx-radar-box');
     await expect(quincunxBox).toBeVisible();
     await expect(quincunxBox).toContainText('PAJĘCZYNA QUINCUNXA (5 SFER BYTU)');
-    await expect(quincunxBox).toContainText('PAJĘCZYNA QUINCUNXA (5 SFER)');
     await expect(quincunxBox).toContainText('Dobro');
     await expect(quincunxBox).toContainText('Prawda');
     await expect(quincunxBox).toContainText('Zdrowie');
     await expect(quincunxBox).toContainText('Dobrobyt');
     await expect(quincunxBox).toContainText('Piękno');
-    await expect(quincunxBox).toContainText('DOMINACJA');
-    await expect(quincunxBox).toContainText('Łacińska');
-    await expect(quincunxBox).toContainText('TRÓJPRAWO');
-    await expect(quincunxBox).toContainText('Dualizm (Prawo Prywatne / Publiczne)');
-    await expect(quincunxBox).toContainText('ETYKA');
-    await expect(quincunxBox).toContainText('Hegemonia Etyki (Etyka ponad prawem)');
-    await expect(quincunxBox).toContainText('KATEGORIA CZASU');
-    await expect(quincunxBox).toContainText('Historyzm');
-    await expect(quincunxBox).toContainText('OSOBA / KLAN');
-    await expect(quincunxBox).toContainText('Personalizm (Godność osoby ludzkiej)');
-    await expect(quincunxBox).toContainText('CZYSTOŚĆ METODY');
-    await expect(quincunxBox).toContainText('89%');
+    for (const dup of ['DOMINACJA', 'TRÓJPRAWO', 'OSOBA / KLAN', 'CZYSTOŚĆ METODY']) {
+      await expect(quincunxBox).not.toContainText(dup);
+    }
 
     // 7. Moduł drzewa decyzyjnego
     const decisionTree = page.locator('#decision-tree-container');
@@ -210,7 +220,7 @@ test.describe('Smoke Suite: Inicjalizacja Wtyczki i Dashboardu na Wikipedii', ()
 
     // Weryfikacja schodów zaawansowania cywilizacyjnego po angielsku
     const timelineBox = dashboard.locator('.civ-timeline-box');
-    await expect(timelineBox).toContainText('DEVELOPMENT STEPS OF THE ASSOCIATION (KONECZNY)');
+    await expect(timelineBox).toContainText('Development steps of the association (Koneczny)');
     await expect(timelineBox).toContainText('Step reached:');
 
     // 3. Ponowne kliknięcie - powrót do języka polskiego

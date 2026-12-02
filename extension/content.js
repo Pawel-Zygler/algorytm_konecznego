@@ -152,23 +152,14 @@
     .panel.fullscreen .cards-grid .answer-card {
       margin-top: 0 !important;
     }
-    .panel.fullscreen .dashboard-categories-grid {
+    .panel.fullscreen .rc-table {
       display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 12px 18px !important;
-      margin-bottom: 14px !important;
-    }
-    .panel.fullscreen .dashboard-category-item {
-      padding: 10px 14px !important;
-      background: rgba(15, 23, 42, 0.45) !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      border-radius: 10px !important;
-      margin-bottom: 0 !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      column-gap: 24px !important;
     }
     @media (max-width: 900px) {
-      .panel.fullscreen .dashboard-categories-grid {
-        grid-template-columns: 1fr !important;
+      .panel.fullscreen .rc-table {
+        grid-template-columns: minmax(0, 1fr) !important;
       }
     }
 
@@ -590,18 +581,94 @@
       margin-top: 0 !important;
     }
 
-    /* ── Dashboard Categories Grid ── */
-    .dashboard-categories-grid {
+    /* ── Karta wyniku (wariant A): wiersz = etykieta · aktywny wynik ⓘ · „+N” ── */
+    .rc-table {
+      margin: 2px 0 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .rc-row {
+      display: grid;
+      grid-template-columns: 8.5em minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4px 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .rc-civ .rc-row { border-bottom: 0; padding-top: 0; }
+    .rc-label { font-size: 11.5px; color: #94a3b8; line-height: 1.25; }
+    .rc-value { display: flex; min-width: 0; }
+    .rc-value .chip-active { max-width: 100%; white-space: normal !important; }
+    .rc-empty, .rc-derived-value { font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .rc-empty { color: #94a3b8; font-weight: 600; font-style: italic; }
+    .rc-more {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 2px 9px;
+      font: 600 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #94a3b8;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rc-more:hover, .rc-more[aria-expanded="true"] { color: #f1f5f9; border-color: rgba(255, 255, 255, 0.3); }
+    .rc-more:focus-visible, .rc-step:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .rc-alts {
+      grid-column: 2 / -1;
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 5px;
     }
-    .dashboard-category-item {
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    .rc-alts[hidden] { display: none; }
+    .rc-alts .chip-inactive { opacity: 0.75 !important; }
+    .rc-steps {
+      margin: 0 0 4px;
+      padding: 10px 0 0;
     }
+    .rc-steps-head, .rc-steps-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rc-steps-title { font-size: 11.5px; color: #94a3b8; }
+    .rc-steps-badge { font-size: 10.5px; font-weight: 700; color: #38bdf8; }
+    .rc-rail { display: flex; gap: 3px; margin: 6px 0; }
+    .rc-step {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 4px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      color: #64748b;
+      font: 600 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .rc-step-num { font-weight: 800; flex-shrink: 0; }
+    .rc-step-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rc-step--done { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); color: #bae6fd; }
+    .rc-step--partly { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
+    .rc-step--reached { background: rgba(56, 189, 248, 0.3); border-color: #38bdf8; color: #ffffff; font-weight: 700; }
+    .rc-step[aria-pressed="true"] { outline: 1px dashed #e2e8f0; outline-offset: 1px; }
+    @media (max-width: 520px) { .rc-step-name { display: none; } }
+    .rc-steps-note { font-size: 10px; color: #64748b; flex: 1 1 240px; }
+    .rc-purity { font-size: 11px; color: #94a3b8; white-space: nowrap; }
+    .rc-purity b { color: #34d399; font-size: 13px; }
+    .rc-stage-detail {
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .rc-stage-detail[hidden] { display: none; }
 
     /* ── Accordion Answer Card ── */
     .answer-card {
@@ -847,7 +914,6 @@
     .koneczny-why-tooltip .why-muted { color: #94a3b8; font-style: italic; }
     .koneczny-why-tooltip .why-empty { margin-top: 6px; color: #94a3b8; font-style: italic; }
     .koneczny-why-tooltip .why-foot { margin-top: 8px; font-size: 9.5px; color: #64748b; }
-    .chip-row { scroll-behavior: auto; }
   `;
 
   let lastAnalysisResultData = null;
@@ -3428,59 +3494,46 @@
     // Szczebel = ostatni krok, dla którego wszystkie wcześniejsze mają „tak” (bez słów kluczowych w tekście).
     const defaultStageIdx = Math.max(0, Math.min(civStagesData.length - 1, kDev.reached_index || 0));
 
-    // Mountain climber descending order (Level 06 at the top, down to Level 01 at the bottom)
-    const mountainOrder = [5, 4, 3, 2, 1, 0];
-    const mountainWidths = {
-      5: "100%",
-      4: "91%",
-      3: "82%",
-      2: "73%",
-      1: "64%",
-      0: "55%"
+    // ── Etyka / Kategoria czasu / Czystość metody (dawniej kafelki pod pajęczyną; teraz wiersze karty wyniku) ──
+    let ethicText = t("Hegemonia Etyki (Etyka ponad prawem)", "Hegemony of Ethics (Ethics above law)");
+    const ethicsFact = (kFacts.public_law_under_ethics || {}).answer;
+    if ((kFacts.religion_governs_all_law || {}).answer === 'yes') ethicText = t("Sakralizm (Religia stanowi całość prawa)", "Sacralism (Religion is the whole of law)");
+    else if (ethicsFact === 'no') ethicText = t("Etyka Podporządkowana Państwu", "Ethics Subordinated to State");
+    else if (ethicsFact === 'partly') ethicText = t("Etyka częściowo wiąże władzę", "Ethics partly binds power");
+    else if (ethicsFact !== 'yes') ethicText = t("Brak danych w tekście", "No data in text");
+
+    // Stopień sekwencji czasomiernictwo → kalendarz → cykle → era → historyzm (O wielości, s. 214–218, 236).
+    const TIME_STAGE_LABELS = {
+      time_measurement: t("Czasomiernictwo", "Time measurement"),
+      calendar: t("Kalendarz", "Calendar"),
+      cycles: t("Cykle", "Cycles"),
+      era: t("Era (bez historyzmu)", "Era (without historicism)"),
+      historicism: t("Historyzm", "Historicism")
     };
+    const timeStageKey = data.time_stage || kAnalysis.time.stage;
+    const timeText = TIME_STAGE_LABELS[timeStageKey] || t("Brak danych w tekście", "No data in text");
 
+    const quincunxPurity = data.quincunx_coherence_score >= 0 ? `${Math.round(data.quincunx_coherence_score * 100)}%` : t('brak danych', 'no data');
+
+    // ── Kroki rozwoju: jeden pasek (Karta wyniku, wariant A). Karta kroku otwiera się po kliknięciu. ──
+    const RC = globalThis.KonecznyResultCard;
     const civTimelineHtml = `
-      <div class="civ-timeline-box" style="margin-top: 10px; padding: 14px 16px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.3);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; flex-wrap: wrap; gap: 6px;">
-          <div>
-            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
-              <span>${t('KROKI ROZWOJU ZRZESZENIA (WG KONECZNEGO)', 'DEVELOPMENT STEPS OF THE ASSOCIATION (KONECZNY)')}</span>
-            </div>
-            <div style="font-size: 10px; color: #94a3b8; margin-top: 1px;">
-              ${t('Kolejność z O ład w historii, s. 14–16. Kroki w obrębie ścieżki, nie ranking cywilizacji (O wielości, s. 218).', 'Order from O ład w historii, pp. 14–16. Steps within a path, not a ranking of civilizations (O wielości, p. 218).')}
-            </div>
-          </div>
-          <div id="civ-stage-badge" style="font-size: 10.5px; font-weight: 800; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8; padding: 3px 9px; border-radius: 6px;">
-            ${t('Osiągnięty krok:', 'Step reached:')} #${civStagesData[defaultStageIdx].num}
-          </div>
+      <div class="civ-timeline-box rc-steps">
+        <div class="rc-steps-head">
+          <span class="rc-steps-title">${t('Kroki rozwoju zrzeszenia (wg Konecznego)', 'Development steps of the association (Koneczny)')}</span>
+          <span id="civ-stage-badge" class="rc-steps-badge">${t('Osiągnięty krok:', 'Step reached:')} #${civStagesData[defaultStageIdx].num}</span>
         </div>
-
-        <!-- Mountain Climber Stairs -->
-        <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;">
-          ${mountainOrder.map(idx => {
-            const stg = civStagesData[idx];
-            const isInitialActive = idx === defaultStageIdx;
-            const w = mountainWidths[idx];
-            return `
-              <button class="civ-stage-btn" data-stage="${idx}" style="width: ${w}; background: ${isInitialActive ? 'rgba(56, 189, 248, 0.14)' : 'rgba(15, 23, 42, 0.6)'}; border: 1.5px solid ${isInitialActive ? '#38bdf8' : 'rgba(255, 255, 255, 0.08)'}; border-radius: 7px; padding: 7px 12px; cursor: pointer; text-align: left; transition: all 0.2s ease; display: flex; justify-content: space-between; align-items: center; box-shadow: ${isInitialActive ? '0 0 10px rgba(56, 189, 248, 0.25)' : 'none'};">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <span class="stg-num" style="font-size: 9.5px; font-weight: 800; color: #38bdf8; letter-spacing: 0.04em;">${t('KROK', 'STEP')} ${stg.num}</span>
-                  <span class="stg-name" style="font-size: 11.5px; font-weight: 700; color: ${isInitialActive ? '#ffffff' : '#cbd5e1'};">${stg.name}</span>
-                </div>
-                <div class="stg-badge-wrap">
-                  ${idx === defaultStageIdx ? `
-                    <span class="stg-curr-pill" style="font-size: 9px; font-weight: 800; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #34d399; padding: 2px 7px; border-radius: 4px; text-transform: uppercase;">${t('OSIĄGNIĘTY KROK', 'STEP REACHED')}</span>
-                  ` : ''}
-                </div>
-              </button>
-            `;
+        <div class="rc-rail" role="group" aria-label="${t('Kroki rozwoju zrzeszenia', 'Development steps')}">
+          ${civStagesData.map((stg, idx) => {
+            const status = RC.stepStatus(idx, defaultStageIdx, stg.state);
+            return `<button type="button" class="civ-stage-btn rc-step rc-step--${status}" data-stage="${idx}" aria-pressed="false" title="${t('Krok', 'Step')} ${stg.num}: ${escapeHtml(stg.name)} (${escapeHtml(stg.achievement)})"><span class="rc-step-num">${stg.num}</span><span class="rc-step-name">${escapeHtml(stg.name)}</span></button>`;
           }).join('')}
         </div>
-
-        <!-- Dynamic Detail Container -->
-        <div id="civ-stage-details-container" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 12px 14px;">
-          ${renderStageDetail(civStagesData[defaultStageIdx])}
+        <div class="rc-steps-foot">
+          <span class="rc-steps-note">${t('Kolejność z O ład w historii, s. 14–16. Kroki w obrębie ścieżki, nie ranking cywilizacji (O wielości, s. 218). Kliknij krok, by zobaczyć uzasadnienie.', 'Order from O ład w historii, pp. 14–16. Steps within a path, not a ranking of civilizations (O wielości, p. 218). Click a step to see the reasoning.')}</span>
+          <span class="rc-purity">${t('Czystość metody', 'Method purity')} <b>${quincunxPurity}</b></span>
         </div>
+        <div id="civ-stage-details-container" class="rc-stage-detail" hidden></div>
       </div>
     `;
 
@@ -3508,6 +3561,33 @@
           `;
         }
       }).join('');
+    }
+
+    // Wiersz karty wyniku: etykieta · aktywny wynik z ⓘ · „+N” (nieaktywne opcje schowane).
+    function renderResultRow(label, options, activeKey, sectionKey, intensity) {
+      const { active, inactive } = RC.splitOptions(options, activeKey);
+      const altsId = `rc-alts-${sectionKey}`;
+      const valueHtml = active
+        ? renderChips([active], active.key, sectionKey, intensity)
+        : `<span class="rc-empty">${t('Brak danych w tekście', 'No data in text')}</span>`;
+      const altsHtml = inactive.length ? `
+          <button type="button" class="rc-more" data-target="${altsId}" data-count="${inactive.length}" aria-expanded="false" aria-controls="${altsId}" aria-label="${escapeHtml(RC.toggleAriaLabel(inactive.length, label, currentLanguage))}">${RC.toggleLabel(inactive.length, false, currentLanguage)}</button>
+          <div class="rc-alts" id="${altsId}" hidden>${renderChips(inactive, null, sectionKey)}</div>` : '';
+      return `
+        <div class="rc-row" data-row="${sectionKey}">
+          <div class="rc-label">${label}</div>
+          <div class="rc-value">${valueHtml}</div>
+          ${altsHtml}
+        </div>`;
+    }
+
+    // Wiersz pochodny (bez skali opcji): Etyka, Kategoria czasu.
+    function renderDerivedRow(label, value, key) {
+      return `
+        <div class="rc-row rc-row--derived" data-row="${key}">
+          <div class="rc-label">${label}</div>
+          <div class="rc-value"><span class="rc-derived-value">${value}</span></div>
+        </div>`;
     }
 
     function generateQuincunxRadarGridHtml(data, activeCivKey, activeLegalKey, activeFamKey) {
@@ -3548,44 +3628,6 @@
       ];
       const labelSvgHtml = labels.map(l => `<text x="${l.x}" y="${l.y}" text-anchor="${l.anchor}" fill="#e2e8f0" font-size="11" font-weight="700">${l.text}</text>`).join('');
 
-      // Bez stałych procentów: etykieta z klasyfikatora + podobieństwo do modelu, jeśli policzone.
-      const activeSim = similarityItems.find(x => x.key === (activeCivKey === 'syncretic' ? '' : activeCivKey));
-      const activeCivOption = civOptions.find(o => o.key === activeCivKey);
-      let civText = activeCivOption ? activeCivOption.label : (data.primary_civilization || t('Nierozstrzygnięta', 'Undetermined'));
-      if (activeSim && typeof activeSim.pct === 'number') civText += ` (${t('podobieństwo', 'similarity')} ${activeSim.pct}%)`;
-
-      let lawText = t("Dualizm (Prawo Prywatne / Publiczne)", "Dualism (Private / Public Law)");
-      if (activeLegalKey === 'no_data') lawText = t("Brak danych w tekście", "No data in text");
-      else if (activeLegalKey === 'monism_public') lawText = t("Monizm Prawa Publicznego (Państwowy)", "Public Law Monism (State)");
-      else if (activeLegalKey === 'monism_private') lawText = t("Monizm Prawa Prywatnego (Władcy)", "Private Law Monism (Ruler)");
-      else if (activeLegalKey === 'monism_sacral') lawText = t("Monizm Sakralny (Religijny)", "Sacral Law Monism (Religious)");
-
-      let ethicText = t("Hegemonia Etyki (Etyka ponad prawem)", "Hegemony of Ethics (Ethics above law)");
-      const ethicsFact = (kFacts.public_law_under_ethics || {}).answer;
-      if ((kFacts.religion_governs_all_law || {}).answer === 'yes') ethicText = t("Sakralizm (Religia stanowi całość prawa)", "Sacralism (Religion is the whole of law)");
-      else if (ethicsFact === 'no') ethicText = t("Etyka Podporządkowana Państwu", "Ethics Subordinated to State");
-      else if (ethicsFact === 'partly') ethicText = t("Etyka częściowo wiąże władzę", "Ethics partly binds power");
-      else if (ethicsFact !== 'yes') ethicText = t("Brak danych w tekście", "No data in text");
-
-      // Stopień sekwencji czasomiernictwo → kalendarz → cykle → era → historyzm (O wielości, s. 214–218, 236).
-      const TIME_STAGE_LABELS = {
-        time_measurement: t("Czasomiernictwo", "Time measurement"),
-        calendar: t("Kalendarz", "Calendar"),
-        cycles: t("Cykle", "Cycles"),
-        era: t("Era (bez historyzmu)", "Era (without historicism)"),
-        historicism: t("Historyzm", "Historicism")
-      };
-      const timeStageKey = data.time_stage || kAnalysis.time.stage;
-      let timeText = TIME_STAGE_LABELS[timeStageKey] || t("Brak danych w tekście", "No data in text");
-
-      let personText = t("Personalizm (Godność osoby ludzkiej)", "Personalism (Dignity of the person)");
-      if (activeFamKey === 'fam_clan_system') personText = t("Klanizm / Ustrój Rodowy", "Clanism / Lineage System");
-      else if (activeFamKey === 'fam_partial_emanc') personText = t("Emancypacja rodziny częściowa", "Partial family emancipation");
-      else if (activeFamKey === 'no_data') personText = t("Brak danych w tekście", "No data in text");
-      else if (activeFamKey === 'fam_polygamy') personText = t("Poligamia (Brak emancypacji)", "Polygamy (No emancipation)");
-
-      const quincunxPurity = data.quincunx_coherence_score >= 0 ? `${Math.round(data.quincunx_coherence_score * 100)}%` : t('brak danych', 'no data');
-
       return `
         <!-- WARIANT #2: QUINCUNX RADAR GRID -->
         <div class="quincunx-radar-box" style="margin-top: 14px; padding: 14px 16px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.3);">
@@ -3595,17 +3637,14 @@
               <span>${t('PAJĘCZYNA QUINCUNXA (5 SFER BYTU)', 'QUINCUNX RADAR (5 SPHERES OF BEING)')}</span>
             </div>
             <div style="font-size: 10px; color: #94a3b8;">
-              ${t('Pajęczyna 5 sfer bytu + karty statusu', '5 spheres spider radar + status cards')}
+              ${t('Dobro, Prawda, Zdrowie, Dobrobyt, Piękno', 'Goodness, Truth, Health, Prosperity, Beauty')}
             </div>
           </div>
 
-          <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
-            <!-- Left: Radar Spider Chart -->
-            <div style="flex: 1 1 240px; min-width: 230px; height: 230px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
-              <div style="font-size: 10px; font-weight: 800; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.06em; position: absolute; top: 10px;">
-                ${t('PAJĘCZYNA QUINCUNXA (5 SFER)', 'QUINCUNX RADAR (5 SPHERES)')}
-              </div>
-              <svg width="240" height="210" viewBox="0 0 240 210" style="overflow: visible; margin-top: 15px;">
+          <div style="display: flex; justify-content: center;">
+            <!-- Radar Spider Chart (kafelki statusu przeniesione do karty wyniku) -->
+            <div style="flex: 0 1 360px; min-width: 230px; height: 230px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
+              <svg width="240" height="210" viewBox="0 0 240 210" style="overflow: visible;">
                 ${gridPolygonsHtml}
                 ${axisLinesHtml}
                 <polygon points="${dataPointsStr}" fill="rgba(56, 189, 248, 0.28)" stroke="#38bdf8" stroke-width="2.5" />
@@ -3614,38 +3653,6 @@
               </svg>
             </div>
 
-            <!-- Right: 6 Status Cards Grid -->
-            <div style="flex: 2 1 320px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
-              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 10px 12px;">
-                <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">${t('DOMINACJA', 'DOMINANCE')}</div>
-                <div style="font-size: 12px; font-weight: 800; color: #38bdf8; margin-top: 2px;">${civText}</div>
-              </div>
-
-              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 12px;">
-                <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">${t('TRÓJPRAWO', 'TRIALAW')}</div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #f8fafc; margin-top: 2px;">${lawText}</div>
-              </div>
-
-              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 12px;">
-                <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">${t('ETYKA', 'ETHICS')}</div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #f8fafc; margin-top: 2px;">${ethicText}</div>
-              </div>
-
-              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 12px;">
-                <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">${t('KATEGORIA CZASU', 'TIME CONCEPT')}</div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #f8fafc; margin-top: 2px;">${timeText}</div>
-              </div>
-
-              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 12px;">
-                <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">${t('OSOBA / KLAN', 'PERSON / CLAN')}</div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #f8fafc; margin-top: 2px;">${personText}</div>
-              </div>
-
-              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 12px;">
-                <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">${t('CZYSTOŚĆ METODY', 'METHOD PURITY')}</div>
-                <div style="font-size: 14px; font-weight: 900; color: #34d399; margin-top: 2px;">${quincunxPurity}</div>
-              </div>
-            </div>
           </div>
         </div>
       `;
@@ -5121,68 +5128,30 @@
 
     const dashboardHtml = `
       <div class="koneczny-dashboard" style="margin: 12px 16px 16px 16px; padding: 14px 14px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); backdrop-filter: blur(8px);">
-        <!-- Rząd 1: Cywilizacja -->
-        <div style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed rgba(255,255,255,0.1);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-            <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Cywilizacja', 'Civilization')}</div>
-          </div>
-          <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
-            ${renderChips(civOptions, activeCivKey, 'civ', civIntensity)}
-          </div>
+        <!-- Karta wyniku (wariant A): cywilizacja, potem drzewo, potem wiersze i kroki -->
+        <div class="rc-civ" style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed rgba(255,255,255,0.1);">
+          ${renderResultRow(t('Cywilizacja', 'Civilization'), civOptions, activeCivKey, 'civ', civIntensity)}
           ${civIntensityLegendHtml}
           ${(data.civilization_diagnosis || (data.klasyfikacja_dashboard && data.klasyfikacja_dashboard.diagnoza_cywilizacyjna)) ? `
-            <div style="margin: 8px 0 6px 0; padding: 7px 11px; background: rgba(56, 189, 248, 0.12); border-left: 3px solid #38bdf8; border-radius: 6px; font-size: 11.5px; color: #f1f5f9; line-height: 1.45; box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);">
-              <span style="font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 5px;">${t('⚡ Diagnoza:', '⚡ Diagnosis:')}</span> ${data.civilization_diagnosis || data.klasyfikacja_dashboard.diagnoza_cywilizacyjna}
+            <div class="rc-diagnosis" style="margin: 8px 0 6px 0; padding: 6px 10px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid #38bdf8; border-radius: 6px; font-size: 11.5px; color: #f1f5f9; line-height: 1.45;">
+              <span style="font-weight: 800; color: #38bdf8; margin-right: 5px;">${t('Diagnoza:', 'Diagnosis:')}</span> ${data.civilization_diagnosis || data.klasyfikacja_dashboard.diagnoza_cywilizacyjna}
             </div>
           ` : ''}
           ${spectrumBarHtml}
           <div id="decision-tree-container">
             ${renderDecisionTreeContainer(currentTreeCivId, currentTreeTab)}
           </div>
-          ${civTimelineHtml}
         </div>
 
-        <div class="dashboard-categories-grid">
-          <!-- Rząd 2: Prawo -->
-          <div class="dashboard-category-item">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-              <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Prawo', 'Law')}</div>
-            </div>
-            <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
-              ${renderChips(legalOptions, activeLegalKey, 'legal')}
-            </div>
-          </div>
-
-          <!-- Rząd 3: Religia -->
-          <div class="dashboard-category-item">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-              <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Religia', 'Religion')}</div>
-            </div>
-            <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
-              ${renderChips(relOptions, activeRelKey, 'rel')}
-            </div>
-          </div>
-
-          <!-- Rząd 4: Cele społeczeństwa -->
-          <div class="dashboard-category-item">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-              <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Cele społeczeństwa', 'Societal Goals')}</div>
-            </div>
-            <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
-              ${renderChips(goalOptions, activeGoalKey, 'goal')}
-            </div>
-          </div>
-
-          <!-- Rząd 5: Emancypacja rodziny -->
-          <div class="dashboard-category-item">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-              <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8;">${t('Emancypacja rodziny', 'Family Emancipation')}</div>
-            </div>
-            <div class="chip-row" style="display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; align-items: center; padding-bottom: 2px;">
-              ${renderChips(famOptions, activeFamKey, 'fam')}
-            </div>
-          </div>
+        <div class="rc-table dashboard-categories-grid">
+          ${renderResultRow(t('Prawo', 'Law'), legalOptions, activeLegalKey, 'legal')}
+          ${renderResultRow(t('Religia', 'Religion'), relOptions, activeRelKey, 'rel')}
+          ${renderResultRow(t('Cele społeczeństwa', 'Societal Goals'), goalOptions, activeGoalKey, 'goal')}
+          ${renderResultRow(t('Emancypacja rodziny', 'Family Emancipation'), famOptions, activeFamKey, 'fam')}
+          ${renderDerivedRow(t('Etyka', 'Ethics'), ethicText, 'ethics')}
+          ${renderDerivedRow(t('Kategoria czasu', 'Time concept'), timeText, 'time')}
         </div>
+        ${civTimelineHtml}
 
         ${quincunxRadarHtml}
       </div>
@@ -5321,30 +5290,20 @@
     }
     bindDecisionTreeEvents();
 
-    // Bind Stepper Timeline Stage buttons (Mountain Climber Steps)
-    content.querySelectorAll('.civ-stage-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const sIdx = parseInt(btn.getAttribute('data-stage'), 10);
-        const stage = civStagesData[sIdx];
-        if (!stage) return;
-
-        content.querySelectorAll('.civ-stage-btn').forEach(b => {
-          const bIdx = parseInt(b.getAttribute('data-stage'), 10);
-          const isActive = bIdx === sIdx;
-          b.style.background = isActive ? 'rgba(56, 189, 248, 0.14)' : 'rgba(15, 23, 42, 0.6)';
-          b.style.border = isActive ? '1.5px solid #38bdf8' : '1.5px solid rgba(255, 255, 255, 0.08)';
-          b.style.boxShadow = isActive ? '0 0 10px rgba(56, 189, 248, 0.25)' : 'none';
-          const nameEl = b.querySelector('.stg-name');
-          if (nameEl) nameEl.style.color = isActive ? '#ffffff' : '#cbd5e1';
-        });
-
+    // Karta wyniku: przyciski „+N” i pasek kroków (services/resultCard.js)
+    RC.bindToggles(content, currentLanguage);
+    RC.bindStageRail(
+      content.querySelector('.rc-rail'),
+      content.querySelector('#civ-stage-details-container'),
+      idx => renderStageDetail(civStagesData[idx]),
+      idx => {
         const badge = content.querySelector('#civ-stage-badge');
-        if (badge) badge.innerText = `${t('Wybrany krok:', 'Selected step:')} #${stage.num}`;
-
-        const container = content.querySelector('#civ-stage-details-container');
-        if (container) container.innerHTML = renderStageDetail(stage);
-      });
-    });
+        if (!badge) return;
+        badge.innerText = idx === null
+          ? `${t('Osiągnięty krok:', 'Step reached:')} #${civStagesData[defaultStageIdx].num}`
+          : `${t('Wybrany krok:', 'Selected step:')} #${civStagesData[idx].num}`;
+      }
+    );
 
     const activeTabBtn = content.querySelector(`#${activeTabId}`);
     if (activeTabBtn) {
@@ -5424,8 +5383,6 @@
     const whyPanelEl = shadow.getElementById('koneczny-panel');
     if (whyTooltipEl) whyTooltipEl.hidden = true;
     Why.bindWhyTooltips(content, whyTooltipEl, whyPanelEl, getWhyHtml);
-    // Aktywna karta zawsze widoczna (wcześniej wariant sakralny wypadał poza przewijany rząd)
-    requestAnimationFrame(() => Why.scrollActiveChipsIntoView(content));
   }
 
   // ── Helpers ────────────────────────────────────────────

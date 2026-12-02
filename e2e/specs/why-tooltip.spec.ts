@@ -66,11 +66,13 @@ test.describe('E2E: info przy wynikach i gradient natężenia', () => {
     const chip = dashboard.locator('.chip-active[data-section="civ"]');
     await expect(chip).toHaveAttribute('data-intensity', 'low');
     await expect(chip).toHaveAttribute('data-intensity-score', '30');
-    // Aktywna karta nie może być ucięta przez przewijany rząd (wcześniej była poza ekranem)
+    // Aktywna karta nie może być ucięta (wcześniej była poza ekranem w przewijanym rzędzie).
+    // Karta wyniku: aktywna karta mieści się w całości w swoim wierszu.
+    await expect(chip).toBeInViewport();
     await expect.poll(async () => chip.evaluate((el: HTMLElement) => {
-      const row = el.closest('.chip-row')!.getBoundingClientRect();
+      const row = el.closest('.rc-row')!.getBoundingClientRect();
       const r = el.getBoundingClientRect();
-      return r.left >= row.left - 1 && r.left < row.right;
+      return r.left >= row.left - 1 && r.right <= row.right + 1;
     })).toBe(true);
 
     await dashboard.locator('.why-tip-trigger[data-why="civ"]').hover();
