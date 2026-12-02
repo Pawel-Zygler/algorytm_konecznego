@@ -1,32 +1,29 @@
 # Algorytm Konecznego
-
-> **Nota metodologiczna:** Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949).
-
-Teoria cywilizacji Feliksa Konecznego w formie aplikacji i wtyczki do przeglądarki.
+Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949). Teoria cywilizacji Feliksa Konecznego w formie aplikacji i wtyczki do przeglądarki.
 
 ![Analiza Algorytmem Konecznego - Dashboard i Szczebel Cywilizacyjny](extension/dasz4.png)
 ![Analiza Algorytmem Konecznego - Drzewo Decyzyjne Mantis i Profil Cywilizacyjny](extension/dasz9.png)
 ![Analiza Algorytmem Konecznego - Schemat Klasyczny Konecznego (German Confederation)](extension/germian_confederation.png)
 ![Analiza Algorytmem Konecznego - Panel Analityczny i Aura Silnika](extension/dasz13.png)
 
-## Szybki start (4 proste kroki)
+## Start
 
-Wtyczka działa bezpośrednio w przeglądarce (Direct Chrome Mode) i łączy się z modelem Gemini — nie musisz nawet uruchamiać lokalnego backendu w Pythonie!
+Wtyczka działa w przeglądarce i łączy się z modelem Gemini.
 
 ### 1. Stwórz konto na Google AI i pobierz darmowy klucz API
 1. Wejdź na stronę [Google AI Studio](https://aistudio.google.com/app/apikey).
-2. Zaloguj się swoim zwykłym kontem Google (Gmail). Jeśli wchodzisz pierwszy raz, zaakceptuj regulamin.
-3. Kliknij niebieski przycisk **Create API key** (Utwórz klucz API).
+2. Zaloguj się swoim zwykłym kontem Google (Gmail)
+3. Kliknij niebieski przycisk **Create API key** (Utwórz klucz API)
 4. Skopiuj wygenerowany ciąg znaków (to Twój klucz API — zachowaj go, wkleisz go w kroku 3). *(Klucz jest bezpłatny i służy do łączenia się ze sztuczną inteligencją Gemini).*
 
 ### 2. Zainstaluj wtyczkę w Chrome / Edge / Brave
-1. Otwórz stronę `chrome://extensions/` w przeglądarce.
-2. Włącz suwak **Tryb dewelopera** (w prawym górnym rogu).
-3. Kliknij przycisk **Załaduj rozpakowane** (Load unpacked) i wskaż katalog `extension/` z tego repozytorium.
+1. Uruchom przeglądarkę, otwórz stronę `chrome://extensions/` w przeglądarce
+2. Włącz suwak **Tryb dewelopera** (w prawym górnym rogu)
+3. Kliknij przycisk **Załaduj rozpakowane** (Load unpacked) i wskaż katalog `extension/` z tego repozytorium
 
 ### 3. Wklej klucz API w opcjach wtyczki
 1. Kliknij ikonę wtyczki **Koneczny Civilization Analyzer** na pasku rozszerzeń przeglądarki (obok paska adresu).
-2. Wklej swój klucz w polu **Klucz Gemini API** i kliknij **Zapisz konfigurację**. *(Domyślny tryb to Direct Chrome Mode — gotowe do użycia!)*
+2. Wklej swój klucz w polu **Klucz Gemini API** i kliknij **Zapisz konfigurację**.
 
 ### 4. Znajdź tekst i kliknij głowę profesora
 1. Otwórz dowolny artykuł lub stronę w przeglądarce, np. w Wikipedii:
@@ -34,7 +31,7 @@ Wtyczka działa bezpośrednio w przeglądarce (Direct Chrome Mode) i łączy si�
    - [Polska](https://pl.wikipedia.org/wiki/Polska)
    - [German Confederation](https://en.wikipedia.org/wiki/German_Confederation)
    - lub dowolny dokument PDF
-2. Kliknij pływający **portret prof. Feliksa Konecznego** w prawym dolnym rogu strony.
+2. Kliknij **portret prof. Feliksa Konecznego** w prawym dolnym rogu strony.
 3. Panel boczny przeprowadzi analizę metodą historiozoficzną i wyświetli dashboard cywilizacyjny po około 1m.
 
 <details>
