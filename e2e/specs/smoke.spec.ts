@@ -275,4 +275,36 @@ test.describe('Smoke Suite: Inicjalizacja Wtyczki i Dashboardu na Wikipedii', ()
     await expect(dashboard).toContainText('Law');
   });
 
+
+  test('Pełny ekran: trzy sekcje dashboardu obok siebie, w panelu jedna pod drugą', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await mockHtmlFixture(page, 'https://pl.wikipedia.org/wiki/Polska', 'mock_polska.html');
+    await mockAnalyzeFixture(page, 'mock_polska_result.json');
+    await page.goto('https://pl.wikipedia.org/wiki/Polska', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.locator('#koneczny-trigger').click();
+    const dashboard = page.locator('.koneczny-dashboard');
+    await expect(dashboard).toBeVisible({ timeout: 15000 });
+
+    const cols = ['result', 'tree', 'profile'].map(k => dashboard.locator(`.dash-col--${k}`));
+    for (const c of cols) await expect(c).toHaveCount(1);
+    await expect(cols[0].locator('.rc-row[data-row="civ"]')).toHaveCount(1);
+    await expect(cols[1].locator('#decision-tree-container')).toHaveCount(1);
+    await expect(cols[2].locator('.quincunx-radar-box')).toHaveCount(1);
+
+    // negatywny: w zwykłym panelu sekcje są jedna pod drugą
+    const boxes = async () => Promise.all(cols.map(async c => (await c.boundingBox())!));
+    let [a, b, c] = await boxes();
+    expect(b.y).toBeGreaterThan(a.y + a.height - 1);
+    expect(c.y).toBeGreaterThan(b.y + b.height - 1);
+
+    // Pełny ekran (1920 px): trzy kolumny w jednym rzędzie, dashboard szerszy niż dawne 1240 px
+    await page.locator('#koneczny-fullscreen-header').click();
+    await expect(page.locator('#koneczny-panel')).toHaveClass(/fullscreen/);
+    await expect.poll(async () => { const [x, y, z] = await boxes(); return x.x < y.x && y.x < z.x && Math.abs(x.y - y.y) < 2 && Math.abs(y.y - z.y) < 2; }).toBe(true);
+    expect((await dashboard.boundingBox())!.width).toBeGreaterThan(1500);
+
+    // Węższy ekran (1280 px): wynik i profil po lewej, drzewo po prawej
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect.poll(async () => { const [x, y, z] = await boxes(); return x.x < y.x && Math.abs(z.x - x.x) < 2 && z.y > x.y; }).toBe(true);
+  });
 });

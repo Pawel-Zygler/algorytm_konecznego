@@ -6,6 +6,10 @@ Format opiera się na zasadach [Keep a Changelog](https://keepachangelog.com/pl/
 
 ## [Unreleased]
 
+### Pełny ekran: trzy sekcje dashboardu obok siebie (2026-12-03)
+- Dashboard podzielony na sekcje **Wynik** (cywilizacja, diagnoza, wiersze, kroki rozwoju), **Klucz Konecznego** (drzewo decyzyjne) i **Profil** (podobieństwo do modeli, pajęczyna Quincunxa).
+- Na pełnym ekranie sekcje stoją obok siebie (od 1400 px trzy kolumny, od 960 px dwie), a dashboard ma do 1920 px zamiast 1240 px. W panelu bocznym są jedna pod drugą; wiersze wyników są teraz nad drzewem.
+
 ### Karta wyniku — kompaktowy widok wyników dashboardu (2026-12-02)
 - **Jeden wiersz na pytanie**: Cywilizacja, Prawo, Religia, Cele społeczeństwa i Emancypacja rodziny pokazują tylko aktywny wynik z ikoną ⓘ („dlaczego taki wynik”); nieaktywne opcje są schowane pod przyciskiem „+N”. Gradient natężenia karty cywilizacji bez zmian.
 - **Etyka i Kategoria czasu** przeniesione z kafelków pod pajęczyną do tej samej tabeli. Kafelki Dominacja, Trójprawo i Osoba/Klan usunięte, bo dublowały wiersze Cywilizacja, Prawo i Emancypacja rodziny.
