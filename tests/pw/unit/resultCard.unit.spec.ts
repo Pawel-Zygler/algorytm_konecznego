@@ -92,3 +92,20 @@ test.describe('Reguła: karta wyniku w content.js (wariant A)', () => {
     expect(contentJs).not.toMatch(/renderChips\((civ|legal|rel|goal|fam)Options, active\w+Key/);
   });
 });
+
+test.describe('Reguła: pełny ekran wykorzystuje szerokość (3 sekcje obok siebie)', () => {
+  test('dashboard ma sekcje Wynik, Klucz Konecznego i Profil w tej kolejności', () => {
+    const iR = contentJs.indexOf('dash-col dash-col--result');
+    const iT = contentJs.indexOf('dash-col dash-col--tree');
+    const iP = contentJs.indexOf('dash-col dash-col--profile');
+    expect(iR).toBeGreaterThan(0);
+    expect(iT).toBeGreaterThan(iR);
+    expect(iP).toBeGreaterThan(iT);
+  });
+  test('na pełnym ekranie siatka 3 kolumn z obszarami result/tree/profile', () => {
+    expect(contentJs).toContain('grid-template-areas: "result tree profile" !important;');
+  });
+  test('negatywny: dashboard na pełnym ekranie nie jest ograniczony do 1240 px', () => {
+    expect(contentJs).not.toContain('max-width: 1240px !important;');
+  });
+});

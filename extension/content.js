@@ -111,15 +111,40 @@
     .panel.fullscreen [id^="view-"],
     .panel.fullscreen .footer-section {
       width: 100% !important;
-      max-width: 1240px !important;
+      max-width: 1920px !important;
       margin-left: auto !important;
       margin-right: auto !important;
       box-sizing: border-box !important;
     }
+    /* Pełny ekran: trzy sekcje dashboardu obok siebie (Wynik · Klucz Konecznego · Profil) */
     .panel.fullscreen .koneczny-dashboard {
       margin-top: 6px !important;
       margin-bottom: 20px !important;
       padding: 18px 22px !important;
+      display: grid !important;
+      grid-template-columns: minmax(340px, 1fr) minmax(520px, 1.55fr) minmax(320px, 0.95fr) !important;
+      grid-template-areas: "result tree profile" !important;
+      gap: 20px !important;
+      align-items: start !important;
+    }
+    .panel.fullscreen .dash-col--result { grid-area: result; }
+    .panel.fullscreen .dash-col--tree { grid-area: tree; }
+    .panel.fullscreen .dash-col--profile { grid-area: profile; }
+    .panel.fullscreen .dash-col { min-width: 0; }
+    .panel.fullscreen .dash-col--profile .quincunx-radar-box { margin-top: 0 !important; }
+    .panel.fullscreen .dash-col--tree .tree-module-card,
+    .panel.fullscreen .dash-col--profile .civ-similarity-box { margin-top: 0 !important; }
+    @media (max-width: 1399px) {
+      .panel.fullscreen .koneczny-dashboard {
+        grid-template-columns: minmax(340px, 1fr) minmax(480px, 1.4fr) !important;
+        grid-template-areas: "result tree" "profile tree" !important;
+      }
+    }
+    @media (max-width: 959px) {
+      .panel.fullscreen .koneczny-dashboard {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-areas: "result" "tree" "profile" !important;
+      }
     }
     .panel.fullscreen .tab-bar {
       min-height: 48px !important;
@@ -152,17 +177,6 @@
     .panel.fullscreen .cards-grid .answer-card {
       margin-top: 0 !important;
     }
-    .panel.fullscreen .rc-table {
-      display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      column-gap: 24px !important;
-    }
-    @media (max-width: 900px) {
-      .panel.fullscreen .rc-table {
-        grid-template-columns: minmax(0, 1fr) !important;
-      }
-    }
-
     /* ── Header ── */
     .header {
       padding: 14px 18px;
@@ -580,6 +594,10 @@
     .cards-grid .answer-card {
       margin-top: 0 !important;
     }
+
+    /* ── Sekcje dashboardu (Wynik · Klucz Konecznego · Profil) ── */
+    .dash-col + .dash-col { margin-top: 12px; }
+    .panel.fullscreen .dash-col + .dash-col { margin-top: 0 !important; }
 
     /* ── Karta wyniku (wariant A): wiersz = etykieta · aktywny wynik ⓘ · „+N” ── */
     .rc-table {
@@ -5128,32 +5146,38 @@
 
     const dashboardHtml = `
       <div class="koneczny-dashboard" style="margin: 12px 16px 16px 16px; padding: 14px 14px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); backdrop-filter: blur(8px);">
-        <!-- Karta wyniku (wariant A): cywilizacja, potem drzewo, potem wiersze i kroki -->
-        <div class="rc-civ" style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed rgba(255,255,255,0.1);">
-          ${renderResultRow(t('Cywilizacja', 'Civilization'), civOptions, activeCivKey, 'civ', civIntensity)}
-          ${civIntensityLegendHtml}
-          ${(data.civilization_diagnosis || (data.klasyfikacja_dashboard && data.klasyfikacja_dashboard.diagnoza_cywilizacyjna)) ? `
-            <div class="rc-diagnosis" style="margin: 8px 0 6px 0; padding: 6px 10px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid #38bdf8; border-radius: 6px; font-size: 11.5px; color: #f1f5f9; line-height: 1.45;">
-              <span style="font-weight: 800; color: #38bdf8; margin-right: 5px;">${t('Diagnoza:', 'Diagnosis:')}</span> ${data.civilization_diagnosis || data.klasyfikacja_dashboard.diagnoza_cywilizacyjna}
-            </div>
-          ` : ''}
-          ${spectrumBarHtml}
+        <!-- Trzy sekcje: Wynik · Klucz Konecznego · Profil. W panelu jedna pod drugą, na pełnym ekranie obok siebie. -->
+        <section class="dash-col dash-col--result" aria-label="${t('Wynik', 'Result')}">
+          <div class="rc-civ" style="margin-bottom: 4px;">
+            ${renderResultRow(t('Cywilizacja', 'Civilization'), civOptions, activeCivKey, 'civ', civIntensity)}
+            ${civIntensityLegendHtml}
+            ${(data.civilization_diagnosis || (data.klasyfikacja_dashboard && data.klasyfikacja_dashboard.diagnoza_cywilizacyjna)) ? `
+              <div class="rc-diagnosis" style="margin: 8px 0 6px 0; padding: 6px 10px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid #38bdf8; border-radius: 6px; font-size: 11.5px; color: #f1f5f9; line-height: 1.45;">
+                <span style="font-weight: 800; color: #38bdf8; margin-right: 5px;">${t('Diagnoza:', 'Diagnosis:')}</span> ${data.civilization_diagnosis || data.klasyfikacja_dashboard.diagnoza_cywilizacyjna}
+              </div>
+            ` : ''}
+          </div>
+          <div class="rc-table dashboard-categories-grid">
+            ${renderResultRow(t('Prawo', 'Law'), legalOptions, activeLegalKey, 'legal')}
+            ${renderResultRow(t('Religia', 'Religion'), relOptions, activeRelKey, 'rel')}
+            ${renderResultRow(t('Cele społeczeństwa', 'Societal Goals'), goalOptions, activeGoalKey, 'goal')}
+            ${renderResultRow(t('Emancypacja rodziny', 'Family Emancipation'), famOptions, activeFamKey, 'fam')}
+            ${renderDerivedRow(t('Etyka', 'Ethics'), ethicText, 'ethics')}
+            ${renderDerivedRow(t('Kategoria czasu', 'Time concept'), timeText, 'time')}
+          </div>
+          ${civTimelineHtml}
+        </section>
+
+        <section class="dash-col dash-col--tree" aria-label="${t('Klucz Konecznego', 'Koneczny key')}">
           <div id="decision-tree-container">
             ${renderDecisionTreeContainer(currentTreeCivId, currentTreeTab)}
           </div>
-        </div>
+        </section>
 
-        <div class="rc-table dashboard-categories-grid">
-          ${renderResultRow(t('Prawo', 'Law'), legalOptions, activeLegalKey, 'legal')}
-          ${renderResultRow(t('Religia', 'Religion'), relOptions, activeRelKey, 'rel')}
-          ${renderResultRow(t('Cele społeczeństwa', 'Societal Goals'), goalOptions, activeGoalKey, 'goal')}
-          ${renderResultRow(t('Emancypacja rodziny', 'Family Emancipation'), famOptions, activeFamKey, 'fam')}
-          ${renderDerivedRow(t('Etyka', 'Ethics'), ethicText, 'ethics')}
-          ${renderDerivedRow(t('Kategoria czasu', 'Time concept'), timeText, 'time')}
-        </div>
-        ${civTimelineHtml}
-
-        ${quincunxRadarHtml}
+        <section class="dash-col dash-col--profile" aria-label="${t('Profil', 'Profile')}">
+          ${spectrumBarHtml}
+          ${quincunxRadarHtml}
+        </section>
       </div>
     `;
 
