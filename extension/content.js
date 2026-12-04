@@ -5,7 +5,23 @@
 
   const root = document.createElement('div');
   root.id = 'koneczny-extension-root';
-  root.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999999;font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;';
+
+  // ── Pozycja i widoczność pływającej głowy (przesuwanie w pionie, ukrywanie) ──
+  const ROOT_FONT = 'font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;';
+  const Fab = globalThis.KonecznyFab;
+  const FAB_DEFAULT_BOTTOM = Fab.DEFAULT_BOTTOM;
+  let fabBottom = FAB_DEFAULT_BOTTOM;
+
+  function clampFabBottom(value) {
+    return Fab.clampFabBottom(value, window.innerHeight);
+  }
+
+  // Przywraca zwykłe (zadokowane) położenie kontenera z zapamiętaną wysokością głowy.
+  function dockRoot() {
+    root.style.cssText = `position:fixed;bottom:${clampFabBottom(fabBottom)}px;right:24px;z-index:999999;${ROOT_FONT}`;
+  }
+
+  dockRoot();
   document.body.appendChild(root);
 
   const shadow = root.attachShadow({ mode: 'open' });
@@ -41,6 +57,67 @@
       transform: scale(1.08);
       box-shadow: 0 6px 20px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.15);
     }
+    .fab-wrap {
+      position: relative;
+      width: 52px;
+      height: 52px;
+    }
+    .fab-wrap.is-hidden { display: none; }
+    .fab {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .fab.dragging,
+    .fab.dragging:hover {
+      cursor: grabbing;
+      transform: scale(1.04);
+      transition: none;
+    }
+    .fab-hide {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #18181b;
+      border: 1.5px solid #fff;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .15s ease;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .fab-hide svg {
+      width: 11px;
+      height: 11px;
+      stroke: #fff;
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+    .fab-wrap:hover .fab-hide,
+    .fab-hide:focus-visible { opacity: 1; }
+    @media (hover: none) {
+      .fab-hide { opacity: 1; }
+    }
+    .fab-toast {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 260px;
+      background: #18181b;
+      color: #f8fafc;
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 8px 12px;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+    .fab-toast[hidden] { display: none; }
     .fab img {
       width: 100%;
       height: 100%;
@@ -940,9 +1017,15 @@
   shadow.innerHTML = `
     <style>${css}</style>
 
-    <button class="fab" id="koneczny-trigger" title="Analizuj cywilizacyjnie">
-      <img src="${konecznyImg}" alt="Feliks Koneczny">
-    </button>
+    <div class="fab-wrap" id="koneczny-fab-wrap">
+      <button class="fab" id="koneczny-trigger" title="Analizuj cywilizacyjnie (przeciągnij w górę lub w dół, aby przesunąć)">
+        <img src="${konecznyImg}" alt="Feliks Koneczny" draggable="false">
+      </button>
+      <button class="fab-hide" id="koneczny-fab-hide" type="button" title="Ukryj głowę Konecznego (przywrócisz ją w ustawieniach rozszerzenia)" aria-label="Ukryj głowę Konecznego">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="fab-toast" id="koneczny-fab-toast" role="status" aria-live="polite" hidden></div>
 
     <div class="panel" id="koneczny-panel">
       <div class="header">
@@ -1172,9 +1255,9 @@
     const isFullscreen = panel.classList.toggle('fullscreen');
     if (root) {
       if (isFullscreen) {
-        root.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;z-index:2147483647;font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;';
+        root.style.cssText = `position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;z-index:2147483647;${ROOT_FONT}`;
       } else {
-        root.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999999;font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;';
+        dockRoot();
       }
     }
     updateFullscreenBtn(isFullscreen);
@@ -1203,7 +1286,7 @@
       if (panel.classList.contains('fullscreen')) {
         panel.classList.remove('fullscreen');
         if (root) {
-          root.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999999;font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;';
+          dockRoot();
         }
         updateFullscreenBtn(false);
       }
@@ -1218,12 +1301,16 @@
   }
   if (trigger && panel) {
     trigger.addEventListener('click', () => {
+      if (suppressNextFabClick) {
+        suppressNextFabClick = false;
+        return;
+      }
       if (panel.classList.contains('open')) {
         panel.classList.remove('open');
         if (panel.classList.contains('fullscreen')) {
           panel.classList.remove('fullscreen');
           if (root) {
-            root.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999999;font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;';
+            dockRoot();
           }
           updateFullscreenBtn(false);
         }
@@ -1233,6 +1320,110 @@
       }
     });
   }
+
+  // ── Przesuwanie głowy w pionie + ukrywanie ──
+  const fabWrap = shadow.getElementById('koneczny-fab-wrap');
+  const fabHideBtn = shadow.getElementById('koneczny-fab-hide');
+  const fabToast = shadow.getElementById('koneczny-fab-toast');
+  let suppressNextFabClick = false;
+  let fabDrag = null;
+  let fabToastTimer = null;
+
+  function isFullscreenPanel() {
+    return !!(panel && panel.classList.contains('fullscreen'));
+  }
+
+  function setFabBottom(value, persist) {
+    fabBottom = clampFabBottom(value);
+    if (!isFullscreenPanel()) root.style.bottom = `${fabBottom}px`;
+    if (persist) chrome.storage.local.set({ konecznyFabBottom: fabBottom });
+  }
+
+  function setFabHidden(hidden) {
+    if (fabWrap) fabWrap.classList.toggle('is-hidden', !!hidden);
+    if (!hidden && fabToast) fabToast.hidden = true;
+  }
+
+  function showFabToast(text) {
+    if (!fabToast) return;
+    fabToast.textContent = text;
+    fabToast.hidden = false;
+    clearTimeout(fabToastTimer);
+    fabToastTimer = setTimeout(() => { fabToast.hidden = true; }, 5000);
+  }
+
+  if (trigger) {
+    trigger.addEventListener('pointerdown', (e) => {
+      suppressNextFabClick = false;
+      if (e.button !== 0 || isFullscreenPanel()) return;
+      fabDrag = { pointerId: e.pointerId, startY: e.clientY, startBottom: fabBottom, moved: false };
+      try { trigger.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+    });
+    trigger.addEventListener('pointermove', (e) => {
+      if (!fabDrag || e.pointerId !== fabDrag.pointerId) return;
+      const dy = e.clientY - fabDrag.startY;
+      if (!fabDrag.moved && !Fab.isFabDrag(dy)) return;
+      if (!fabDrag.moved) {
+        fabDrag.moved = true;
+        trigger.classList.add('dragging');
+      }
+      e.preventDefault();
+      setFabBottom(Fab.draggedFabBottom(fabDrag.startBottom, dy, window.innerHeight), false);
+    });
+    const endFabDrag = (e) => {
+      if (!fabDrag || e.pointerId !== fabDrag.pointerId) return;
+      const moved = fabDrag.moved;
+      fabDrag = null;
+      trigger.classList.remove('dragging');
+      try { trigger.releasePointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+      if (moved) {
+        suppressNextFabClick = e.type === 'pointerup';
+        setFabBottom(fabBottom, true);
+      }
+    };
+    trigger.addEventListener('pointerup', endFabDrag);
+    trigger.addEventListener('pointercancel', endFabDrag);
+
+    // Klawiatura: strzałki góra/dół przesuwają głowę (Shift = większy krok).
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      if (isFullscreenPanel()) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 80 : 20;
+      setFabBottom(fabBottom + (e.key === 'ArrowUp' ? step : -step), true);
+    });
+  }
+
+  if (fabHideBtn) {
+    fabHideBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    fabHideBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setFabHidden(true);
+      chrome.storage.local.set({ konecznyFabHidden: true });
+      showFabToast(t(
+        'Głowa Konecznego ukryta. Przywrócisz ją w ustawieniach rozszerzenia (ikona na pasku Chrome).',
+        'Koneczny head hidden. You can bring it back in the extension settings (toolbar icon).'
+      ));
+    });
+  }
+
+  chrome.storage.local.get(['konecznyFabBottom', 'konecznyFabHidden'], (data) => {
+    if (data && data.konecznyFabBottom != null) setFabBottom(data.konecznyFabBottom, false);
+    setFabHidden(!!(data && data.konecznyFabHidden));
+  });
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    if (changes.konecznyFabHidden) setFabHidden(!!changes.konecznyFabHidden.newValue);
+    if (changes.konecznyFabBottom) {
+      const v = changes.konecznyFabBottom.newValue;
+      setFabBottom(v == null ? FAB_DEFAULT_BOTTOM : v, false);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isFullscreenPanel()) root.style.bottom = `${clampFabBottom(fabBottom)}px`;
+  });
 
   function downloadResultsJson(data) {
     if (!data) data = window.konecznyResults || lastAnalysisResultData;

@@ -315,3 +315,10 @@ footer.status-container {
   font-family: monospace;
   font-weight: 600;
 }
+
+.fab-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
