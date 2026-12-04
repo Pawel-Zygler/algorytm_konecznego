@@ -123,7 +123,7 @@ flowchart TD
 ```
 
 - **Sakralność:** cywilizacje sakralne vs świecko-rozumowe.
-- **Dualizm prawny:** prymat etyki i autonomia prawa prywatnego (Łacina).
+- **Dualizm prawny:** prymat etyki i autonomia prawa prywatnego.
 - **Niezależność Kościoła:** etatyzm vs siła vs kult rodu vs wolność sumienia.
 - **Status sumienia:** jedność etyczna vs podwójna moralność.
 - **Personalizm:** wolna osoba vs narzędzie władzy.
