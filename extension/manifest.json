@@ -32,6 +32,7 @@
         "services/konecznyModel.js",
         "services/whyTooltip.js",
         "services/resultCard.js",
+        "services/fabPosition.js",
         "content.js"
       ],
       "css": [

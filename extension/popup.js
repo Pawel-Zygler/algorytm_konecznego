@@ -110,6 +110,28 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshStatusBadge(savedExecutionMode, url, savedKey);
   });
 
+  // Głowa Konecznego na stronach: widoczność i pozycja (zapisywane od razu, bez "Zapisz")
+  const showFabCheckbox = document.getElementById('showFab');
+  const resetFabPosBtn = document.getElementById('resetFabPosBtn');
+
+  if (showFabCheckbox) {
+    chrome.storage.local.get(['konecznyFabHidden'], (res) => {
+      showFabCheckbox.checked = !(res && res.konecznyFabHidden);
+    });
+    showFabCheckbox.addEventListener('change', () => {
+      chrome.storage.local.set({ konecznyFabHidden: !showFabCheckbox.checked });
+    });
+  }
+
+  if (resetFabPosBtn) {
+    resetFabPosBtn.addEventListener('click', () => {
+      chrome.storage.local.remove('konecznyFabBottom', () => {
+        resetFabPosBtn.textContent = 'Przywrócono!';
+        setTimeout(() => { resetFabPosBtn.textContent = 'Przywróć pozycję'; }, 1500);
+      });
+    });
+  }
+
   const selectAllBtn = document.getElementById('selectAllBtn');
   const deselectAllBtn = document.getElementById('deselectAllBtn');
 
