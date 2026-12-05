@@ -150,6 +150,10 @@
       leadingMap[k] = { value: s.sacral, key: 'sacrality', name: tr(lang, 'sakralność', 'sacrality') };
     });
 
+    // Mieszanka nie ma jednej liczby natężenia: karta pokazuje najbliższe modele
+    // (resultCard.mixedNearest), a nie „silne · N pkt” najbliższego modelu.
+    if (civKey === 'syncretic' || civKey === 'mixed') return null;
+
     const leading = leadingMap[civKey];
     let score = null;
     let source = null;
@@ -168,7 +172,7 @@
       source = leading.name;
       sourceKey = leading.key;
     } else if (items.length > 0) {
-      // Mieszanka (lub wynik spoza modeli): najbliższy model
+      // Wynik spoza modeli (np. nierozstrzygnięty): najbliższy model
       const best = items.reduce((a, b) => (b.pct > a.pct ? b : a));
       score = Math.max(0, Math.min(100, Math.round(best.pct)));
       source = tr(lang, 'podobieństwo do najbliższego modelu', 'similarity to the closest model');

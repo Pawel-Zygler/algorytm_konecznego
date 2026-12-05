@@ -953,6 +953,22 @@
     return out;
   }
 
+  /**
+   * Zgodność odpowiedzi z profilem jednego modelu, pytanie po pytaniu (te same reguły co similarity()).
+   * agreement: 1 = zgodne, 0 = sprzeczne, pomiędzy = częściowo (skale porządkowe); null = brak danych.
+   */
+  function profileAgreement(facts, key) {
+    const profile = (MODEL.profiles || {})[key];
+    if (!profile) return [];
+    const out = [];
+    for (const [factId, expected] of Object.entries(profile)) {
+      if (factId === 'sacral_variant' && ans(facts, 'religion_governs_all_law') !== 'yes') continue;
+      const a = ans(facts, factId);
+      out.push({ fact: factId, answer: a, expected, agreement: isKnown(a) ? agreement(factId, a, expected) : null });
+    }
+    return out;
+  }
+
   // ── Kroki rozwoju (O ład w historii, s. 14–16) ────────────────────────────
   function stepState(factId, facts) {
     const a = ans(facts, factId);
@@ -1141,6 +1157,7 @@
     resolveFacts,
     classify,
     similarity,
+    profileAgreement,
     developmentStage,
     dashboardRows,
     timeStage,
