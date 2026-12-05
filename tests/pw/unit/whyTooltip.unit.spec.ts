@@ -95,10 +95,13 @@ test.describe('computeCivIntensity — wskaźnik przewodni', () => {
     const r = Why.computeCivIntensity('latin', { dual: 0.7 }, [{ key: 'byzantine', pct: 80 }], 'pl');
     expect(r).toMatchObject({ score: 70, sourceKey: 'legal_dualism' });
   });
-  test('bug: mieszanka cywilizacyjna nie miała gradientu → bierze najsilniejszy składnik spektrum', () => {
-    const r = Why.computeCivIntensity('syncretic', {}, [{ key: 'latin', pct: 40 }, { key: 'byzantine', pct: 60 }], 'pl');
-    expect(r.score).toBe(60);
-    expect(r.tier.key).toBe('medium');
+  test('bug: mieszanka pokazywała „silne · N pkt” najbliższego modelu → bez natężenia (null)', () => {
+    expect(Why.computeCivIntensity('syncretic', {}, [{ key: 'latin', pct: 85 }, { key: 'byzantine', pct: 57 }], 'pl')).toBeNull();
+    expect(Why.computeCivIntensity('mixed', { dual: 0.9 }, [{ key: 'latin', pct: 85 }], 'pl')).toBeNull();
+  });
+  test('wynik nierozstrzygnięty nadal bierze najbliższy model ze spektrum', () => {
+    const r = Why.computeCivIntensity('undetermined', {}, [{ key: 'latin', pct: 40 }, { key: 'byzantine', pct: 60 }], 'pl');
+    expect(r).toMatchObject({ score: 60, sourceKey: 'similarity', source: 'podobieństwo do najbliższego modelu' });
   });
   test('EN: etykieta źródła po angielsku', () => {
     expect(Why.computeCivIntensity('latin', { dual: 0.5 }, [], 'en').source).toBe('legal dualism');
