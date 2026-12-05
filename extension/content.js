@@ -209,6 +209,12 @@
     .panel.fullscreen .dash-col--profile { grid-area: profile; }
     .panel.fullscreen .dash-col { min-width: 0; }
     .panel.fullscreen .dash-col--profile .quincunx-radar-box { margin-top: 0 !important; }
+    /* Karta mieszanki: wariant 1 po lewej, wariant 2 po prawej; w wąskiej kolumnie jeden pod drugim. */
+    .rc-civ { container-type: inline-size; container-name: rccivmix; }
+    .civ-mixed-variants { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    @container rccivmix (min-width: 460px) {
+      .civ-mixed-variants { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    }
     .panel.fullscreen .dash-col--tree .tree-module-card,
     .panel.fullscreen .dash-col--profile .civ-similarity-box { margin-top: 0 !important; }
     @media (max-width: 1399px) {
@@ -3573,6 +3579,65 @@
       </div>
     ` : '';
 
+    // --- WYNIK „MIESZANKA”: dwa warianty obok siebie (próba, do wyboru jednego) ---
+    // Bez jednej liczby natężenia (Why.computeCivIntensity zwraca null dla mieszanki).
+    // Wariant 1: najbliższe modele (podobieństwo, nie udział: nie sumuje się do 100).
+    // Wariant 2: odpowiedzi klucza względem najbliższego modelu (zgodne / częściowo / sprzeczne).
+    // Pod spodem jedno zdanie, która odpowiedź rozbija klucz. Logika: extension/services/resultCard.js.
+    const civMixedHtml = (() => {
+      if (activeCivKey !== 'syncretic') return '';
+      const RCm = globalThis.KonecznyResultCard;
+      const nearest = RCm.mixedNearest(spectrumItems, 3);
+      const conflict = RCm.mixedConflict(kFacts, currentLanguage);
+      const top = nearest[0] || null;
+      const v2 = top ? RCm.mixedFactCells(KM.profileAgreement(kFacts, top.key)) : null;
+      if (!nearest.length && !conflict) return '';
+      const tag = (txt) => `<div class="civ-mixed-tag" style="font-size: 9.5px; font-weight: 800; letter-spacing: 0.03em; color: #64748b; margin-bottom: 6px;">${txt}</div>`;
+      const rows = nearest.map((item, i) => `
+            <div class="civ-mixed-row" data-civ="${item.key}" data-pct="${item.pct}" style="display: grid; grid-template-columns: minmax(70px, 8em) minmax(0, 1fr) 2.4em; gap: 8px; align-items: center; font-size: 11px; color: #e2e8f0; ${i >= 2 ? 'opacity: 0.6;' : ''}">
+              <span style="display: flex; align-items: center; gap: 5px; font-weight: 700; min-width: 0;">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: ${item.color}; display: inline-block; flex-shrink: 0;"></span>
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(item.label)}</span>
+              </span>
+              <span style="height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden;">
+                <span style="display: block; width: ${item.pct}%; height: 100%; background: ${item.color};"></span>
+              </span>
+              <span style="text-align: right; font-weight: 800; font-variant-numeric: tabular-nums;">${item.pct}</span>
+            </div>`).join('');
+      const v1Html = rows ? `
+          <div class="civ-mixed-v1" title="${t('Podobieństwo do modeli cywilizacji (0–100). Wyniki nie sumują się do 100.', 'Similarity to civilization models (0–100). Scores do not add up to 100.')}">
+            ${tag(t('WARIANT 1', 'VARIANT 1'))}
+            <div class="civ-mixed-nearest" style="display: grid; gap: 5px;">${rows}</div>
+          </div>` : '';
+      const CELL = {
+        ok: { sym: '✓', bg: hexToRgba(top ? top.color : '#94a3b8', 0.32), bd: hexToRgba(top ? top.color : '#94a3b8', 0.6), fg: '#e0e7ff', pl: 'zgodne', en: 'agrees' },
+        partly: { sym: '½', bg: `repeating-linear-gradient(45deg, ${hexToRgba(top ? top.color : '#94a3b8', 0.32)} 0 4px, rgba(255,255,255,0.03) 4px 8px)`, bd: hexToRgba(top ? top.color : '#94a3b8', 0.5), fg: '#e2e8f0', pl: 'częściowo', en: 'partly' },
+        no: { sym: '✕', bg: 'rgba(251,113,133,0.16)', bd: '#fb7185', fg: '#fecdd3', pl: 'sprzeczne', en: 'conflicts' },
+        nodata: { sym: '·', bg: 'rgba(255,255,255,0.03)', bd: 'rgba(255,255,255,0.08)', fg: '#64748b', pl: 'brak danych', en: 'no data' }
+      };
+      const questionOf = id => { const d = (KM.FACTS || []).find(f => f.id === id); return d ? (currentLanguage === 'en' ? d.en : d.pl) : id; };
+      const v2Html = v2 && v2.cells.length ? `
+          <div class="civ-mixed-v2" data-model="${top.key}">
+            ${tag(t('WARIANT 2', 'VARIANT 2'))}
+            <div style="display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 10.5px; color: #94a3b8; margin-bottom: 5px;">
+              <span>${t('Odpowiedzi a model', 'Answers vs model')}: <b style="color: #e2e8f0;">${escapeHtml(top.label)}</b></span>
+              <span class="civ-mixed-v2-count" data-agree="${v2.agree}" data-known="${v2.known}">${t(`${v2.agree} z ${v2.known} zgodnych`, `${v2.agree} of ${v2.known} agree`)}</span>
+            </div>
+            <div class="civ-mixed-cells" style="display: grid; grid-template-columns: repeat(${Math.min(v2.cells.length, 10)}, minmax(0, 1fr)); gap: 3px;">
+              ${v2.cells.map(c => {
+                const st = CELL[c.state];
+                const tip = `${questionOf(c.fact)} — ${t('odpowiedź', 'answer')}: ${KM.answerLabel(c.answer, currentLanguage)} · ${t('model', 'model')}: ${KM.answerLabel(c.expected, currentLanguage)} (${t(st.pl, st.en)})`;
+                return `<span class="civ-mixed-cell" data-fact="${c.fact}" data-state="${c.state}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}" style="height: 22px; border-radius: 4px; border: 1px solid ${st.bd}; background: ${st.bg}; color: ${st.fg}; display: grid; place-items: center; font-size: 11px; font-weight: 800; cursor: help;">${st.sym}</span>`;
+              }).join('')}
+            </div>
+          </div>` : '';
+      return `
+        <div class="civ-mixed" style="margin-top: 8px;">
+          <div class="civ-mixed-variants">${v1Html}${v2Html}</div>
+          ${conflict ? `<div class="civ-mixed-conflict" data-conflict="${conflict.code}" style="margin-top: 8px; padding: 2px 0 2px 9px; border-left: 3px solid #38bdf8; font-size: 11.5px; color: #cbd5e1; line-height: 1.45;">${escapeHtml(conflict.text)}</div>` : ''}
+        </div>`;
+    })();
+
     const similarityRowsHtml = similarityItems.map(item => {
       const has = typeof item.pct === 'number';
       return `
@@ -5342,6 +5407,7 @@
           <div class="rc-civ" style="margin-bottom: 4px;">
             ${renderResultRow(t('Cywilizacja', 'Civilization'), civOptions, activeCivKey, 'civ', civIntensity)}
             ${civIntensityLegendHtml}
+            ${civMixedHtml}
             ${(data.civilization_diagnosis || (data.klasyfikacja_dashboard && data.klasyfikacja_dashboard.diagnoza_cywilizacyjna)) ? `
               <div class="rc-diagnosis" style="margin: 8px 0 6px 0; padding: 6px 10px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid #38bdf8; border-radius: 6px; font-size: 11.5px; color: #f1f5f9; line-height: 1.45;">
                 <span style="font-weight: 800; color: #38bdf8; margin-right: 5px;">${t('Diagnoza:', 'Diagnosis:')}</span> ${data.civilization_diagnosis || data.klasyfikacja_dashboard.diagnoza_cywilizacyjna}

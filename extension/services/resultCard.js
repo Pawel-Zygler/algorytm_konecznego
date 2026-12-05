@@ -99,7 +99,104 @@
     return buttons.length;
   }
 
-  const api = { splitOptions, toggleLabel, toggleAriaLabel, stepStatus, bindToggles, bindStageRail };
+  // ── Wynik „mieszanka”: najbliższe modele i odpowiedź, która rozbija klucz ──
+  /**
+   * Najbliższe modele dla wyniku „mieszanka”: do `max` pozycji z liczbowym podobieństwem,
+   * od największego. Podobieństwo NIE jest udziałem (wyniki nie sumują się do 100).
+   * @param {Array<{key:string,pct:number|null}>} similarity
+   */
+  function mixedNearest(similarity, max) {
+    const n = typeof max === 'number' && max > 0 ? Math.floor(max) : 3;
+    const list = Array.isArray(similarity) ? similarity.filter(x => x && typeof x.pct === 'number' && isFinite(x.pct)) : [];
+    return list
+      .slice()
+      .sort((a, b) => b.pct - a.pct)
+      .slice(0, n)
+      .map(x => ({ ...x, pct: Math.max(0, Math.min(100, Math.round(x.pct))) }));
+  }
+
+  const LATIN_CONDITION_PHRASES = {
+    family_emancipation: { pl: 'rodzina nie jest wyemancypowana spod rodu', en: 'the family is not emancipated from the clan' },
+    public_law_separate: { pl: 'nie ma odrębnego prawa publicznego', en: 'there is no separate public law' },
+    public_law_under_ethics: { pl: 'władza publiczna nie podlega etyce', en: 'public authority is not subject to ethics' }
+  };
+
+  function answerOf(facts, id) {
+    const f = facts && facts[id];
+    return f && typeof f.answer === 'string' ? f.answer : 'no_data';
+  }
+
+  /**
+   * Która odpowiedź sprawia, że klucz Konecznego zwraca „mieszankę”. Odtwarza trzy gałęzie
+   * `classify()` z konecznyModel.js, które kończą się wynikiem 'mixed'. Bez mieszanki → null.
+   * @returns {{code:'spiritual_without_conditions'|'public_law_without_family'|'monogamy_private_law', facts:string[], text:string}|null}
+   */
+  function mixedConflict(facts, lang) {
+    const en = lang === 'en';
+    const sac = answerOf(facts, 'religion_governs_all_law');
+    if (sac === 'yes') return null;
+    const forces = answerOf(facts, 'forces_supremacy');
+    const fam = answerOf(facts, 'family_emancipation');
+    const pls = answerOf(facts, 'public_law_separate');
+    const ethics = answerOf(facts, 'public_law_under_ethics');
+
+    if (forces === 'spiritual') {
+      const failed = [['family_emancipation', fam], ['public_law_separate', pls], ['public_law_under_ethics', ethics]]
+        .filter(([, a]) => a === 'no').map(([id]) => id);
+      if (!failed.length) return null;
+      const list = failed.map(id => LATIN_CONDITION_PHRASES[id][en ? 'en' : 'pl']).join(en ? ' and ' : ' i ');
+      const text = en
+        ? `Spiritual forces take precedence (a feature of the Latin model), but ${list} (${failed.length > 1 ? 'necessary conditions' : 'a necessary condition'}, O wielości cywilizacji, pp. 227–228).`
+        : `Siły duchowe mają pierwszeństwo (cecha modelu łacińskiego), ale ${list} (${failed.length > 1 ? 'warunki konieczne' : 'warunek konieczny'}, O wielości cywilizacji, s. 227–228).`;
+      return { code: 'spiritual_without_conditions', facts: ['forces_supremacy', ...failed], text };
+    }
+    // Ścieżka łacińska bez danych o siłach, ale ze spełnionymi warunkami, kończy się „łacińską”.
+    if (forces === 'no_data' && fam === 'yes' && pls === 'yes' && ethics === 'yes') return null;
+
+    if (pls === 'yes' || pls === 'partly') {
+      if (fam !== 'no') return null;
+      return {
+        code: 'public_law_without_family',
+        facts: ['public_law_separate', 'family_emancipation'],
+        text: en
+          ? 'There is a separate public law, but the family is not emancipated from the clan (O ład w historii, pp. 14–16).'
+          : 'Istnieje odrębne prawo publiczne, ale rodzina nie jest wyemancypowana spod rodu (O ład w historii, s. 14–16).'
+      };
+    }
+    if (answerOf(facts, 'camp_order') === 'camp') return null;
+    if (answerOf(facts, 'marriage_form') === 'monogamy' && pls === 'no') {
+      return {
+        code: 'monogamy_private_law',
+        facts: ['marriage_form', 'public_law_separate'],
+        text: en
+          ? 'Monogamy alongside public life based on private law does not fit any branch of the key (O wielości cywilizacji, p. 234).'
+          : 'Monogamia przy życiu publicznym opartym na prawie prywatnym nie pasuje do żadnej gałęzi klucza (O wielości cywilizacji, s. 234).'
+      };
+    }
+    return null;
+  }
+
+  /**
+   * Wariant 2 karty mieszanki: pola „zgodne / częściowo / sprzeczne / brak danych” dla pytań klucza
+   * względem najbliższego modelu. Wejście: wynik KonecznyModel.profileAgreement().
+   * @returns {{cells:Array<{fact:string,state:'ok'|'partly'|'no'|'nodata',answer:string,expected:string}>, agree:number, partly:number, conflict:number, known:number}}
+   */
+  function mixedFactCells(agreementList) {
+    const list = Array.isArray(agreementList) ? agreementList.filter(x => x && typeof x.fact === 'string') : [];
+    const cells = list.map(x => {
+      const g = x.agreement;
+      let state = 'nodata';
+      if (typeof g === 'number' && isFinite(g)) state = g >= 1 ? 'ok' : (g <= 0 ? 'no' : 'partly');
+      return { fact: x.fact, state, answer: x.answer, expected: x.expected };
+    });
+    const count = st => cells.filter(c => c.state === st).length;
+    const agree = count('ok');
+    const partly = count('partly');
+    const conflict = count('no');
+    return { cells, agree, partly, conflict, known: agree + partly + conflict };
+  }
+
+  const api = { splitOptions, toggleLabel, toggleAriaLabel, stepStatus, bindToggles, bindStageRail, mixedNearest, mixedConflict, mixedFactCells };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.KonecznyResultCard = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

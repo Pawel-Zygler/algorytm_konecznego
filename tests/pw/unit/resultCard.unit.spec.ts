@@ -109,3 +109,120 @@ test.describe('Reguła: pełny ekran wykorzystuje szerokość (3 sekcje obok sie
     expect(contentJs).not.toContain('max-width: 1240px !important;');
   });
 });
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+require(path.resolve(__dirname, '../../../extension/services/konecznyModel.js'));
+const KM = (globalThis as any).KonecznyModel;
+const factsOf = (a: Record<string, string>) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, { answer: v }]));
+const MIXED_LATIN = {
+  religion_governs_all_law: 'no', forces_supremacy: 'spiritual', family_emancipation: 'no', marriage_form: 'monogamy',
+  public_law_separate: 'yes', public_law_under_ethics: 'partly', camp_order: 'social', society_strata: 'yes', nation: 'yes', time_stage: 'historicism'
+};
+
+test.describe('mixedNearest — najbliższe modele dla mieszanki', () => {
+  test('zwraca 3 najbliższe od największego, z zaokrągleniem', () => {
+    const r = RC.mixedNearest([{ key: 'chinese', pct: 45 }, { key: 'latin', pct: 85.4 }, { key: 'arab', pct: 42 }, { key: 'byzantine', pct: 57 }]);
+    expect(r.map((x: any) => [x.key, x.pct])).toEqual([['latin', 85], ['byzantine', 57], ['chinese', 45]]);
+  });
+  test('z prawdziwego similarity(): łacińska 85, bizantyńska 57, chińska 45', () => {
+    const r = RC.mixedNearest(KM.similarity(factsOf(MIXED_LATIN)), 3);
+    expect(r.map((x: any) => [x.key, x.pct])).toEqual([['latin', 85], ['byzantine', 57], ['chinese', 45]]);
+  });
+  test('negatywny: pomija modele bez danych (pct null) i śmieci; pusta lista → []', () => {
+    expect(RC.mixedNearest([{ key: 'jewish', pct: null }, null, { key: 'latin', pct: NaN }, { key: 'arab', pct: 30 }]).map((x: any) => x.key)).toEqual(['arab']);
+    expect(RC.mixedNearest(undefined)).toEqual([]);
+  });
+  test('negatywny: nie zmienia wejścia i obcina do 0–100', () => {
+    const input = [{ key: 'a', pct: 120 }, { key: 'b', pct: -5 }];
+    const r = RC.mixedNearest(input, 2);
+    expect(r.map((x: any) => x.pct)).toEqual([100, 0]);
+    expect(input[0].pct).toBe(120);
+  });
+});
+
+test.describe('mixedConflict — odpowiedź, która rozbija klucz', () => {
+  test('siły duchowe bez emancypacji rodziny → warunek konieczny (s. 227–228)', () => {
+    const r = RC.mixedConflict(factsOf(MIXED_LATIN), 'pl');
+    expect(r.code).toBe('spiritual_without_conditions');
+    expect(r.facts).toEqual(['forces_supremacy', 'family_emancipation']);
+    expect(r.text).toBe('Siły duchowe mają pierwszeństwo (cecha modelu łacińskiego), ale rodzina nie jest wyemancypowana spod rodu (warunek konieczny, O wielości cywilizacji, s. 227–228).');
+  });
+  test('dwa niespełnione warunki → liczba mnoga', () => {
+    const r = RC.mixedConflict(factsOf({ ...MIXED_LATIN, public_law_under_ethics: 'no' }), 'pl');
+    expect(r.text).toContain('rodzina nie jest wyemancypowana spod rodu i władza publiczna nie podlega etyce (warunki konieczne');
+  });
+  test('odrębne prawo publiczne bez emancypacji rodziny', () => {
+    const r = RC.mixedConflict(factsOf({ ...MIXED_LATIN, forces_supremacy: 'physical' }), 'pl');
+    expect(r.code).toBe('public_law_without_family');
+  });
+  test('monogamia przy prawie prywatnym, EN', () => {
+    const r = RC.mixedConflict(factsOf({ ...MIXED_LATIN, forces_supremacy: 'physical', public_law_separate: 'no' }), 'en');
+    expect(r.code).toBe('monogamy_private_law');
+    expect(r.text).toContain('does not fit any branch of the key');
+  });
+  test('negatywny: wynik łaciński i sakralny → null', () => {
+    expect(RC.mixedConflict(factsOf({ ...MIXED_LATIN, family_emancipation: 'yes' }), 'pl')).toBeNull();
+    expect(RC.mixedConflict(factsOf({ ...MIXED_LATIN, religion_governs_all_law: 'yes' }), 'pl')).toBeNull();
+    expect(RC.mixedConflict({}, 'pl')).toBeNull();
+    expect(RC.mixedConflict(undefined, 'pl')).toBeNull();
+  });
+  test('zgodność z classify(): mieszanka wtedy i tylko wtedy, gdy klucz zwraca „mixed” (wszystkie kombinacje)', () => {
+    const ids = ['religion_governs_all_law', 'forces_supremacy', 'family_emancipation', 'public_law_separate', 'public_law_under_ethics', 'camp_order', 'marriage_form'];
+    const answers = ids.map(id => KM.MODEL.facts.find((f: any) => f.id === id).answers as string[]);
+    let checked = 0;
+    let mixed = 0;
+    const walk = (i: number, acc: Record<string, string>) => {
+      if (i === ids.length) {
+        const facts = factsOf(acc);
+        const isMixed = KM.classify(facts).key === 'mixed';
+        const c = RC.mixedConflict(facts, 'pl');
+        if (isMixed !== (c !== null)) throw new Error('rozbieżność dla ' + JSON.stringify(acc));
+        checked += 1;
+        if (isMixed) mixed += 1;
+        return;
+      }
+      for (const a of answers[i]) walk(i + 1, { ...acc, [ids[i]]: a });
+    };
+    walk(0, {});
+    expect(checked).toBeGreaterThan(10000);
+    expect(mixed).toBeGreaterThan(0);
+  });
+});
+
+test.describe('mixedFactCells + profileAgreement — wariant 2 karty mieszanki', () => {
+  test('przykład: względem łacińskiej 8 zgodnych, 1 częściowo, 1 sprzeczne (rodzina)', () => {
+    const r = RC.mixedFactCells(KM.profileAgreement(factsOf(MIXED_LATIN), 'latin'));
+    expect([r.agree, r.partly, r.conflict, r.known]).toEqual([8, 1, 1, 10]);
+    expect(r.cells.find((c: any) => c.state === 'no').fact).toBe('family_emancipation');
+    expect(r.cells.find((c: any) => c.state === 'partly').fact).toBe('public_law_under_ethics');
+  });
+  test('zgodność per pytanie daje to samo podobieństwo co similarity()', () => {
+    const facts = factsOf(MIXED_LATIN);
+    for (const s of KM.similarity(facts)) {
+      const list = KM.profileAgreement(facts, s.key).filter((x: any) => x.agreement !== null);
+      if (s.pct === null) continue;
+      const mean = list.reduce((a: number, x: any) => a + x.agreement, 0) / list.length;
+      expect(Math.round(mean * 100)).toBe(s.pct);
+    }
+  });
+  test('negatywny: brak danych → pole „nodata”, nie liczy się do znanych', () => {
+    const r = RC.mixedFactCells(KM.profileAgreement(factsOf({ ...MIXED_LATIN, nation: 'no_data' }), 'latin'));
+    expect(r.cells.find((c: any) => c.fact === 'nation').state).toBe('nodata');
+    expect(r.known).toBe(9);
+  });
+  test('negatywny: nieznany model i śmieci na wejściu → puste pola, bez błędu', () => {
+    expect(KM.profileAgreement({}, 'atlantis')).toEqual([]);
+    expect(RC.mixedFactCells(undefined)).toEqual({ cells: [], agree: 0, partly: 0, conflict: 0, known: 0 });
+    expect(RC.mixedFactCells([null, { fact: 'x', agreement: NaN }]).cells[0].state).toBe('nodata');
+  });
+});
+
+test.describe('content.js — karta mieszanki', () => {
+  test('renderuje wariant 1 (lewa) i wariant 2 (prawa) oraz zdanie o sprzeczności pod wierszem cywilizacji', () => {
+    expect(contentJs).toContain('RCm.mixedNearest(spectrumItems, 3)');
+    expect(contentJs).toContain('RCm.mixedConflict(kFacts, currentLanguage)');
+    expect(contentJs).toContain('RCm.mixedFactCells(KM.profileAgreement(kFacts, top.key))');
+    expect(contentJs).toContain('<div class="civ-mixed-variants">${v1Html}${v2Html}</div>');
+    expect(contentJs).toMatch(/\$\{civIntensityLegendHtml\}\s*\$\{civMixedHtml\}/);
+  });
+});

@@ -82,6 +82,41 @@ test.describe('E2E: info przy wynikach i gradient natężenia', () => {
     await expect(tooltip).toContainText('SACRALITY_INDEX');
   });
 
+  test('bug: mieszanka nie pokazuje „silne · N pkt”: wariant 1 i 2 obok siebie oraz sprzeczność w kluczu', async ({ page }) => {
+    await mockHtmlFixture(page, POLSKA, 'mock_polska.html');
+    await mockAnalyzeFixturePatched(page, 'mock_polska_result.json', d => {
+      const facts = { ...(d.surowe_oceny_indeksów?.koneczny_facts || d.raw_ratings.koneczny_facts), family_emancipation: { answer: 'no', evidence_quotes: [], explanation: '' } };
+      // wtyczka bierze oceny z surowe_oceny_indeksów, gdy są obecne
+      return {
+        ...d,
+        raw_ratings: { ...d.raw_ratings, koneczny_facts: facts },
+        surowe_oceny_indeksów: { ...d.surowe_oceny_indeksów, koneczny_facts: facts }
+      };
+    });
+    const dashboard = await openDashboard(page);
+
+    const chip = dashboard.locator('.chip-active[data-section="civ"]');
+    await expect(chip).toContainText('Cechy kilku modeli');
+    await expect(chip).not.toHaveAttribute('data-intensity', /.*/);
+    await expect(dashboard.locator('.civ-intensity-badge')).toHaveCount(0);
+    await expect(dashboard.locator('.civ-intensity-legend')).toHaveCount(0);
+
+    const rows = dashboard.locator('.civ-mixed-row');
+    await expect(rows.first()).toHaveAttribute('data-civ', 'latin');
+    expect(await rows.count()).toBeGreaterThanOrEqual(2);
+    expect(await rows.count()).toBeLessThanOrEqual(3);
+    // Wariant 2: pola odpowiedzi względem najbliższego modelu, sprzeczne = emancypacja rodziny
+    await expect(dashboard.locator('.civ-mixed-v2')).toHaveAttribute('data-model', 'latin');
+    await expect(dashboard.locator('.civ-mixed-cell[data-state="no"]')).toHaveAttribute('data-fact', 'family_emancipation');
+    // Wariant 1 po lewej, wariant 2 po prawej (panel jest szeroki)
+    const v1 = (await dashboard.locator('.civ-mixed-v1').boundingBox())!;
+    const v2 = (await dashboard.locator('.civ-mixed-v2').boundingBox())!;
+    expect(v1.x + v1.width).toBeLessThanOrEqual(v2.x + 1);
+    expect(Math.abs(v1.y - v2.y)).toBeLessThan(4);
+    await expect(dashboard.locator('.civ-mixed-conflict')).toHaveAttribute('data-conflict', 'spiritual_without_conditions');
+    await expect(dashboard.locator('.civ-mixed-conflict')).toContainText('rodzina nie jest wyemancypowana spod rodu');
+  });
+
   test('negatywny: analiza bez ocen pytań — tooltip mówi o braku danych, nie pokazuje pustej listy', async ({ page }) => {
     await mockHtmlFixture(page, POLSKA, 'mock_polska.html');
     await mockAnalyzeFixturePatched(page, 'mock_polska_result.json', d => ({ ...d, raw_ratings: {}, surowe_oceny_indeksów: {} }));
