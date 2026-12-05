@@ -108,6 +108,9 @@ test.describe('E2E: info przy wynikach i gradient natężenia', () => {
     // Wariant 2: pola odpowiedzi względem najbliższego modelu, sprzeczne = emancypacja rodziny
     await expect(dashboard.locator('.civ-mixed-v2')).toHaveAttribute('data-model', 'latin');
     await expect(dashboard.locator('.civ-mixed-cell[data-state="no"]')).toHaveAttribute('data-fact', 'family_emancipation');
+    // Bez podpisów nad wariantami i bez odniesień do Quincunxa (komentarze Pawła do makiety)
+    await expect(dashboard.locator('.civ-mixed-v2-count')).toHaveCount(0);
+    await expect(dashboard.locator('.civ-mixed')).not.toContainText(/Quincunx|Pięciomian|Najbliższe modele|Odpowiedzi a model/);
     // Wariant 1 po lewej, wariant 2 po prawej (panel jest szeroki)
     const v1 = (await dashboard.locator('.civ-mixed-v1').boundingBox())!;
     const v2 = (await dashboard.locator('.civ-mixed-v2').boundingBox())!;

@@ -3617,12 +3617,8 @@
       };
       const questionOf = id => { const d = (KM.FACTS || []).find(f => f.id === id); return d ? (currentLanguage === 'en' ? d.en : d.pl) : id; };
       const v2Html = v2 && v2.cells.length ? `
-          <div class="civ-mixed-v2" data-model="${top.key}">
+          <div class="civ-mixed-v2" data-model="${top.key}" data-agree="${v2.agree}" data-known="${v2.known}" title="${escapeHtml(t(`Odpowiedzi a model: ${top.label} · ${v2.agree} z ${v2.known} zgodnych`, `Answers vs model: ${top.label} · ${v2.agree} of ${v2.known} agree`))}">
             ${tag(t('WARIANT 2', 'VARIANT 2'))}
-            <div style="display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 10.5px; color: #94a3b8; margin-bottom: 5px;">
-              <span>${t('Odpowiedzi a model', 'Answers vs model')}: <b style="color: #e2e8f0;">${escapeHtml(top.label)}</b></span>
-              <span class="civ-mixed-v2-count" data-agree="${v2.agree}" data-known="${v2.known}">${t(`${v2.agree} z ${v2.known} zgodnych`, `${v2.agree} of ${v2.known} agree`)}</span>
-            </div>
             <div class="civ-mixed-cells" style="display: grid; grid-template-columns: repeat(${Math.min(v2.cells.length, 10)}, minmax(0, 1fr)); gap: 3px;">
               ${v2.cells.map(c => {
                 const st = CELL[c.state];
