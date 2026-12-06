@@ -3584,12 +3584,18 @@
     // Wariant 1: najbliższe modele (podobieństwo, nie udział: nie sumuje się do 100).
     // Wariant 2: odpowiedzi klucza względem najbliższego modelu (zgodne / częściowo / sprzeczne).
     // Pod spodem jedno zdanie, która odpowiedź rozbija klucz. Logika: extension/services/resultCard.js.
+    // TYMCZASOWO (podgląd do wyboru wariantu, prośba Pawła 2026-12-06): oba warianty przy KAŻDYM wyniku.
+    // Poza mieszanką wariant 2 porównuje odpowiedzi z przypisaną cywilizacją. Po wyborze: ustaw false
+    // albo usuń blok wraz z niewybranym wariantem.
+    const CIV_VARIANTS_PREVIEW_ALL = true;
     const civMixedHtml = (() => {
-      if (activeCivKey !== 'syncretic') return '';
+      const isMixed = activeCivKey === 'syncretic';
+      if (!isMixed && !CIV_VARIANTS_PREVIEW_ALL) return '';
       const RCm = globalThis.KonecznyResultCard;
       const nearest = RCm.mixedNearest(spectrumItems, 3);
-      const conflict = RCm.mixedConflict(kFacts, currentLanguage);
-      const top = nearest[0] || null;
+      const conflict = isMixed ? RCm.mixedConflict(kFacts, currentLanguage) : null;
+      const modelKey = RCm.variantModelKey(activeCivKey, nearest, Object.keys(KM.MODEL.profiles || {}));
+      const top = modelKey ? (similarityItems.find(x => x.key === modelKey) || { key: modelKey, label: modelKey, color: '#94a3b8' }) : null;
       const v2 = top ? RCm.mixedFactCells(KM.profileAgreement(kFacts, top.key)) : null;
       if (!nearest.length && !conflict) return '';
       const tag = (txt) => `<div class="civ-mixed-tag" style="font-size: 9.5px; font-weight: 800; letter-spacing: 0.03em; color: #64748b; margin-bottom: 6px;">${txt}</div>`;
@@ -3628,7 +3634,7 @@
             </div>
           </div>` : '';
       return `
-        <div class="civ-mixed" style="margin-top: 8px;">
+        <div class="civ-mixed" data-preview="${isMixed ? '0' : '1'}" style="margin-top: 8px;">
           <div class="civ-mixed-variants">${v1Html}${v2Html}</div>
           ${conflict ? `<div class="civ-mixed-conflict" data-conflict="${conflict.code}" style="margin-top: 8px; padding: 2px 0 2px 9px; border-left: 3px solid #38bdf8; font-size: 11.5px; color: #cbd5e1; line-height: 1.45;">${escapeHtml(conflict.text)}</div>` : ''}
         </div>`;

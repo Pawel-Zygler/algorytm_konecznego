@@ -196,7 +196,18 @@
     return { cells, agree, partly, conflict, known: agree + partly + conflict };
   }
 
-  const api = { splitOptions, toggleLabel, toggleAriaLabel, stepStatus, bindToggles, bindStageRail, mixedNearest, mixedConflict, mixedFactCells };
+  /**
+   * Model, z którym wariant 2 porównuje odpowiedzi: przypisana cywilizacja, jeśli ma profil;
+   * w przeciwnym razie (mieszanka, nierozstrzygnięta, sakralna bez wariantu) najbliższy model.
+   */
+  function variantModelKey(activeKey, nearest, profileKeys) {
+    const keys = Array.isArray(profileKeys) ? profileKeys : [];
+    if (activeKey && keys.includes(activeKey)) return activeKey;
+    const top = Array.isArray(nearest) && nearest[0] ? nearest[0].key : null;
+    return top && (keys.length === 0 || keys.includes(top)) ? top : null;
+  }
+
+  const api = { splitOptions, toggleLabel, toggleAriaLabel, stepStatus, bindToggles, bindStageRail, mixedNearest, mixedConflict, mixedFactCells, variantModelKey };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.KonecznyResultCard = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
