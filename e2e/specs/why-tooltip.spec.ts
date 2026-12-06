@@ -120,6 +120,21 @@ test.describe('E2E: info przy wynikach i gradient natężenia', () => {
     await expect(dashboard.locator('.civ-mixed-conflict')).toContainText('rodzina nie jest wyemancypowana spod rodu');
   });
 
+  test('podgląd: wynik łaciński też pokazuje oba warianty (wariant 2 względem łacińskiej), bez zdania o sprzeczności', async ({ page }) => {
+    await mockHtmlFixture(page, POLSKA, 'mock_polska.html');
+    await mockAnalyzeFixture(page, 'mock_polska_result.json');
+    const dashboard = await openDashboard(page);
+
+    await expect(dashboard.locator('.chip-active[data-section="civ"]')).toContainText('Łacińska');
+    await expect(dashboard.locator('.civ-mixed')).toHaveAttribute('data-preview', '1');
+    await expect(dashboard.locator('.civ-mixed-row').first()).toHaveAttribute('data-civ', 'latin');
+    await expect(dashboard.locator('.civ-mixed-v2')).toHaveAttribute('data-model', 'latin');
+    await expect(dashboard.locator('.civ-mixed-conflict')).toHaveCount(0);
+    const v1 = (await dashboard.locator('.civ-mixed-v1').boundingBox())!;
+    const v2 = (await dashboard.locator('.civ-mixed-v2').boundingBox())!;
+    expect(v1.x + v1.width).toBeLessThanOrEqual(v2.x + 1);
+  });
+
   test('negatywny: analiza bez ocen pytań — tooltip mówi o braku danych, nie pokazuje pustej listy', async ({ page }) => {
     await mockHtmlFixture(page, POLSKA, 'mock_polska.html');
     await mockAnalyzeFixturePatched(page, 'mock_polska_result.json', d => ({ ...d, raw_ratings: {}, surowe_oceny_indeksów: {} }));

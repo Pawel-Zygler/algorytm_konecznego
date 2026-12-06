@@ -217,11 +217,28 @@ test.describe('mixedFactCells + profileAgreement — wariant 2 karty mieszanki',
   });
 });
 
+test.describe('variantModelKey — model dla wariantu 2', () => {
+  const PROFILES = ['latin', 'byzantine', 'chinese', 'arab', 'brahmin', 'turanian', 'jewish'];
+  test('przypisana cywilizacja z profilem ma pierwszeństwo przed najbliższym modelem', () => {
+    expect(RC.variantModelKey('byzantine', [{ key: 'latin' }], PROFILES)).toBe('byzantine');
+  });
+  test('mieszanka, nierozstrzygnięta i sakralna bez wariantu → najbliższy model', () => {
+    for (const k of ['syncretic', 'undetermined', 'sacral']) expect(RC.variantModelKey(k, [{ key: 'latin' }, { key: 'arab' }], PROFILES)).toBe('latin');
+  });
+  test('negatywny: brak najbliższych i brak profilu → null', () => {
+    expect(RC.variantModelKey('syncretic', [], PROFILES)).toBeNull();
+    expect(RC.variantModelKey('atlantis', [{ key: 'mu' }], PROFILES)).toBeNull();
+  });
+});
+
 test.describe('content.js — karta mieszanki', () => {
   test('renderuje wariant 1 (lewa) i wariant 2 (prawa) oraz zdanie o sprzeczności pod wierszem cywilizacji', () => {
     expect(contentJs).toContain('RCm.mixedNearest(spectrumItems, 3)');
     expect(contentJs).toContain('RCm.mixedConflict(kFacts, currentLanguage)');
     expect(contentJs).toContain('RCm.mixedFactCells(KM.profileAgreement(kFacts, top.key))');
+    // Tymczasowy podgląd przy każdym wyniku; sprzeczność w kluczu tylko dla mieszanki
+    expect(contentJs).toContain('const CIV_VARIANTS_PREVIEW_ALL = true;');
+    expect(contentJs).toContain("const conflict = isMixed ? RCm.mixedConflict(kFacts, currentLanguage) : null;");
     expect(contentJs).toContain('<div class="civ-mixed-variants">${v1Html}${v2Html}</div>');
     expect(contentJs).toMatch(/\$\{civIntensityLegendHtml\}\s*\$\{civMixedHtml\}/);
   });
