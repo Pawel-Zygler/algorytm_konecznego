@@ -9,6 +9,7 @@ Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie por�
 Wtyczka działa w przeglądarce i łączy się z modelem Gemini.
 
 ### 1. Stwórz konto na Google AI i pobierz darmowy klucz API
+1. Sciągnij pliki repozytorium na dysk (zakładka 'Code', kliknij zielony przycisk 'Code', potem 'Download ZIP')
 1. Wejdź na stronę [Google AI Studio](https://aistudio.google.com/app/apikey).
 2. Zaloguj się swoim zwykłym kontem Google (Gmail)
 3. Kliknij niebieski przycisk **Create API key** (Utwórz klucz API)
