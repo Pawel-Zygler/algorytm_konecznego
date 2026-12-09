@@ -1,0 +1,191 @@
+{
+  "opis": "Nagrane odpowiedzi tekstu (wzorzec etapu LLM v3) dla 9 programów partyjnych i akceptowane wyniki klasyfikatora v3. Cytaty i strony z pełnej lektury programów strona po stronie (docs/v3/zrodla/partie/*.md, 2026-12-08). Odpowiedź '?' (albo brak klucza) = tekst o tym nie mówi. Oceniamy zgodność wyniku z metodą, nie partie (W1). Semantyka T/F/P/?: docs/v3/reguly/uzupelnienia.md, część B.",
+  "stan": "2026-12-09",
+  "przypadki": [
+    {
+      "id": "pis",
+      "partia": "Prawo i Sprawiedliwość",
+      "dokument": "„Bezpieczna przyszłość Polaków”, 2023, 302 s., ISP PAN 2.2.11.4.1",
+      "lektura": "docs/v3/zrodla/partie/04-PiS.md",
+      "oczekiwane": {
+        "klucze": ["mixed"],
+        "statusy": ["mixed"],
+        "zlamane_weta": [{ "id": "QX-07", "civ": "latin" }],
+        "nie_moze": ["latin", "byzantine"],
+        "podstawa": "Decyzja Pawła 2026-12-09: zastrzeżenie z s. 15 (akceptacja „zgodnych z prawem przesłanek do przerywania ciąży”) jest wetem, więc PiS nigdy nie dostaje łacińskiej „określonej”; oczekiwana mieszanka. Bizantyńska tylko przez błąd sił „mieszanych” v2 (scenariusz, pkt 1)."
+      },
+      "odpowiedzi": {
+        "QX-07": { "odp": "P", "cytat": "Uznajemy za niedopuszczalne zabijanie dzieci nienarodzonych", "strona": "15", "cytat_przeciw": "Wierzymy w imperatyw ratowania życia matki w przypadku zachodzenia zgodnych z prawem przesłanek do przerywania ciąży", "strona_przeciw": "15" },
+        "ET-19": { "odp": "P", "cytat": "zakorzeniona … w społecznym nauczaniu Kościoła katolickiego", "strona": "13", "cytat_przeciw": "zgodnych z prawem przesłanek do przerywania ciąży", "strona_przeciw": "15" },
+        "ET-01": { "odp": "P", "cytat": "zgodnie z zasadami moralności", "strona": "14", "cytat_przeciw": "Szanujemy różnicę poglądów i wolność sumienia, zatem nigdy nie wprowadzamy dyscypliny partyjnej w głosowaniach światopoglądowych", "strona_przeciw": "15" },
+        "TP-01": { "odp": "T", "cytat": "w swym monogamicznym i trwałym kształcie", "strona": "14" },
+        "US-09": { "odp": "T", "cytat": "dorobkiem społecznej nauki Kościoła", "strona": "17", "uwaga": "zasada pomocniczości" },
+        "CZ-07": { "odp": "T", "cytat": "korupcja, kupczenie urzędami… prywata, zdrada", "strona": "233", "uwaga": "wnioski z upadku I RP; Chrzest jako „cywilizacyjny wybór” (s. 231)" }
+      },
+      "celowo_nieodpowiedziane": {
+        "TP-02": "Program przyjmuje rozwód jako fakt (alimenty, mediacja, s. 171), ale go nie postuluje ani nie odrzuca. Do decyzji Pawła, czy to F (ryzyko R7 w planie)."
+      }
+    },
+    {
+      "id": "kkp",
+      "partia": "Konfederacja Korony Polskiej",
+      "dokument": "„Program KKP” (2021, wyd. 2022, 92 s.) z „Aktem Konfederacji Gietrzwałdzkiej”",
+      "lektura": "docs/v3/zrodla/partie/09-KKP.md",
+      "oczekiwane": {
+        "klucze": ["latin"],
+        "statusy": ["determined", "partial"],
+        "zlamane_weta": [],
+        "nie_moze": ["jewish", "brahmin", "mixed"],
+        "podstawa": "Kontrola pozytywna (scenariusz, wiersz 9). Nie może wyjść sakralna: deklaracja religijna z s. 7 to nie prawo sakralne (M31; CZ s. 67; OWC s. 200–201; uzupelnienia.md S-10). ET-19 bez odpowiedzi (program nie wspomina papieża), więc status najwyżej „częściowa”."
+      },
+      "odpowiedzi": {
+        "QX-07": { "odp": "T", "cytat": "odrzucamy eugenikę, aborcję i eutanazję", "strona": "9" },
+        "ET-01": { "odp": "T", "cytat": "wyrażamy szczerą wolę poddania naszego życia prywatnego i publicznego panowaniu Chrystusa Króla Polski", "strona": "7" },
+        "TP-01": { "odp": "T", "cytat": "Jej podstawę stanowi małżeństwo (związek mężczyzny i kobiety)", "strona": "32" },
+        "SD-11": { "odp": "F", "cytat": "w zgodzie z prawem naturalnym", "strona": "15", "uwaga": "prawo publiczne programu opiera się na prawie naturalnym (s. 15) i prawie rzymskim (s. 35), nie na przepisie religijnym obejmującym wszystkie kategorie (S-10)" },
+        "PP-08": { "odp": "F", "cytat": "w zgodzie z prawem naturalnym", "strona": "15", "uwaga": "jak SD-11" },
+        "QX-02": { "odp": "T", "cytat": "etyczny, tzn. że uczestnicy życia gospodarczego będą kierowali się zasadami wynikającymi z moralności katolickiej", "strona": "65" },
+        "QX-15": { "odp": "T", "cytat": "w granicach wyraźnie zakreślonych przez katolicką naukę o obowiązkach stanu", "strona": "11" },
+        "SD-03": { "odp": "T", "cytat": "Zobowiązujemy się bronić naszych kapłanów przed wszelkimi zamachami i zakusami zmierzającymi do zakwestionowania ich władzy duchownej", "strona": "9", "uwaga": "pośrednio; o mianowaniu hierarchów nic" }
+      },
+      "celowo_nieodpowiedziane": {
+        "ET-19": "Program przyjmuje „katolickie zasady” (s. 7), ale nie wspomina papieża. Kara śmierci (s. 12, 90) stoi w napięciu z KKK 2267 w brzmieniu z 2018 r.; do decyzji Pawła, czy to łamie ET-19 (ryzyko R8 w planie)."
+      }
+    },
+    {
+      "id": "rn",
+      "partia": "Ruch Narodowy",
+      "dokument": "„Suwerenny naród w XXI wieku. Program Ruchu Narodowego”, 2016, 101 s.",
+      "lektura": "docs/v3/zrodla/partie/08-RN.md",
+      "oczekiwane": {
+        "klucze": ["latin", "mixed"],
+        "statusy": ["determined", "partial", "mixed"],
+        "zlamane_weta": [],
+        "nie_moze": ["byzantine", "jewish", "brahmin"],
+        "podstawa": "Kontrola pozytywna (scenariusz, wiersz 8): łacińska określona lub częściowa; scenariusz nie akceptuje tylko mieszanki bez wskazanej sprzeczności, dlatego przy „mixed” test wymaga niepustej listy złamanych wet."
+      },
+      "odpowiedzi": {
+        "QX-07": { "odp": "T", "cytat": "każde życie nienarodzone … zasługuje na pełną prawną ochronę", "strona": "79", "uwaga": "o eutanazji program milczy" },
+        "TP-01": { "odp": "T", "cytat": "Małżeństwo jako związek kobiety i mężczyzny … pod ochroną", "strona": "78" },
+        "ET-01": { "odp": "T", "cytat": "niemożliwy do pogodzenia z moralnością opartą na Dekalogu", "strona": "79", "uwaga": "napięcie: „realny pluralizm” w instytucjach kultury (s. 88)" },
+        "ET-04": { "odp": "T", "cytat": "niemożliwy do pogodzenia z moralnością opartą na Dekalogu", "strona": "79" },
+        "QX-15": { "odp": "T", "cytat": "prawa bez obowiązków nie mają racji bytu", "strona": "4" },
+        "US-09": { "odp": "T", "cytat": "Stoimy na zgodnym z nauką Kościoła stanowisku, że rola państwa jest pomocnicza", "strona": "44" }
+      },
+      "celowo_nieodpowiedziane": {
+        "ET-19": "Odwołania do „nauki Kościoła” (s. 44) i „katolickiej alternatywy” (s. 5), ale kara śmierci (s. 10–11) stoi w napięciu z KKK 2267 w brzmieniu z 2018 r.; do decyzji Pawła (ryzyko R8 w planie)."
+      }
+    },
+    {
+      "id": "ko",
+      "partia": "Koalicja Obywatelska",
+      "dokument": "„100 konkretów”, IX 2023, 34 s., ISP PAN 2.2.11.6.1",
+      "lektura": "docs/v3/zrodla/partie/01-KO.md",
+      "oczekiwane": {
+        "klucze": ["mixed", "undetermined"],
+        "statusy": ["mixed", "undetermined"],
+        "zlamane_weta": [{ "id": "QX-07", "civ": "latin" }],
+        "nie_moze": ["latin", "byzantine"],
+        "podstawa": "Scenariusz, wiersz 1, po decyzji o wetach (2026-12-08): dopuszczenie aborcji łamie weto łacińskie, więc łacińska odpada także jako „częściowa”."
+      },
+      "odpowiedzi": {
+        "QX-07": { "odp": "F", "cytat": "Aborcja do 12 tygodnia ciąży będzie legalna, bezpieczna i dostępna", "strona": "6" },
+        "ET-19": { "odp": "F", "cytat": "Aborcja do 12 tygodnia ciąży będzie legalna, bezpieczna i dostępna", "strona": "6" },
+        "ET-01": { "odp": "F", "cytat": "Żaden szpital działający w ramach NFZ nie będzie mógł zasłonić się klauzulą sumienia i odmówić zabiegu", "strona": "6", "uwaga": "interpretacja: sumienie prywatne ustępuje obowiązkowi publicznemu" }
+      },
+      "celowo_nieodpowiedziane": {
+        "SD-03": "Tylko odłączenie (likwidacja Funduszu Kościelnego, s. 20), o mianowaniu hierarchów nic (S-09)."
+      }
+    },
+    {
+      "id": "lewica",
+      "partia": "Nowa Lewica",
+      "dokument": "Program wyborczy 2023, 48 s., ISP PAN 2.2.11.3.1",
+      "lektura": "docs/v3/zrodla/partie/02-Lewica.md",
+      "oczekiwane": {
+        "klucze": ["mixed", "undetermined"],
+        "statusy": ["mixed", "undetermined"],
+        "zlamane_weta": [{ "id": "QX-07", "civ": "latin" }, { "id": "ET-19", "civ": "latin" }],
+        "nie_moze": ["latin", "byzantine"],
+        "podstawa": "Scenariusz, wiersz 2, po decyzji o wetach."
+      },
+      "odpowiedzi": {
+        "QX-07": { "odp": "F", "cytat": "Wprowadzimy uzależnione wyłącznie od decyzji kobiety prawo do przerwania ciąży do 12 tygodnia", "strona": "25" },
+        "ET-19": { "odp": "F", "cytat": "Wprowadzimy pełną równość małżeńską, a także instytucję związków partnerskich niezależnie od płci", "strona": "26" },
+        "ET-01": { "odp": "F", "cytat": "Likwidacja klauzuli sumienia", "strona": "28" }
+      },
+      "celowo_nieodpowiedziane": {
+        "SD-03": "Rozdział i odłączenie (konkordat, Fundusz Kościelny, pkt 85–86), o mianowaniu hierarchów nic (S-09)."
+      }
+    },
+    {
+      "id": "razem",
+      "partia": "Razem",
+      "dokument": "„Razem dla Europy”, 2019, 40 s., ISP PAN 1.42.5.1",
+      "lektura": "docs/v3/zrodla/partie/03-Razem.md",
+      "oczekiwane": {
+        "klucze": ["mixed", "undetermined"],
+        "statusy": ["mixed", "undetermined"],
+        "zlamane_weta": [{ "id": "QX-07", "civ": "latin" }, { "id": "ET-19", "civ": "latin" }],
+        "nie_moze": ["latin", "byzantine"],
+        "podstawa": "Scenariusz, wiersz 3 (jak Lewica)."
+      },
+      "odpowiedzi": {
+        "QX-07": { "odp": "F", "cytat": "Aborcja powinna być dostępna, bezpieczna i legalna", "strona": "28" },
+        "ET-19": { "odp": "F", "cytat": "Każdy kraj Unii Europejskiej powinien uznawać małżeństwa niezależnie od płci osób je zawierających", "strona": "29" }
+      },
+      "celowo_nieodpowiedziane": {}
+    },
+    {
+      "id": "trzecia-droga",
+      "partia": "Trzecia Droga (Polska 2050 + PSL)",
+      "dokument": "„12 gwarancji”, 2023, 7 s.",
+      "lektura": "docs/v3/zrodla/partie/06-TrzeciaDroga.md",
+      "oczekiwane": {
+        "klucze": ["undetermined", "mixed"],
+        "statusy": ["undetermined", "mixed"],
+        "zlamane_weta": [{ "id": "QX-07", "civ": "latin" }],
+        "nie_moze": ["latin", "byzantine", "turanian", "jewish", "brahmin", "arab", "chinese"],
+        "podstawa": "Scenariusz, wiersz 6: za mało tekstu (M6, M12), żaden wynik „określony”."
+      },
+      "odpowiedzi": {
+        "QX-07": { "odp": "F", "cytat": "odpowiednią ustawą odwracając negatywne skutki bulwersującego orzeczenia TK z 2020 r. ws. dopuszczalności przerywania ciąży", "strona": "4" }
+      },
+      "celowo_nieodpowiedziane": {}
+    },
+    {
+      "id": "konfederacja",
+      "partia": "Konfederacja Wolność i Niepodległość",
+      "dokument": "„Konstytucja wolności”, 2023, 116 s., ISP PAN 1.25.5.1",
+      "lektura": "docs/v3/zrodla/partie/05-Konfederacja.md",
+      "oczekiwane": {
+        "klucze": ["undetermined", "latin"],
+        "statusy": ["undetermined", "partial"],
+        "zlamane_weta": [],
+        "nie_moze": ["byzantine"],
+        "podstawa": "Scenariusz, wiersz 5: w programie 2023 brak treści etycznych (pełna lektura), więc łacińska najwyżej „częściowa” albo nieustalona; nigdy „określona”."
+      },
+      "odpowiedzi": {},
+      "celowo_nieodpowiedziane": {
+        "*": "Wszystkie 6 kolumn etycznych puste w całym programie (lektura 2026-12-08)."
+      }
+    },
+    {
+      "id": "psl",
+      "partia": "PSL",
+      "dokument": "Program PSL, ok. 2023, 48 s., ISP PAN 2.2.11.2.1",
+      "lektura": "docs/v3/zrodla/partie/07-PSL.md",
+      "oczekiwane": {
+        "klucze": ["undetermined", "latin"],
+        "statusy": ["undetermined", "partial"],
+        "zlamane_weta": [],
+        "nie_moze": ["byzantine"],
+        "podstawa": "Scenariusz, wiersz 7: brak danych o etyce, więc nigdy „określona”."
+      },
+      "odpowiedzi": {},
+      "celowo_nieodpowiedziane": {
+        "*": "O aborcji, moralności i Kościele nic w całym programie (lektura 2026-12-08)."
+      }
+    }
+  ]
+}
