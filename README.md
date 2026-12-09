@@ -147,7 +147,7 @@ Pełna synteza: 25 indeksów (24 z pytaniami + 1 złożony), 13 pytań o fakty (
 <details>
 <summary><b>Testy automatyczne (Playwright E2E & Unit)</b></summary>
 
-Automatyzacja w TypeScript (`e2e/`) zintegrowana z CI/CD:
+Automatyzacja w TypeScript (`e2e/`). Testy uruchamiamy lokalnie; CI na GitHubie (`.github/workflows/ci.yml`) startuje tylko ręcznie, na żądanie:
 - **Powtarzalność:** czyste profile tymczasowe bez blokad.
 - **Wznawianie:** `make test-resume` (wznawia tylko nieudane testy).
 - **Diagnostyka:** logi ze znacznikami czasu, zrzuty ekranu, HTML Shadow DOM i trace.

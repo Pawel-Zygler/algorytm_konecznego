@@ -19,6 +19,8 @@ Całość od dołu: `npm run test:pyramid` (lub `make test-pyramid`). Testy w Py
 ### Uruchamianie lokalnie bez `playwright install`
 `PW_CHROMIUM_PATH=/ścieżka/do/chromium` wskazuje własną binarkę, `PW_HEADLESS=1` uruchamia wtyczkę bez okna, `PW_NO_VIDEO=1` wyłącza nagrywanie wideo (gdy brak ffmpeg).
 
+**Gdzie uruchamiać:** testy uruchamiamy lokalnie (`npm run test:pyramid`, `npm run test:v3`, `python -m pytest tests/unit`). CI na GitHubie nie startuje samo przy push ani PR; uruchamia się je ręcznie, na żądanie (Actions → „Run workflow”).
+
 ---
 
 Kompleksowy framework testów automatycznych End-to-End dla wtyczki Chromium i Dashboardu **Algorytmu Konecznego** napisany w TypeScript w oparciu o silnik Playwright.

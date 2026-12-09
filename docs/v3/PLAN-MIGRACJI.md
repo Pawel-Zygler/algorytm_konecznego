@@ -10,6 +10,7 @@ Zasady, które obowiązują w każdym PR tej migracji:
 - Tezy o narodach i cywilizacjach są tezami Konecznego i tak się je podaje („wg Konecznego, OWC s. …”). Cywilizacje są „po prostu różne”, bez hierarchii (W1, M56).
 - Przy rozbieżności dzieł Konecznego wygrywa dzieło najnowsze (S-12; daty w `zrodla/metoda.md`, akapit „Daty głównych dzieł”).
 - Każda zmiana zachowania ma test na właściwym poziomie piramidy (unit → integration → e2e), pozytywny i negatywny; każdy znaleziony błąd staje się nowym testem.
+- Testy uruchamia się lokalnie przed każdym PR: `npm run test:pyramid`, `npm run test:v3`, `python -m pytest tests/unit`. CI na GitHubie startuje tylko ręcznie, na żądanie (decyzja Pawła z 2026-12-09), więc wynik testów lokalnych wpisuje się w opis PR.
 - v2 działa bez zmian aż do PR15. Do tego czasu v3 jest tylko za przełącznikiem.
 
 ## 1. Co jest w tym PR (PR01)
@@ -107,7 +108,7 @@ Pełne przypisanie wszystkich 131 stwierdzeń do PR-ów jest w `widoki/przypisan
 
 ## 3. Lista PR-ów
 
-Każdy PR jest mały, przechodzi wszystkie testy v2 i zdejmuje `test.fail()` tylko z tych testów v3, które spełnia.
+Każdy PR jest mały, lokalnie przechodzi wszystkie testy v2 i zdejmuje `test.fail()` tylko z tych testów v3, które spełnia.
 
 | PR | nazwa | zakres | poprawki | testy v3, które zaczynają przechodzić |
 |---|---|---|---|---|

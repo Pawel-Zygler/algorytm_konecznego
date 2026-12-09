@@ -1,10 +1,10 @@
 name: Algorytm Konecznego CI
 
+# Testy uruchamiamy lokalnie (npm run test:pyramid, npm run test:v3, pytest tests/unit).
+# CI na GitHubie startuje tylko ręcznie: zakładka Actions → „Run workflow”
+# albo gh api -X POST repos/{owner}/{repo}/actions/workflows/ci.yml/dispatches -f ref=<gałąź>.
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   test:
