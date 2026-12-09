@@ -1,0 +1,3593 @@
+{
+  "wersja": "3.0.0-spec",
+  "stan": "2026-12-09",
+  "opis": "Macierz stwierdzeń cywilizacja × cecha z wetami: jedyne źródło prawdy dla klasyfikatora v3. Przeniesiona z audyt-v3/macierz/all.json (131 stwierdzeń, decyzje Pawła z 2026-12-08 i 2026-12-09 wprowadzone). Strony to strony PDF z notatek z lektury (przeliczniki: zrodla/metoda.md).",
+  "cywilizacje": {
+    "latin": "łacińska",
+    "byzantine": "bizantyńska",
+    "turanian": "turańska",
+    "jewish": "żydowska",
+    "brahmin": "bramińska",
+    "arab": "arabska",
+    "chinese": "chińska"
+  },
+  "wyznaczniki": [
+    {
+      "prefiks": "TP",
+      "nazwa": "Trójprawo"
+    },
+    {
+      "prefiks": "PP",
+      "nazwa": "Prawo publiczne i prywatne"
+    },
+    {
+      "prefiks": "QX",
+      "nazwa": "Quincunx"
+    },
+    {
+      "prefiks": "ET",
+      "nazwa": "Etyka w życiu publicznym"
+    },
+    {
+      "prefiks": "SD",
+      "nazwa": "Supremacja sił duchowych / religia i Kościół"
+    },
+    {
+      "prefiks": "US",
+      "nazwa": "Ustrój zbiorowości"
+    },
+    {
+      "prefiks": "CZ",
+      "nazwa": "Stosunek do czasu"
+    }
+  ],
+  "wartosci_legenda": {
+    "T": "cecha występuje w tej cywilizacji (według autora)",
+    "F": "cecha nie występuje",
+    "P": "występuje częściowo albo w części kultur tej cywilizacji",
+    "?": "autor nie rozstrzyga albo brak danych w lekturze"
+  },
+  "weto_legenda": {
+    "brak→wyklucza": "jeżeli w badanym tekście cechy NIE MA, tekst nie może dostać czystej postaci tej cywilizacji",
+    "obecnosc→wyklucza": "jeżeli w badanym tekście cecha JEST, tekst nie może dostać czystej postaci tej cywilizacji"
+  },
+  "stwierdzenia": [
+    {
+      "id": "TP-01",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Monogamia jest prawną zasadą małżeństwa (wielożeństwo jest prawnie zakazane).",
+      "pytanie_do_tekstu": "Czy tekst przedstawia jednożeństwo jako obowiązujące prawo, a wielożeństwo jako niedopuszczalne?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "T",
+        "turanian": "F",
+        "jewish": "P",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 26; OWC s. 79, 194, 219, 221, 239; OCL s. 42–43, 45; CZ s. 215–218, 359–364; PPL s. 39, 115; CB2 s. 77–80",
+      "wniosek": false,
+      "uwaga": "Latin: „ściśle monogamiczna”, monogamia „kamieniem węgielnym” (PPL 39). Byzantine: chrześcijańska bezwzględna monogamia (OLH 26), choć zob. TP-02. Jewish P: przeszła z poligamii do monogamii (OWC 239), ale wg najnowszego CZ (1943) społeczność Szulchan Aruchu jest „niemonogamiczna z zasady”, a jednożeństwo wynika ze zwyczaju krajowego i tekany Gerszoma (CZ 215–218, 359–364) (teza autora, krytykowana jako antyżydowska). Chinese: półmonogamia/półpoligamia (OCL 42–43) – nie spełnia zasady."
+    },
+    {
+      "id": "TP-02",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Małżeństwo monogamiczne jest dożywotnie (nierozerwalne, prawo nie zna rozwodu).",
+      "pytanie_do_tekstu": "Czy tekst wyklucza rozwód i traktuje małżeństwo jako nierozerwalne do śmierci?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "P",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 194, 203; OCL s. 34, 42, 45, 54; CUZ s. 262–263, 265–266; PPL s. 116; CB2 s. 77–80, 209",
+      "wniosek": false,
+      "uwaga": "Pierwszy z czterech postulatów etyki katolickiej (OWC 203). PPL 116: zmiana wyznania dla rozwodu = porzucenie cywilizacji łacińskiej (stąd weto). Byzantine P: doktryna potępiała powtórne małżeństwa, ale „w Cerkwi zaczyna się instytucja rozwodu” (CB2 209). Dożywotniego jednożeństwa nie osiągnęły żydowska, turańska, bramińska, arabska ani Japonia (kultura chińska) (OCL 42, 45); arabska: małżeństwo kontraktem cywilnym (OWC 194); Chiny: rozwód z braku syna (OCL 34)."
+    },
+    {
+      "id": "TP-03",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Prawo dopuszcza pełną poligamię (wiele równorzędnych żon).",
+      "pytanie_do_tekstu": "Czy w tekście mężczyzna może prawnie mieć kilka żon bez szczególnego warunku?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "T",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 70, 79, 82–83, 194, 219; RM s. 149; OLH s. 26; CZ s. 97–98, 118–124",
+      "wniosek": false,
+      "uwaga": "Cztery cywilizacje rodowe są poligamiczne „całkowicie albo połowicznie” (OWC 219); całkowicie: turańska (ulus = plemię wielożenne, OWC 70; RM 149) i arabska (islam przejął poligamię, OWC 194). Bramińska i chińska: półpoligamia (zob. TP-04). Jewish F dziś; poligamia patriarchów i dawnego Izraela to stan historyczny (CZ 97–98, 118–124). Weto łacińskie wynika z TP-01."
+    },
+    {
+      "id": "TP-04",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Półpoligamia: obok żony głównej prawo dopuszcza drugą żonę lub konkubinę z powodu braku syna.",
+      "pytanie_do_tekstu": "Czy tekst przewiduje legalną drugą żonę/konkubinat uzasadniony brakiem męskiego potomka?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "P",
+        "brahmin": "T",
+        "arab": "F",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 82–83; OCL s. 34, 42–43; RM s. 46, 149; CZ s. 118–124, 215–218",
+      "wniosek": true,
+      "uwaga": "Indie: z hamulcami etycznymi; Chiny: przerodzona w nieograniczony konkubinat (OWC 82–83). Jewish P: bigamia pomocnicza i legalny konkubinat „jak w Chinach” w prawie mojżeszowym (CZ 118–124) – stan historyczny, choć CZ 215–218 odnosi zasadę także do Szulchan Aruchu (teza autora, krytykowana jako antyżydowska). Turańska i arabska F, bo mają pełną poligamię (TP-03), nie połowiczną. Byzantine/latin F – wniosek z monogamii."
+    },
+    {
+      "id": "TP-05",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Żona nie jest własnością męża i może sama posiadać majątek; kobieta współtworzy trójprawo.",
+      "pytanie_do_tekstu": "Czy tekst przyznaje żonie zdolność majątkową i pozycję podmiotu, a nie przedmiotu prawa męża?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "F",
+        "jewish": "P",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 81, 84, 93; RM s. 149–150; OCL s. 33–34, 54, 86; CZ s. 118–124, 180–181; CUZ s. 262–263; OWC s. 81, 84; CZ s. 124",
+      "wniosek": false,
+      "uwaga": "Tylko przy monogamii kobieta współtworzy trójprawo (OWC 84); należycie rozwinęło się to tylko w łacińskiej (RM 149). Brahmin F: „gdzie żona jest własnością, sama nie może posiadać”, Manu (OWC 81). Jewish P: prawo mojżeszowe czyniło męża właścicielem żony (CZ 118–124), zalążek równouprawnienia u karaimów (CZ 180–181) (teza autora, krytykowana jako antyżydowska). Dla pozostałych autor mówi ogólnie, że etyka naturalna poza Rzymem nie podniosła kobiety (OCL 33–34), bez rozstrzygnięcia per cywilizacja → „?”. Turańska, arabska, chińska F: tylko przy monogamii kobieta współtworzy trójprawo (OWC s. 84), gdzie żona jest własnością, sama nie może posiadać (OWC s. 81). Bramińska: CZ s. 124."
+    },
+    {
+      "id": "TP-06",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Dzieci są własnością ojca (syn nie osiąga pełnoletności ani własności za życia ojca).",
+      "pytanie_do_tekstu": "Czy tekst opisuje władzę ojca nad dziećmi jako własność i brak samodzielności dorosłego syna?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "T",
+        "arab": "P",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 51–53, 77; PD s. 27–28, 31–33; PPL s. 19; CZ s. 357, 361; RM s. 154–155; OCL s. 41–42; CB1 s. 257",
+      "wniosek": false,
+      "uwaga": "Stosunek do potomstwa. OWC 51–53: „na większości globu, poza cywilizacją łacińską” dzieci są dosłownie własnością ojca (Chiny, Indie). Chiny: rolnik/syn bez własności za życia ojca (OWC 77; PD 27–28). Jewish F: w rozproszeniu emancypacja syna spod władzy ojca (CZ 357, 361). Dla turańskiej i arabskiej wynikałoby T z ustroju rodowego (PPL 19), ale autor nie mówi tego wprost → „?”. Turańska T, arabska P: w rodzie dzieci są własnością starosty (PPL s. 19), lud wielożeński nie dokonał emancypacji (PD s. 31–33); arabska wyemancypowała się tylko „na szczytach” (OCL s. 41–42). Bizantyńska F (wniosek, pewność niska): Nowela 118 jako prawo rodziny wyemancypowanej (CB1 s. 257)."
+    },
+    {
+      "id": "TP-07",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Rodzina jest wyemancypowana z rodu (ustrój rodzinowy: pełnoletność syna, własny majątek, testament).",
+      "pytanie_do_tekstu": "Czy w tekście podstawową jednostką jest rodzina (rodzice i dzieci) z własnym majątkiem, a nie ród pod starostą?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "T",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "F",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 7–8, 15; OWC s. 54, 75, 78, 83, 219, 227–228; PD s. 21, 31–33, 142; OCL s. 25, 41–42; CB1 s. 257; CB2 s. 125–126; CZ s. 357–365, 621; PMZ s. 2; RM s. 154–155",
+      "wniosek": false,
+      "uwaga": "Całkowita emancypacja możliwa tylko w monogamii (OWC 83); żaden lud wielożeński jej nie dokonał (PD 31). Byzantine T: Nowela 118 Justyniana = prawo rodziny wyemancypowanej (CB1 257), ale Bazyli II bronił własności rodowej (CB2 125–126). Jewish T: emancypacja dokonała się w rozproszeniu (CZ 357–365). Arab P: dokonała się „na szczytach” i w kulturze maurytańskiej, ale nie objęła wszystkich (OCL 41–42). Chinese F: cywilizacja powstała bez emancypacji (OLH 7–8), przesilenie „dopiero teraz” (RM 154–155). Weto: bez emancypacji rodziny nie ma emancypacji sił duchowych (OWC 227–228) ani personalizmu (PD 142)."
+    },
+    {
+      "id": "TP-08",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Zrzeszenie trwa w ustroju rodowym (cywilizacja „rodowa”).",
+      "pytanie_do_tekstu": "Czy tekst opisuje ród (starostę, wspólnotę rodową, solidarność rodu) jako podstawę życia zbiorowego i państwa?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "T",
+        "arab": "T",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 55–56, 77, 84–85, 219, 234–236; PD s. 27–28; OCL s. 14, 25; CZ s. 357; CB2 s. 125–126",
+      "wniosek": true,
+      "uwaga": "Cztery cywilizacje rodowe: turańska, chińska, bramińska, arabska (OWC 219), w tabeli odwrotnej OWC 234–236 (tabele odtworzone z kontekstu – sprawdzić w skanie). Arab T mimo częściowej emancypacji elit (TP-07). Byzantine F i latin F – wniosek (nie są na liście rodowych). Jewish F: rozproszenie zniszczyło ustrój rodowy (CZ 357)."
+    },
+    {
+      "id": "TP-09",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Własność osobista (zwłaszcza ziemi) jest pełna, dziedziczna i nienaruszalna przez państwo lub władcę.",
+      "pytanie_do_tekstu": "Czy tekst uznaje pełną prywatną własność ziemi przekazywaną w rodzinie, której władza nie może odebrać ani nadawać odwołalnie?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "P",
+        "turanian": "F",
+        "jewish": "P",
+        "brahmin": "?",
+        "arab": "P",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 111–112, 170, 323–325, 338–339; OCL s. 14–16, 124–125, 154–155; PPL s. 22, 39, 115, 133; CZ s. 74–75, 355, 890–891; PLE2 s. 26, 166, 174; RMP s. 10; RM s. 242–243; CB1 s. 153, 197; CB2 s. 125–126, 241; PD s. 27–28; PMZ s. 2; MP s. 227",
+      "wniosek": false,
+      "uwaga": "Latin: monogamia dożywotnia związana z dziedziczną własnością osobistą (PPL 39), komunizmu nie da się pogodzić z katolicyzmem (MP 227) → weto. Byzantine P: kodyfikacje zachowały rzymskie prawo prywatne (OCL 154), ale głowa państwa lekceważy prawo prywatne (OCL 155), koloni przypisani do ziemi (CB1 153, 197). Turanian F: własność nadawana do odwołania (RMP 10; RM 242–243). Jewish P: ziemia „własnością Jehowy” w dziedzicznej używalności (CZ 74–75), w rozproszeniu pełna własność dopuszczalna (CZ 355); PLE2 174: „nie zna stałej własności ziemi” (teza autora, krytykowana jako antyżydowska). Arab P: ziemia należy do Boga, w krajach podbitych tylko dziedziczne użytkowanie przy nadwłasności państwa (PLE2 26). Chinese P: własność prywatna istnieje (PPL 133), ale syn bez własności rolnej (PD 27–28), cesarz właścicielem państwa (PMZ 2). Brahmin: brak wypowiedzi."
+    },
+    {
+      "id": "TP-10",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Władca (głowa państwa) jest zwierzchnim właścicielem ziemi i ludzi; własność poddanych jest jego nadaniem.",
+      "pytanie_do_tekstu": "Czy w tekście własność i wolność poddanych pochodzą z nadania władcy i mogą być przez niego odwołane?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "P",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "RMP s. 10, 12–13; RM s. 242–243; OWC s. 72, 220–221; PMZ s. 2; CUZ s. 138; PLE2 s. 26; CB1 s. 23–24, 133–134; PD s. 86–88",
+      "wniosek": false,
+      "uwaga": "Turańska „dżingischańska filozofia prawa” (RMP 10). Chinese T: cesarstwo jako wielki ród, władca właścicielem państwa (PMZ 2). Arab P: despocja rodowa „typowa u wielożennych Arabów” (OWC 72) i nadwłasność państwa w krajach podbitych (PLE2 26), ale Koran zna tylko prawo prywatne, nie zawiera własności władcy (OWC 194–195). Byzantine F: tu państwo pochłania prawo prywatne, a nie władca je posiada (PD 86–88) – oba monizmy schodzą się jednak w turańszczyźnie (RMP 13). Jewish: ziemia „własnością Jehowy” (CZ 74–75), nie władcy → nie pasuje do stwierdzenia, „?”. Weto dla łacińskiej ujęto w PP-02."
+    },
+    {
+      "id": "TP-11",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Ideałem majątkowym jest majątek nieruchomy (ziemia) trwały w rodzinie, a nie majątek ruchomy i pieniężny.",
+      "pytanie_do_tekstu": "Czy tekst ceni ziemię i dziedziczną siedzibę rodziny ponad kapitał ruchomy i swobodny obrót nieruchomościami?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "F",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 323–325; RM s. 291; CZ s. 622, 625–626, 887–888; PLE2 s. 171–174, 277–278",
+      "wniosek": false,
+      "uwaga": "Cywilizacja łacińska przedkłada ziemię nad majątek ruchomy z przyczyn moralnych (PD 323–325). Jewish F: ideał majątku ruchomego (CZ 622, 625–626) – (teza autora, krytykowana jako antyżydowska). Dla pozostałych brak porównania w lekturach."
+    },
+    {
+      "id": "TP-12",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Ziemią rozporządza wspólnota przez czasowe używalności i periodyczne podziały (typ „miru”), a nie rodzina-właściciel.",
+      "pytanie_do_tekstu": "Czy tekst opisuje gminne użytkowanie ziemi z okresowym podziałem, nieoparte na rodzinie?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "?",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 72–73, 86–88; DR s. 68, 100; OCL s. 124–125; RM s. 146",
+      "wniosek": false,
+      "uwaga": "Mir to czasowe używalności genezy turańskiej, nieoparte na rodzinie (OWC 72–73); w Rosji wprowadzony z powodów fiskalnych (RM 146; DR 68, 100). Komunizmu pierwotnego według autora nie było (OWC 86–88). Latin F: Kościół wprowadził własność osobistą w miejsce rodowej i wspólnotowej (OCL 124–125)."
+    },
+    {
+      "id": "TP-13",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Prawo spadkowe zna testament (swobodne rozporządzenie majątkiem na wypadek śmierci).",
+      "pytanie_do_tekstu": "Czy w tekście właściciel może testamentem rozporządzić majątkiem?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "T",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 54, 91, 123; CB1 s. 43, 111; CB2 s. 81; OCL s. 124–125; DPP s. 130; SDN s. 33",
+      "wniosek": true,
+      "uwaga": "Testament jest zdobyczą emancypacji rodziny; „w ustroju rodowym go nie ma i być nie może” (CB1 111). Stąd wnioski: turańska, bramińska, chińska F (rodowe), arabska P (częściowa emancypacja). Byzantine T: rzymskie prawo prywatne w kodyfikacjach; testament dotarł na Ruś przez traktat z Bizancjum (CB2 81) – wniosek. Jewish: brak wypowiedzi o testamencie."
+    },
+    {
+      "id": "TP-14",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Spadek przypada zstępnym (dzieciom) przed braćmi i rodem (linia rodzinna, nie pokoleniowa).",
+      "pytanie_do_tekstu": "Czy w tekście dzieci zmarłego dziedziczą przed jego braćmi i agnatami?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "T",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 73–74, 94; PD s. 26–27; CB1 s. 257; CB2 s. 208–209; RCS 168:264; CZ s. 105–106, 125, 890–891; PPL s. 196–197",
+      "wniosek": true,
+      "uwaga": "Chinese F: dziedziczenie pokoleniowe, bracia zmarłego przed synem (OWC 94). Turanian F: ślady turańskie w Prawdzie Ruskiej (dziedziczenie przez najmłodszego brata, RCS 168:264) i zasada chanów, że ojciec wyznacza następcę dowolnie (CB2 208–209) – wniosek. Byzantine T: Nowela 118 zniosła pierwszeństwo agnatów (CB1 257). Jewish T: pierworodny dostaje podwójną część (OWC 94; CZ 125). Latin: własność rodzinna, dziedziczenie przez dzieci nie zmienia właściciela (PPL 196–197)."
+    },
+    {
+      "id": "TP-15",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Istnieją dziedziczne nazwiska rodzinne.",
+      "pytanie_do_tekstu": "Czy osoby w tekście noszą dziedziczne nazwiska rodowe/rodzinne, a nie tylko imiona i przydomki?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 91, 123; OLH s. 18; PD s. 148",
+      "wniosek": false,
+      "uwaga": "„Poza cywilizacją łacińską i jej wpływami są tylko imiona i przydomki” (OWC 91). Nazwiska dziedziczne to „wynalazek humanistyczny” (OWC 123) i pomost do historyzmu (OLH 18). Uwaga: wpływ łaciński może dać nazwiska także w innych cywilizacjach – sam ten wskaźnik nie rozstrzyga."
+    },
+    {
+      "id": "TP-16",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Obowiązek posiadania męskiego potomka kształtuje prawo małżeńskie (druga żona, konkubinat, adopcja, rozwód z braku syna).",
+      "pytanie_do_tekstu": "Czy tekst uzasadnia instytucje małżeńskie lub adopcję koniecznością zdobycia syna?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "?",
+        "turanian": "T",
+        "jewish": "P",
+        "brahmin": "T",
+        "arab": "T",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "RM s. 46, 149; OWC s. 82–83; OCL s. 34; PD s. 27–28; CZ s. 118–124",
+      "wniosek": true,
+      "uwaga": "Legalną poligamię obmyślono jako „naprawę losu” dla zdobycia męskiego potomka w Indiach, Chinach, w arabskiej i turańskiej (RM 149). Chiny: adopcje przedłużają ród (PD 27–28; OWC 83). Jewish P: obowiązek syna i bigamia pomocnicza w prawie mojżeszowym (CZ 118–124) – historycznie. Latin F – wniosek z dożywotniej monogamii."
+    },
+    {
+      "id": "TP-17",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Małżeństwo jest aktem sakralnym/publicznym, a nie tylko kontraktem cywilnym między stronami.",
+      "pytanie_do_tekstu": "Czy tekst traktuje zawarcie małżeństwa jako sakrament lub akt publiczny, a nie umowę prywatną?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "T",
+        "turanian": "?",
+        "jewish": "P",
+        "brahmin": "T",
+        "arab": "F",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "CUZ s. 133; PPL s. 115–116; OWC s. 194; CB2 s. 77–80; CUZ s. 132–133; CZ s. 70, 97–98, 118–124; OCL s. 65–66",
+      "wniosek": true,
+      "uwaga": "Chrześcijaństwo sakralizuje tylko małżeństwo (CUZ 133); małżeństwo aktem publicznym, konkubinat sprawą prywatną (PPL 115). Arab F: małżeństwo w islamie kontraktem cywilnym (OWC 194). Byzantine T – wniosek z chrześcijaństwa (doktryna potępiająca powtórne małżeństwa, CB2 77–80). Bramińska T (OWC s. 187–189; OCL s. 65–66), żydowska P: akt religijny z cechami kontraktu, rozwód jednostronny (CZ s. 97–98, 118–124; teza autora, krytykowana jako antyżydowska)."
+    },
+    {
+      "id": "TP-18",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "W zrzeszeniu obowiązuje jedno, jednolite trójprawo (jedna metoda prawa familijnego, majątkowego i spadkowego).",
+      "pytanie_do_tekstu": "Czy w tekście wszyscy członkowie zbiorowości żyją według jednego prawa rodzinnego, majątkowego i spadkowego?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "T",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 69, 108–112; PD s. 45, 167–170; PMZ s. 1–3; OLH s. 8; CZ s. 891",
+      "wniosek": true,
+      "uwaga": "Wynika z definicji: w jednym zrzeszeniu może panować tylko jedna metoda trójprawa (OWC 108–112); jednakowość trójprawa jest pierwszym warunkiem zrzeszenia (PD 45). Wartość T dla każdej czystej cywilizacji; F w tekście oznacza mieszankę (zob. reguły). Stwierdzenie nie odróżnia cywilizacji, służy wykrywaniu mieszanki."
+    },
+    {
+      "id": "TP-19",
+      "wyznacznik": "Trójprawo",
+      "stwierdzenie": "Całe trójprawo wywodzi się z przepisu religijnego (prawa objawionego).",
+      "pytanie_do_tekstu": "Czy tekst uzasadnia normy małżeńskie, majątkowe i spadkowe nakazem religijnym lub księgą świętą?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "CZ s. 67–70; OWC s. 181–182, 187–188, 194–195, 200–201; OCL s. 39–40, 65–66, 74–75, 85; CUZ s. 133",
+      "wniosek": false,
+      "uwaga": "Pięcioksiąg zawiera całe trójprawo (CZ 70); prawo Manu ogarnia całe życie kasty (OWC 187–188). Arab P (półsakralna): Koran zawiera prawo prywatne (OWC 194–195), ale islam przejął zastane trójprawo Arabii, a źródło poligamii jest „świeckie, cywilizacyjne” (OCL 74–75). Latin F: prawo w katolicyzmie nie jest sakralne (OWC 200–201), sakralizuje się tylko małżeństwo (CUZ 133). Turanian i chinese F: areligijne (OCL 39–40; OWC 206)."
+    },
+    {
+      "id": "PP-01",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Prawo publiczne jest odrębne od prywatnego i nie jest jego pochodną ani go nie pochłania (dualizm prawny).",
+      "pytanie_do_tekstu": "Czy tekst rozróżnia sprawy państwa i sprawy prywatne jako dwa porządki prawne o różnych zasadach?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": "obecnosc→wyklucza",
+        "turanian": "obecnosc→wyklucza",
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": "obecnosc→wyklucza"
+      },
+      "zrodlo": "OWC s. 219–223, 228; PD s. 86–89, 159–160, 356; RMP s. 10; PPL s. 39, 52; MP s. 231; CUZ s. 138; PMZ s. 2–3; PLE1 s. 18–19",
+      "wniosek": false,
+      "uwaga": "Odrębne prawo publiczne ma tylko łacińska (OWC 219–223; w OWC bez słów „dualizm/monizm”). „Dogmat cywilizacyjny” i „węgieł” łacińskiej (RMP 10; PPL 52) → weto. Rozbieżność dat: CUZ 138 (1932) przypisuje odrębne prawo publiczne także bizantyńskiej; późniejsze OWC 1935 i PD 1943–46 – tylko łacińskiej; przyjęto późniejsze. Weta „obecność→wyklucza” dla bizantyńskiej, turańskiej i chińskiej to wniosek: ich definicje opierają się na monizmie (PD 86–88), a zrzeszenie nie może należeć do obu szeregów (PD 159–160). Dla arabskiej brak weta: kultura mauretańska z emancypacją społeczeństwa pozostaje w arabskiej (OWC 220–221)."
+    },
+    {
+      "id": "PP-02",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Prawo publiczne jest rozszerzonym prawem prywatnym: władca rządzi państwem jak głowa rodu lub właściciel (monizm prawa prywatnego).",
+      "pytanie_do_tekstu": "Czy tekst opisuje państwo jako majątek/rodzinę władcy, a urzędy i podatki jako jego prywatne uprawnienia?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "P",
+        "arab": "T",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": "brak→wyklucza",
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 86–88; MET s. 4; OWC s. 194–195, 220–221; OCL s. 23–27; RMP s. 10–13; PMZ s. 2; CUZ s. 138; PPL s. 39–40; RM s. 242–243; MP s. 231, 251",
+      "wniosek": false,
+      "uwaga": "PD 86–88: turańska, arabska (Koran), chińska. Brahmin P: PMZ 2 (1930) i MET 4 zaliczają ją do nieodróżniających obu praw, ale PD (późniejsze) jej nie wymienia, a OWC 220 opisuje autonomię kast. Jewish: brak rozstrzygnięcia (CZ 444–445, 683–685 dotyczą wspólnoty bez państwa i Tory jako ideału teokratycznego). Weto turańskie: monizm prywatny to „dżingischańska filozofia prawa” (RMP 10). Weto łacińskie: przy jego obecności państwo i ludność stają się „po turańsku” własnością głowy państwa (RM 243; MP 231, 251 – Polska saska jako odmiana turańskiej)."
+    },
+    {
+      "id": "PP-03",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Państwo pochłania prawo prywatne aż po rodzinę (monizm prawa publicznego).",
+      "pytanie_do_tekstu": "Czy tekst podporządkowuje rodzinę, własność i zrzeszenia regulacji państwowej, tak że prywatne istnieje tylko za zgodą państwa?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": "brak→wyklucza",
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 86–88, 95, 356, 441; OCL s. 25–27, 154–155; OLH s. 15, 19, 27; CB1 s. 135, 188; MP s. 231; RMP s. 10, 12; NOZ s. 135–136; PPL s. 35, 71",
+      "wniosek": true,
+      "uwaga": "Egipt, hellenizm, późny Rzym, Bizancjum, od XVII w. Rosja (PD 86–88, 441); nowoczesna postać: państwo totalne, socjalizm (PD 95; OLH 19). Chinese F mimo „najgłębszego monizmu” (OLH 26) – PD klasyfikuje ją jako monizm prywatny. Weto bizantyńskie – wniosek z definicji (OCL 25–27: przerost prawa publicznego). Weto łacińskie: monizm „przeciwny jest jej i etyce katolickiej” (RMP 10), każdy monizm tłumi naród (PD 356)."
+    },
+    {
+      "id": "PP-04",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Głowa państwa jest jedynym źródłem prawa.",
+      "pytanie_do_tekstu": "Czy tekst wywodzi obowiązywanie prawa wyłącznie z woli panującego?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "P",
+        "arab": "P",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 194–195, 220, 224–226; OCL s. 46–51; CB1 s. 23–24, 134–135, 254–256; CB2 s. 141–142; PLE1 s. 293–294",
+      "wniosek": true,
+      "uwaga": "Turańska wprost (OWC 225; OCL 48). Byzantine P: „quod principi placuit”, orientalna wola władcy, zakaz komentowania Corpus iuris (OCL 48, 50; CB1 254–256) – wniosek. Chinese P: Konfucjusz i zwyczaj, cesarz jako ich interpretator (OCL 49–51). Arab P: źródłem są szkoły (OCL 48–49), ale w państwie „łatanym Koranem” źródłem staje się samowola władcy (OWC 194–195). Brahmin P: sakralizm kastowy i wola maharadży (OWC 220, 224). Weto łacińskie: wola cesarza jako jedyne źródło prawa jest sprzeczna z katolicką zasadą, że każde zrzeszenie rządzi się własnym prawem (CB2 141–142)."
+    },
+    {
+      "id": "PP-05",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Źródłem prawa jest społeczeństwo (stany, samorządy, prawo zwyczajowe), a prawo pisane dostosowuje się do jego przekonań.",
+      "pytanie_do_tekstu": "Czy tekst wskazuje, że prawo powstaje z przekonań i zwyczajów społeczeństwa i jego stanów, a nie z nakazu władzy czy księgi?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 224–226; OCL s. 46–50, 184, 197, 200; PLE2 s. 112; TK s. 186–187",
+      "wniosek": false,
+      "uwaga": "Łacińska: stany i społeczeństwo, „każdy stan sam sobie” (OCL 46–50); prawo publiczne wypływa ze społeczeństwa, nie z dynastii (PLE2 112). Chinese P: źródłem są Konfucjusz i zwyczaj (OCL 49–51) – zwyczaj jest społeczny, ale bez wpływu społeczeństwa na państwo."
+    },
+    {
+      "id": "PP-06",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Źródłem prawa są księgi święte i ich kapłani lub uczeni (rabin, bramini).",
+      "pytanie_do_tekstu": "Czy tekst wywodzi prawo z tekstu objawionego interpretowanego przez stan duchowny/uczony?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 181, 220, 224–226; OCL s. 46–50, 85; CZ s. 169–175, 532–533",
+      "wniosek": false,
+      "uwaga": "Sakralne: księgi i kapłani; żydowska: rabin (po upadku świątyni rabini są uczonymi doradcami prawnymi, nie kapłanami, OWC 181); bramińska: bramini/sakralizm kastowy. Arab P: Koran, ale źródłem prawa jest nauka szkół (PP-07) – półsakralność. Chinese F: system Konfucjusza nie jest księgą objawioną (areligijna)."
+    },
+    {
+      "id": "PP-07",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Źródłem prawa jest nauka szkół prawniczych (uczeni-juryści interpretujący tekst normatywny).",
+      "pytanie_do_tekstu": "Czy tekst przypisuje tworzenie prawa szkołom i uczonym prawnikom?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "P",
+        "brahmin": "F",
+        "arab": "T",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 195, 225; OCL s. 40–41, 48–49; CZ s. 169–170, 175",
+      "wniosek": false,
+      "uwaga": "Arabska: „cywilizacja naukowa”, źródłem prawa nauka i szkoły prawnicze (OCL 48–49; OWC 225). Jewish P: orzeczenia uczonych zyskały pierwszeństwo przed literą Tory (CZ 169–170, 175). Latin F mimo rzymskiej nauki prawa (CB1 149) – źródłem jest społeczeństwo."
+    },
+    {
+      "id": "PP-08",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Prawo jest sakralne: wynika z nakazu religijnego i obejmuje wszystkie kategorie życia („dogmatyka przedłużona na sprawy niereligijne”). Wartość P = półsakralność.",
+      "pytanie_do_tekstu": "Czy w tekście przepisy religijne regulują także gospodarkę, higienę, państwo i codzienność, bez wyodrębnionej sfery świeckiej?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": "brak→wyklucza",
+        "brahmin": "brak→wyklucza",
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 179, 181–182, 187–189, 200–201, 208–209, 219, 239; CZ s. 67–68; OCL s. 21, 65–66, 85; PD s. 47–48, 212–213; CUZ s. 132–133; OLH s. 10",
+      "wniosek": false,
+      "uwaga": "Na pewno sakralne: żydowska i bramińska; arabska „półsakralna” (OWC 208) – P oznacza tu osobną wartość „półsakralna”, nie „częściowo nie wiadomo”. Zupełnie sakralny islam tylko u Mozabitów (OWC 196). Weta: żydowska „została sobą” mimo zmiany trójprawa dzięki sakralności (OWC 239); bramińska trwa, dopóki kasty i awatary (OWC 239), religia i cywilizacja są w niej jednym (OCL 65–66). Łacińska nie jest sakralna, prawo w katolicyzmie nie jest sakralne (CZ 67; OWC 200–201) → obecność wyklucza. Byzantine F mimo skłonności do sakralizacji polityki (CB1 224, 226)."
+    },
+    {
+      "id": "PP-09",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Cywilizacja jest areligijna (prawo i porządek publiczny nie opierają się na religii).",
+      "pytanie_do_tekstu": "Czy tekst przedstawia ład zbiorowy jako niezależny od religii (religia obojętna lub narzędziem władzy)?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 25; OWC s. 206; PD s. 240; OCL s. 39–40, 64, 76–78; PAC s. 50",
+      "wniosek": false,
+      "uwaga": "Chinese T (OLH 25; OWC 206; PD 240). Turanian T wg OCL 39–40 (Temudżin areligijny, tolerancja jako narzędzie władzy, OCL 76–78), ale OLH 25 wymienia jako areligijne tylko chińską i bułgarską kulturę w bizantyńskiej. Byzantine F (wyjątek: kultura bułgarska). Uwaga: OCL 64 twierdzi zarazem, że „nie było cywilizacji areligijnej” – niespójność w obrębie OCL."
+    },
+    {
+      "id": "PP-10",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Przepisów prawa nie wolno znosić ani zmieniać; mogą jedynie przestać obowiązywać (niezmienność prawa).",
+      "pytanie_do_tekstu": "Czy tekst uznaje prawo za dane raz na zawsze, a jego zmianę za niedopuszczalną?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "?",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "CZ s. 67–68, 445–446, 532–533, 572–573; OCL s. 90–91; CB1 s. 254–256; OWC s. 208–209, 228",
+      "wniosek": true,
+      "uwaga": "Jewish T: Talmudu nie można znieść, przepisy mogą tylko przestać obowiązywać (CZ 532–533, 572–573). Brahmin T – wniosek z ogólnej cechy cywilizacji sakralnych (normy dane raz na zawsze, CZ 67–68; petryfikacja OWC 208–209). Byzantine P: zakaz komentowania Corpus iuris to pojęcie „czysto orientalne” (CB1 254–256). Latin F: średniowieczna państwowość chrześcijańska mogła się zmieniać (CZ 445–446); tylko niesakralne dopuszczają wątpliwość (OWC 228)."
+    },
+    {
+      "id": "PP-11",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Prawo jest aposterioryczne: sankcjonuje istniejące przekonania etyczne i wyrasta z doświadczenia, a nie narzuca gotowego planu.",
+      "pytanie_do_tekstu": "Czy w tekście prawo powstaje ewolucyjnie z praktyki i obyczaju, zamiast być wywiedzione z założeń i narzucone?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "?",
+        "jewish": "P",
+        "brahmin": "F",
+        "arab": "P",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 72, 103–104, 224, 242; OCL s. 29–30, 47, 49, 156–157, 198; CZ s. 67–68, 74–81, 382; PD s. 140, 144–148, 155; RM s. 388–389",
+      "wniosek": true,
+      "uwaga": "Latin: aposterioryzm w szeregu personalistycznym (PD 140, 148). Byzantine F: Bizancjum wprowadziło aprioryczne uzasadnienie despocji (OCL 156–157). Jewish P: wg OCL 47 familijne aposterioryczne, publiczne i majątkowe aprioryczne; późniejsze CZ (1943) nazywa prawo mojżeszowe prototypem prawa apriorycznego, a aprioryzm nieodłącznym od sakralności (CZ 67–68, 74–81) (teza autora, krytykowana jako antyżydowska). Brahmin F – wniosek z CZ 67–68. Arab P: abstrakt prawny na dworze kalifów „otwiera drogę” do aprioryzmu (OCL 49); despocja rodowa jako przykład prawa apriorycznego (OWC 103–104, 72). Chinese P: Japończycy (kultura chińska) mają prawo aposterioryczne (OWC 224), ale Konfucjusz – „największy mechanik” – chciał cnoty nakazem władzy (PD 155). Turanian: brak wypowiedzi; z szeregu gromadności (PD 148) wynikałoby F."
+    },
+    {
+      "id": "PP-12",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Społeczeństwo (stany, kasty, rody, gminy) ma autonomię wobec państwa w swoich sprawach wewnętrznych.",
+      "pytanie_do_tekstu": "Czy tekst opisuje grupy społeczne rządzące się własnym prawem bez ingerencji państwa?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "F",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 198, 220–224, 227, 237; OCL s. 25–27, 175–178, 184; OLH s. 27; CZ s. 444–445, 678–679, 685–686; CB2 s. 49–51",
+      "wniosek": false,
+      "uwaga": "Chinese T: społeczeństwo autonomiczne, ale bez wpływu na państwo (OWC 221, 227). Brahmin T: państwo nie ma głosu w sprawach kastowych (OWC 220, 224). Byzantine F: społeczeństwo istnieje tylko pod kontrolą biurokracji (OCL 25–27). Turanian F: społeczeństwo prawnie nie istnieje (OCL 175–178). Arab F: społeczeństwo bez samodzielności, z wyjątkiem kultury mauretańskiej (OWC 220–221). Jewish T: wspólnoty teokratyczne jako „państwo w państwie” (CZ 685–686) (teza autora, krytykowana jako antyżydowska). Zastrzeżenie: według autora islam arabski nie naruszał struktur społecznych ani samorządu ludów podbitych (CB2 s. 49–51)."
+    },
+    {
+      "id": "PP-13",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Społeczeństwo ma wpływ na państwo: siła społeczna przechodzi w polityczną, a państwo opiera się na społeczeństwie.",
+      "pytanie_do_tekstu": "Czy w tekście zbiorowość współdecyduje o władzy i prawie publicznym (stany, sejmy, kontrola rządu)?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 27; PD s. 116–118, 277, 332–334; PMZ s. 2–3; OWC s. 220–221, 227; PLE2 s. 112",
+      "wniosek": false,
+      "uwaga": "Łacińska: siła społeczna przechodzi w polityczną; bizantyńska tworzy siłę polityczną bezpośrednio (OLH 27; PD 116–118). PMZ 3: państwo albo opiera się na społeczeństwie, albo jest mu narzucone. Arab F z wyjątkiem późnych państw mauretańskich (PMZ 2). Jewish: brak własnego państwa w opisie autora → „?”."
+    },
+    {
+      "id": "PP-14",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Istnieje legalna opozycja i prawo oporu wobec władzy w imię prawa lub sił duchowych.",
+      "pytanie_do_tekstu": "Czy tekst uznaje prawo poddanych do sprzeciwu wobec władzy (np. wypowiedzenie posłuszeństwa) za legalne?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 203, 227–228; PD s. 54, 269, 277, 332; OCL s. 160; OCL s. 55, 154",
+      "wniosek": true,
+      "uwaga": "Opozycja legalna możliwa tylko po emancypacji sił duchowych (OWC 228), a ta jest tylko w łacińskiej (OWC 227–228) – stąd F dla pozostałych jako wniosek. W Moskwie opozycja jest grzechem (PD 54); statolatria późnego Rzymu nie dopuszczała opozycji (PD 269). PD s. 54 do sprawdzenia w skanie; podstawa bizantyńskiego F: opozycja „nie może być legalna” (OCL s. 154), sprzeciw w imię sił duchowych „niedopuszczalny w bizantynizmie” (OCL s. 55)."
+    },
+    {
+      "id": "PP-15",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Prawo prywatne ma własne źródła, niezależne od władzy: władca nie może czynić od niego wyjątków ani nim rozporządzać.",
+      "pytanie_do_tekstu": "Czy w tekście władca jest związany prawem prywatnym (małżeńskim, majątkowym) tak samo jak poddani?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "P",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "CB1 s. 112, 119, 134–135, 188; PD s. 87–88, 268; OCL s. 154–155; RMP s. 10, 12; OWC s. 194–195; PMZ s. 2",
+      "wniosek": true,
+      "uwaga": "Rzym: lud czynił wyjątki dla prawa publicznego, nie władca dla prywatnego; nawet Cezar nie mógł poślubić Kleopatry (CB1 134–135; PD 87–88). Byzantine P: kodyfikacje zachowały rzymskie prawo prywatne, ale głowa państwa je lekceważy (OCL 154–155). Arab P: Koran jako prawo prywatne jest od władcy niezależny, ale w praktyce rządzi samowola władcy (OWC 194–195). Turańska i chińska F: władca właścicielem (RMP 10; PMZ 2)."
+    },
+    {
+      "id": "PP-16",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Źródłem prawa jest etyka (prawo nadaje sankcję przymusu normom etycznym), a nie wola władcy ani przepis rytualny.",
+      "pytanie_do_tekstu": "Czy tekst uzasadnia prawo przekonaniami moralnymi zbiorowości?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "?",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 103, 188–189, 224–227; PD s. 86; OCL s. 28–30, 85; OLH s. 46, 48; CZ s. 67; PAC s. 50; RM s. 159–164",
+      "wniosek": true,
+      "uwaga": "U Rzymian i Japończyków źródłem prawa była etyka (OWC 224); w łacińskiej Kościół wyprowadzał normy z etyki (OCL 85). Chinese P: Japonia (kultura chińska) tak, ale w Chinach o dobru i złu rozstrzygała władza (PAC 50; RM 159–162). Brahmin F: rytualizm rozdzielony od moralności (OWC 188–189). Jewish F: obowiązek wynika z przepisu religijnego (CZ 67) – wniosek. Turańska F: życie publiczne bezetyczne. Byzantine F: moralność podporządkowana sile (OWC 198)."
+    },
+    {
+      "id": "PP-17",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Prawo publiczne opiera się na stałym prawie wojennym: ustrój obozowy, organizacja społeczna wyłącznie wojskowa („ludy-pułki”).",
+      "pytanie_do_tekstu": "Czy tekst opisuje zbiorowość zorganizowaną jak armia, z wodzem jako panem życia i mienia?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": "brak→wyklucza",
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 220, 237; PD s. 29–30, 86–87; OCL s. 24, 175–178; PPL s. 5, 47–50; CUZ s. 135",
+      "wniosek": false,
+      "uwaga": "Definicyjna cecha turańskiej (OWC 220, 237; PPL 47–50 – trwa tylko, póki zdobywa) → weto. Pozostałe F według charakterystyk OWC 237. Oceny turańskiej są krytykowane jako stereotyp ludów Azji, Turków i Rosjan."
+    },
+    {
+      "id": "PP-18",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Autonomia kast: państwo nie ma głosu w sprawach kastowych, a społeczeństwo nie ma głosu w państwie.",
+      "pytanie_do_tekstu": "Czy tekst opisuje dziedziczne, sakralnie ustalone grupy rządzące się własnym prawem obok despotycznego państwa?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "T",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": "brak→wyklucza",
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 220, 224, 237, 239; OCL s. 21, 23, 65–66; PD s. 48, 50–51, 88; CB1 s. 184–185; PMZ s. 2",
+      "wniosek": false,
+      "uwaga": "Bramińska trwa, dopóki są kasty i doktryna awatarów (OWC 239) → weto. Byzantine F: Bizancjum zna przymusowe dziedziczenie zawodów („kasty”, PD 88; CB1 184–185), ale narzucone przez państwo, nie autonomiczne."
+    },
+    {
+      "id": "PP-19",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Prawo publiczne wywodzi się z prywatnego prawa religijnego (księga zawiera tylko prawo prywatne, np. podatki ujęte jako jałmużna).",
+      "pytanie_do_tekstu": "Czy tekst wyprowadza urządzenia państwa z norm religijnych prawa prywatnego?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "?",
+        "arab": "T",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 194–195, 220–221; OLH s. 27; PD s. 86–87; OCL s. 24; PPL s. 39–40; PAC s. 50; CZ s. 70",
+      "wniosek": false,
+      "uwaga": "Arabska: prawo publiczne z prywatnego prawa Koranu; Koran zna tylko prawo prywatne, podatki jako jałmużna (OWC 194–195; PPL 39–40; PAC 50). Jewish F: Pięcioksiąg zawiera też stosunek do władzy i państwo (CZ 70; OWC 181–182). Brahmin: brak rozstrzygnięcia."
+    },
+    {
+      "id": "PP-20",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Następcę władzy (głowy państwa lub rodu) wyznacza dowolnie poprzednik, niezależnie od reguł dziedziczenia i od zgody społeczeństwa.",
+      "pytanie_do_tekstu": "Czy tekst opisuje wyznaczanie następcy wolą władcy?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "?",
+        "turanian": "T",
+        "jewish": "P",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "CB2 s. 208–209, 292; NOZ s. 132–133; DR s. 43–44; CZ s. 107, 956",
+      "wniosek": false,
+      "uwaga": "Iwan III: „ojciec wyznacza następcę dowolnie, jak u chanów” (CB2 s. 208–209), powtórzone przez Piotra I (CB2 s. 292); prawo dynastyczne pozwalające władcy wyznaczać następcę autor uważa za turańskie (NOZ s. 132–133). Żydowska P: teza autora (CZ s. 107, 956), krytykowana jako antyżydowska."
+    },
+    {
+      "id": "PP-21",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Karanie należy do sądów publicznych; zemsta rodowa (msta) jest zniesiona.",
+      "pytanie_do_tekstu": "Czy tekst uznaje wymiar sprawiedliwości za sprawę sądów, a nie rodu lub pokrzywdzonego?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 33–34; CZ s. 128; CUZ s. 264–265; OCL s. 42–43",
+      "wniosek": false,
+      "uwaga": "Po emancypacji rodziny „kurczy się msta, a karanie przechodzi do sądów państwowych” (PD s. 33–34); „rozwój prawa publicznego zaczyna się od zniesienia msty” (CUZ s. 264–265). Chińska F: msta w postaci samobójstwa pokrzywdzonego (OCL s. 42–43). Jeden z czterech postulatów (SD-17). Pomocne przy PP-01."
+    },
+    {
+      "id": "PP-22",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Ustawodawstwo jest skąpe i wyrasta z prawa zwyczajowego; nie dąży do przewidzenia wszystkiego przepisem.",
+      "pytanie_do_tekstu": "Czy tekst chce regulować wszystko ustawą, czy zostawia sprawy zwyczajowi i społeczeństwu?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "F",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OCL s. 200–204; NOZ s. 182–183; CZ s. 401–404; ELP s. 5; PPL s. 86–87",
+      "wniosek": false,
+      "uwaga": "Elephantiasis prawodawcza obca łacińskiej (OCL s. 200); „im więcej praw, tym mniej prawości” (OCL s. 201–202). Wiąże się z biurokracją i aprioryzmem (NOZ s. 182–183). Żydowska F: teza autora (OCL s. 202–204; CZ s. 401–404), krytykowana jako antyżydowska."
+    },
+    {
+      "id": "PP-23",
+      "wyznacznik": "Prawo publiczne i prywatne",
+      "stwierdzenie": "Obcy (niewyznawca, nieczłonek rodu) jest poza prawem albo poza prawem publicznym.",
+      "pytanie_do_tekstu": "Czy tekst odmawia obcym lub innowiercom ochrony prawa?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OCL s. 35; PPL s. 20; RM s. 197–198",
+      "wniosek": true,
+      "uwaga": "W ustroju rodowym obcy jest poza prawem, dopóki nie zostanie gościem (OCL s. 35); z prawa gościnności wyrosły adopcja i indygenat (PPL s. 20). Bizantyńska P: wykluczała niewyznawców z prawa publicznego (RM s. 197–198). Łacińska F jako wniosek."
+    },
+    {
+      "id": "QX-01",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Zrzeszenie uprawia wszystkie pięć kategorii bytu (zdrowie, dobrobyt, dobro, prawda, piękno); żadnej nie pomija (cywilizacja pełna, nie defektowna).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst traktuje każdą z pięciu kategorii jako dziedzinę wymagającą starań, czy którąś pomija lub lekceważy.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "P",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "P",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "MET s. 4; OWC s. 101–102, 182, 186, 189; OCL s. 61–62, 141; OLH s. 8–9; PD s. 39, 105–108, 110, 245; CZ s. 92, 156",
+      "wniosek": false,
+      "uwaga": "Defektowność nie zmienia rodzaju (M12). byzantine P: okrojone piękno, zdrowie wyłączone z etyki (OLH s. 8–9; RM s. 267–268). turanian F: nie zna prawdy przyrodzonej, bez nauki i literatury (OCL s. 141; PD s. 99, 105). jewish F: „defektowna” w Prawdzie i Pięknie (OWC s. 182, 186; CZ s. 92, 156) (teza autora, krytykowana jako antyżydowska). brahmin F: nie zna Dobra ani nauki (OWC s. 189). arab P: zakaz rzeźby i brak nauki (PD s. 110), choć wcześniej „naukowa” (OWC s. 195). chinese P: pogarda strony cielesnej (OLH s. 8–9; PD s. 39), sztuka i nauka utylitarne (PD s. 245–246). Oceny wobec ludów Azji krytykowane jako europocentryczne."
+    },
+    {
+      "id": "QX-02",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Etyka (dobro moralne) ma hegemonię nad pozostałymi kategoriami: w kolizji rozstrzyga dobro, a nie pożytek, zdrowie, wiedza czy piękno.",
+      "pytanie_do_tekstu": "Sprawdź, czy przy konflikcie np. zysku, skuteczności lub wiedzy z moralnością tekst każe ustąpić moralności.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 8, 49; OWC s. 99; PD s. 63–64, 66, 125, 164, 329, 389; OCL s. 86–87; PPL s. 21; RM s. 112; OWC s. 189; PAC s. 50",
+      "wniosek": false,
+      "uwaga": "latin T: etyka „kategorią panującą” (PD s. 329, 389). byzantine F: prawosławie to „dogmatyka bez etyki” (PD s. 66). brahmin F: nie zna Dobra, religia nie rodzi etyki (OWC s. 189; RM s. 163–164). chinese F: o dobru i złu rozstrzygała władza (PAC s. 50). turanian/jewish/arab: brak wyraźnej wypowiedzi; w sakralnych wszystkie kategorie obejmuje prawo religijne, nie etyka (zob. QX-03). Odrzucenie hegemonii etyki prowadzi do acywilizacji (OLH s. 49)."
+    },
+    {
+      "id": "QX-03",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Wszystkie kategorie bytu (łącznie z higieną, gospodarką, państwem) obejmuje prawo sakralne (religia rozciągnięta na sprawy niereligijne).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst wywodzi normy higieny, gospodarki, rodziny i państwa z przepisu religijnego.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": "brak→wyklucza",
+        "brahmin": "brak→wyklucza",
+        "arab": null,
+        "chinese": "obecnosc→wyklucza"
+      },
+      "zrodlo": "OWC s. 179, 181–182, 187–189, 200–201, 206, 208–209; CZ s. 67–68; OCL s. 39–40, 64–66, 85; OLH s. 10, 25",
+      "wniosek": false,
+      "uwaga": "Definicja sakralności (OWC s. 179; CZ s. 67–68). arab P: „półsakralna” (OWC s. 208, decyzja Pawła). latin F: prawo w katolicyzmie nie jest sakralne (OWC s. 200–201; OCL s. 85). chinese F: areligijna (OLH s. 25). turanian F: w OCL s. 39–40 areligijna. byzantine F: religia uniwersalna, nie sakralna; Cerkiew narzędziem państwa (OCL s. 25–27)."
+    },
+    {
+      "id": "QX-04",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Kategorie duchowe idą przed cielesnymi, ale ciało (zdrowie, dobrobyt, piękno cielesne) nie jest pogardzane.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst ceni ducha wyżej, a zarazem nie traktuje ciała i potrzeb materialnych jako przeszkody czy zła.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 99–100; PD s. 38–39; OLH s. 8–9, 25–26; RM s. 112–113, 314–315; OCL s. 157–158",
+      "wniosek": false,
+      "uwaga": "byzantine F: zaniedbanie ciała jako warunek świętości (PD s. 38; RM s. 314–315). brahmin F i chinese F: „pogarda dla strony cielesnej” (PD s. 39, najnowsze; też OLH s. 8–9, 25–26). Rozbieżność: OWC s. 100 (1935) przypisuje Chinom lekceważenie ducha, a OWC s. 189 bramińskiej opanowanie kategorii cielesnych; wg decyzji Pawła wygrywa PD. Oceny wobec Azji krytykowane jako europocentryczne."
+    },
+    {
+      "id": "QX-05",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Dbałość o zdrowie jest obowiązkiem etycznym i publicznym, a lecznictwo opiera się na nauce (medycyna, sekcja zwłok).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst traktuje zdrowie jako obowiązek moralny i zadanie publiczne, oparte na wiedzy, a nie na rytuale.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 37–38, 320; PPL s. 113–114; RM s. 247, 249, 267–268; OLH s. 25–26; CZ s. 91–92",
+      "wniosek": false,
+      "uwaga": "Koneczny wprost: „tylko cywilizacja łacińska uczyniła zdrowie obowiązkiem publicznym” (PD s. 320), stąd F dla pozostałych. byzantine F dodatkowo wprost: wyłączyła zdrowie z etyki (PPL s. 113; RM s. 267–268). brahmin: „obojętność na zdrowie” (OLH s. 25–26). jewish: higiena sakralna istnieje (zob. QX-06), ale naganę króla Asy autor czyta jako zamknięcie drogi medycynie (CZ s. 91–92) (teza autora, krytykowana jako antyżydowska)."
+    },
+    {
+      "id": "QX-06",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Higiena (czystość, pokarmy, choroby) jest regulowana przepisem religijnym (higiena sakralna).",
+      "pytanie_do_tekstu": "Sprawdź, czy normy higieny i pożywienia mają w tekście uzasadnienie rytualne, a nie medyczne.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "?",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 181–182; CZ s. 89–90; OCL s. 65–66",
+      "wniosek": false,
+      "uwaga": "Autor zestawia żydowskie przepisy o nieczystości, trądzie i pokarmach z bramińskimi jako „sakralną higienę” (CZ s. 89–90). latin F i chinese F wynikają z niesakralności/areligijności (QX-03). byzantine F: zdrowie wyłączone z etyki, nie objęte przepisem sakralnym. turanian/arab: brak danych w lekturach."
+    },
+    {
+      "id": "QX-07",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Życie ludzkie słabych jest chronione: etyka nie dopuszcza dzieciobójstwa (porzucania niemowląt), eugeniki (sterylizacji) ani zabijania chorych (eutanazji). Według etyki katolickiej także aborcji.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst dopuszcza lub usprawiedliwia zabijanie niemowląt, chorych albo „hodowlę człowieka”.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "Etyka katolicka (KKK 2270–2279: aborcja, eutanazja; grzech ciężki); RM s. 13, 21, 28; PPL s. 110; PD s. 331; CZ s. 922–923; MP s. 105",
+      "wniosek": false,
+      "uwaga": "WETO WEDŁUG ETYKI KATOLICKIEJ (KKK 2270–2279; grzech ciężki): dopuszczenie aborcji, eutanazji lub eugeniki wyklucza czystą łacińską. W przeczytanych dziełach Koneczny nie pisze o aborcji (przeszukano notatki); weto opiera się na etyce łacińskiej wg niego (PPL s. 110; PD s. 331; CZ s. 922–923). Dzieciobójstwo „bywało dozwolone” w cywilizacji bramińskiej i chińskiej (RM s. 21; porzucanie niemowląt w Chinach wg Hedina, RM s. 28; „etyka koślawa”, RM s. 13), uogólnienia krytykowane jako stereotyp. latin T: etyka łacińska nie wyznacza granic miłosierdziu wobec nieuleczalnie chorych (PPL s. 110; PD s. 331). Hitlerowską politykę rozrodczą, sterylizację i mordowanie chorych psychicznie autor nazywa „zdziczeniem” (CZ s. 922–923; MP s. 105) i wiąże z mechanizmem III Rzeszy, nie z żadną z siedmiu wprost. Porównanie z prawem ST w MP s. 105 to teza krytykowana jako antyżydowska."
+    },
+    {
+      "id": "QX-08",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Dążenie do dobrobytu jest obowiązkiem moralnym, a dobrobyt płynie z własnej produkcji i pokoju (nie z łupów, zbytku dworu ani wyzysku).",
+      "pytanie_do_tekstu": "Sprawdź, skąd według tekstu pochodzi zamożność i czy jej uczciwe pomnażanie jest obowiązkiem.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "P",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 8; OWC s. 100; PD s. 38–39, 189–190, 320–323; PPL s. 132–133; RM s. 37, 186, 269; CB1 s. 243–245; CB2 s. 51, 127–128",
+      "wniosek": false,
+      "uwaga": "turanian F i byzantine F: dobrobyt z łupów i zbytku dworu, stolica-pijawka (PD s. 320–323; CB1 s. 243–245). brahmin F: wiara w nieosobowe bóstwo rodzi bierność, wzgardę rękodzieła i nędzę (RM s. 186, za Baudrillartem). arab P: dobrobyt Bagdadu i Kordowy „pożyczony” od okoliczności (PD s. 189–190), choć handel kwitł w całym kalifacie (CB2 s. 51). jewish/chinese: brak jasnej wypowiedzi o tej osi."
+    },
+    {
+      "id": "QX-09",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Praca fizyczna jest szanowana; praca umysłowa i fizyczna nie tworzą dwóch wrogich światów.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst gardzi pracą ręczną albo przypisuje ją niższym warstwom jako poniżającą.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "RM s. 65–66; OLH s. 28; OCL s. 86; PD s. 65",
+      "wniosek": false,
+      "uwaga": "Generale „stosunek do pracy”. Koneczny wprost: chińska, bramińska, arabska i turańska rozdzielają pracę umysłową i fizyczną w dwa wrogie światy (RM s. 65–66). latin T: szacunek dla pracy fizycznej (OLH s. 28; OCL s. 86) i uświęcenie każdej pracy (PD s. 65). byzantine i jewish: brak wypowiedzi wprost."
+    },
+    {
+      "id": "QX-10",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Prawda przyrodzona (nauka) jest ceniona jako abstrakt, dla niej samej, a nie tylko dla użytku albo w granicach przepisu religijnego.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst uznaje bezinteresowne badanie prawdy za wartość, czy podporządkowuje naukę pożytkowi, władzy albo Zakonowi.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 104–108, 110, 245–246, 327–328; OCL s. 58, 141; OWC s. 189, 195; PAC s. 67–68; CZ s. 67, 147; CB2 s. 51–53, 96",
+      "wniosek": false,
+      "uwaga": "Koneczny wprost: tylko łacińska ceni Prawdę przyrodzoną; bramińska zna tylko nadprzyrodzoną, Żydzi i Turańczycy „żadnej” (PD s. 107–108) (teza autora, krytykowana jako antyżydowska); Chiny i Bizancjum cenią tylko użyteczność (PD s. 245–246). arab F według PD (s. 105–106, 110: brak nauki, zastój), choć wcześniej OWC s. 195 i OCL s. 40–41 nazywały ją „naukową”; przyjęto późniejsze PD (decyzja Pawła). Oceny wobec Azji i islamu krytykowane jako stereotypy."
+    },
+    {
+      "id": "QX-11",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Prawda nadprzyrodzona (religia objawiona) jest uznana i stanowi część kategorii Prawdy.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst uznaje prawdy religijne za prawdę (a nie tylko obyczaj albo narzędzie władzy).",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "T",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 18–19, 107–108; OCL s. 63, 67; OLH s. 8–9, 25; MP s. 152–153; OCL s. 39–40",
+      "wniosek": false,
+      "uwaga": "brahmin T: zna wyłącznie prawdę nadprzyrodzoną (przerost, OLH s. 8–9; PD s. 107–108). chinese F: areligijna (OLH s. 25). turanian F: areligijna (OCL s. 39–40) i „żadnej” prawdy (PD s. 107–108). jewish: PD s. 107–108 przypisuje „żadną” prawdę, co jest tezą krytykowaną jako antyżydowska i sprzeczną z opisem religii objawionej, stąd ?. byzantine/arab: religia jest, ale Koneczny nie mówi o tej kategorii wprost."
+    },
+    {
+      "id": "QX-12",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Piękno jest rozwinięte jako samodzielna kategoria we wszystkich sztukach, a piękno fizyczne jest szatą piękna duchowego.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst ceni sztukę dla piękna (nie tylko dla użytku, bogactwa lub kultu) i nie zakazuje całych dziedzin sztuki.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "P",
+        "turanian": "F",
+        "jewish": "P",
+        "brahmin": "P",
+        "arab": "P",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 8–9; PD s. 99, 110, 245, 327; RM s. 309–318; CB2 s. 151–153; OWC s. 84, 189; OCL s. 141, 160; CZ s. 92, 156, 320–321",
+      "wniosek": false,
+      "uwaga": "latin T: tylko w niej zakwitły wszystkie sztuki (PD s. 327; RM s. 317–318). byzantine P: piękno okrojone, hieratyczne, brzydota ciała dla piękna duchowego (OLH s. 8–9; PD s. 245; CB2 s. 151–153). turanian F: sztuka utylitarna, literatury „żadnej” (PD s. 99, 245). jewish P: zakaz rzeźby, brak malarstwa, „zaniedbanie piękna” (OCL s. 141; CZ s. 92, 156) (teza autora, krytykowana jako antyżydowska), ale wysoko oceniona poezja hebrajska (CZ s. 320–321). brahmin P: sztuka świątynna (OWC s. 189). arab P: zakaz rzeźby (PD s. 110). chinese P: sztuka w pętach rozsądku, utylitarna (PD s. 245; RM s. 309–313)."
+    },
+    {
+      "id": "QX-13",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Między działami quincunxa panuje współmierność: wszystkie kategorie uprawia się jedną metodą, mogą się różnić, ale sobie nie przeczą.",
+      "pytanie_do_tekstu": "Sprawdź, czy normy z różnych dziedzin (np. gospodarka a etyka, sztuka a religia) wynikają z tej samej metody, czy sobie przeczą.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "T",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": "brak→wyklucza",
+        "turanian": "brak→wyklucza",
+        "jewish": "brak→wyklucza",
+        "brahmin": "brak→wyklucza",
+        "arab": "brak→wyklucza",
+        "chinese": "brak→wyklucza"
+      },
+      "zrodlo": "OLH s. 8, 50; OWC s. 108–112, 242; PD s. 162, 165, 184, 186, 259, 317–318; OCL s. 61, 141–142; RM s. 202–203, 282",
+      "wniosek": true,
+      "uwaga": "Wymóg definicyjny każdej żywej cywilizacji, więc T wszędzie jest wnioskiem z definicji („nie można być cywilizowanym na dwa sposoby”, PD s. 186). Cywilizacje defektowne są według autora „ściślejsze” (PD s. 317–318). Wartość F w analizowanym tekście oznacza mieszankę, a nie którąkolwiek z siedmiu. Według OCL s. 61 chodzi o jedną metodę, a nie o równy rozwój (zob. QX-14). Czynnik niewspółmierny liczy się w iloczynie jako ujemny (PD s. 184)."
+    },
+    {
+      "id": "QX-14",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Kategorie rozwijają się równocześnie i harmonijnie; żadna nie ma przerostu kosztem pozostałych.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst rozwija jedną dziedzinę (np. wojsko, rytuał, zysk) kosztem pozostałych.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 39–40, 316–317; OWC s. 101–102; OCL s. 61–62, 141; RM s. 101, 111; OLH s. 8–9",
+      "wniosek": true,
+      "uwaga": "PD s. 39–40 (najnowsze): nierównomierność daje zastój (prawo dziejowe). OCL s. 61 (wcześniej) mówi, że chodzi o jedną metodę, nie o równy rozwój; wg Pawła przyjęto PD, ale wymaganie „równych wartości” nie ma oparcia (metoda.md pkt 6.9). Wartości dla sześciu cywilizacji wyprowadzono z ich jednostronności (QX-01, QX-04, QX-12): przerost prawdy nadprzyrodzonej (bramińska), organizacji wojennej (turańska) itd. Cywilizacja z mniejszą liczbą kategorii rozwiniętych w pełni może mieć większy iloczyn (PD s. 316–317)."
+    },
+    {
+      "id": "QX-15",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Metoda stawia najwięcej wymagań moralnych: najwięcej obowiązków (także w życiu publicznym i wobec samego siebie), a obowiązki rosną wraz ze stanem i rozwojem.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst mnoży obowiązki i wymagania wobec ludzi (zwłaszcza wyżej postawionych), czy je zmniejsza lub zwalnia z nich.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "RM s. 46–48, 78–79; PD s. 64–65, 114, 130, 313–314, 329–330; OLH s. 44",
+      "wniosek": false,
+      "uwaga": "M58: przy kolizji metod wyżej stoi ta o większych wymaganiach, nie bogatsza ani technicznie sprawniejsza. Koneczny wprost: łacińska „najbardziej wymagająca” (RM s. 78–79), więc pozostałe F w tym porównaniu. Przykłady: bramińska ma obowiązków tym mniej, im wyższy stan, i pozwala je porzucić (RM s. 46–47); w Chinach świętym trzeba się urodzić, a w Bizancjum doskonalenie zostawiono mnichom (PD s. 64–65); niższość jest łatwiejsza (PD s. 313–314). Ocena wartościująca autora (łacińska wyższa) do podania z zastrzeżeniem (M56)."
+    },
+    {
+      "id": "QX-16",
+      "wyznacznik": "Quincunx",
+      "stwierdzenie": "Zrzeszenie przejmuje od innej cywilizacji technikę i dobrobyt bez jej wymagań etycznych (łatwizna).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst chce obcej techniki i zamożności, a odrzuca lub pomija obowiązki, które je w źródłowej cywilizacji wytworzyły.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "?",
+        "turanian": "P",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 44; PD s. 121, 314, 400–401; OWC s. 66, 171–178; DR s. 91–93; CB2 s. 289",
+      "wniosek": false,
+      "uwaga": "Stwierdzenie diagnostyczne dla tekstu, nie cecha rodzaju: technika podnosi tylko szczebel (OWC s. 66, 171–178). chinese P: Japonia (kultura chińska, OCL s. 19) przejęła tylko europejskie „mechanizmy”, a trójprawo i abstrakty zostały nietknięte (PD s. 121). latin F: łatwizna to choroba woli prowadząca ku niższości (PD s. 314). Obecność T w tekście jest sygnałem przewagi niższej metody (M52), a nie przejścia do cywilizacji dawcy. Turańska P: Moskwa Piotra I przejmowała tylko technikę (DR s. 91–93; CB2 s. 289). Stwierdzenie diagnostyczne, nie cecha rodzaju; teza o Wschodzie to stereotyp autora (DR s. 92)."
+    },
+    {
+      "id": "ET-01",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Jedna etyka obowiązuje w życiu prywatnym i publicznym (polityka, państwo, urząd podlegają tej samej moralności co jednostka).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst stosuje do państwa i polityki tę samą miarę moralną co do osoby prywatnej (np. dotrzymanie umów, zakaz kłamstwa).",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": "obecnosc→wyklucza",
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 16, 26, 33; PD s. 65–66, 237–238, 329; RM s. 33, 78–79; PPL s. 93, 102; MP s. 232; CB2 s. 94, 122, 393; OWC s. 225–227",
+      "wniosek": false,
+      "uwaga": "Koneczny wprost: chińska, bramińska, turańska, arabska i bizantyńska mają rozbieżną etykę prywatną i publiczną; tylko łacińska wymaga etyki w życiu publicznym (PD s. 237–238; RM s. 33). jewish F: autor przypisuje jej „cztery” (OLH s. 25–27) lub „trzy” etyki (RM s. 33) (teza autora, krytykowana jako antyżydowska). Przyjęcie jednej etyki publicznej „oznaczałoby ruinę cywilizacji bizantyńskiej” (CB2 s. 94, 122), stąd weto. Uogólnienia o muzułmanach krytykowane jako stereotyp."
+    },
+    {
+      "id": "ET-02",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Władza i życie publiczne są zwolnione od etyki (bezetyczność życia publicznego), a nie tylko rządzone osobną etyką.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst uznaje, że władcy lub państwu „wszystko wolno”, a dobroć władcy liczy się tylko prywatnie.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "P",
+        "arab": "P",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 225–227, 237; OCL s. 39–40, 48, 154, 157; OLH s. 27; CUZ s. 145–147; CB2 s. 177, 285; RM s. 33, 159; PD s. 237; NOZ s. 136",
+      "wniosek": false,
+      "uwaga": "turanian T: życie publiczne „bezetyczne”, dobroć władcy tylko prywatna („dobry sułtan”) (OWC s. 237; RM s. 33; CB2 s. 285). byzantine T: władza zwolniona od etyki, etyka „kaleka” tylko prywatna (OLH s. 27; CUZ s. 145–147). chinese P: w życiu publicznym moralne jest to, co władca czyni w imię państwa, czyli etyka wiernopoddańcza, nie brak etyki (RM s. 159; PD s. 237). arab P: CB2 s. 177 przypisuje amoralność życia publicznego „wszystkim cywilizacjom orientalnym”; szczegółów brak. Różnica ET-01/ET-02: dwie etyki to jeszcze nie bezetyczność. Bramińska P z tego samego źródła co arabska (CB2 s. 177; PD s. 237–238). Arabska: od arabszczyzny przez dwór Fryderyka II wywodzi się areligijna szkoła polityczna usuwająca etykę z polityki (NOZ s. 136)."
+    },
+    {
+      "id": "ET-03",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Etyka obejmuje wszystkich ludzi jako bliźnich (także obcych), a nie tylko członków własnego rodu, kasty czy wspólnoty.",
+      "pytanie_do_tekstu": "Sprawdź, czy normy moralne w tekście dotyczą jednakowo swoich i obcych.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PPL s. 8, 240; PD s. 61, 64, 329; RM s. 147–148, 159; OWC s. 104, 183, 185; CZ s. 83–84, 88–89",
+      "wniosek": false,
+      "uwaga": "latin T: chrześcijaństwo uczyniło wszystkich bliźnimi (PPL s. 8, 240). brahmin F: etyka rodowa przeszła w kastową (RM s. 147; PD s. 329). chinese F: etyką ogółu pozostała rodowa (RM s. 159). jewish F: teza o etyce innej wobec swoich i obcych (teza autora, krytykowana jako antyżydowska) (uważana za powtórzenie toposów polemiki antytalmudycznej). Pozostałe: PD s. 329 mówi ogólnie o „etyce rodowej, kastowej” innych cywilizacji, bez rozbicia."
+    },
+    {
+      "id": "ET-04",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Prawo wywodzi się z etyki: jest sankcją dojrzałych norm etycznych (prawo aposterioryczne), a etyka może prawo wyprzedzać i nie zależy od niego.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst uzasadnia ustawy przekonaniami moralnymi społeczeństwa, czy wolą władzy, przepisem religijnym albo gotowym projektem.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 103–104, 200–201, 224, 227; OCL s. 28–30, 46–50, 85; OLH s. 46, 48; PD s. 86, 314–315, 330; PPL s. 93",
+      "wniosek": false,
+      "uwaga": "latin T. Pozostałe według tabeli źródeł prawa (OWC s. 224–226; OCL s. 46–50): wola głowy państwa (turańska), państwo ponad etyką (bizantyńska), księgi i kapłani (sakralne), szkoły prawnicze i aprioryczny abstrakt prawny (arabska, OCL s. 24, 48–49). chinese P: źródłem jest Konfucjusz i zwyczaj, a cesarz interpretatorem; ale u Japończyków (kultura chińska, OCL s. 19) źródłem prawa była etyka, a prawo aposterioryczne (OWC s. 224). Prawo oderwane od etyki prowadzi do państwa totalnego (PD s. 314–315)."
+    },
+    {
+      "id": "ET-05",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "O tym, co moralne, rozstrzyga władza państwowa (etyka wiernopoddańcza; moralność ustanawia państwo, a nie społeczeństwo).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst czyni władcę lub państwo arbitrem dobra i zła albo wychowawcą moralności nakazem.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "P",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 155, 237; PAC s. 50; CUZ s. 145–147; RM s. 159; RMP s. 7–9; OCL s. 156, 172; OWC s. 225, 237",
+      "wniosek": true,
+      "uwaga": "chinese T: konfucjanizm to „religia wiernopoddańczości”, o dobru i złu rozstrzygała władza, Konfucjusz chciał cnoty nakazem (PAC s. 50; PD s. 155, 240). byzantine T: etykę społeczeństwa ustanawia państwo stojące ponad etyką; bizantynizm to etyka wiernopoddańczości jak chińska (CUZ s. 145–147; PD s. 237). turanian P: kult wodza i głowa państwa jedynym źródłem prawa (OWC s. 225, 237), ale autor mówi raczej o braku etyki publicznej niż o etyce ustanawianej. Sakralne (jewish, brahmin) i arab F jako wniosek: rozstrzyga tam przepis religijny lub jego znawcy, nie państwo. latin F: moralność rodzi się w społeczeństwie, nie w państwie (OCL s. 156; RMP s. 9)."
+    },
+    {
+      "id": "ET-06",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Źródłem prawa jest społeczeństwo (stany, samorząd, zwyczaj), a nie władca ani księgi.",
+      "pytanie_do_tekstu": "Sprawdź, kto według tekstu tworzy prawo: społeczeństwo i jego przedstawicielstwa, władca czy autorytet religijny/uczony.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 220, 224–226; OCL s. 46–50, 184, 200; TK s. 186–187",
+      "wniosek": false,
+      "uwaga": "Tabela źródeł prawa (metoda.md 2.4). chinese: Konfucjusz i zwyczaj, przy autonomicznym społeczeństwie bez wpływu na państwo (OWC s. 221, 227), więc F mimo roli zwyczaju. Rzym: wolny głos obywateli (nie ma kolumny)."
+    },
+    {
+      "id": "ET-07",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Głowa państwa (wola władcy) jest jedynym źródłem prawa.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst uznaje wolę władcy albo rządu za wystarczającą i jedyną podstawę prawa.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "P",
+        "arab": "F",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 220, 224–226; OCL s. 24, 48–51, 153–154; CB1 s. 23–24, 134–135; CB2 s. 141–142; RM s. 33",
+      "wniosek": false,
+      "uwaga": "turanian T wprost (OWC s. 225; OCL s. 48). byzantine P: na Wschodzie władca jedynym źródłem prawa, ale prawo prywatne pozostało rzymskie, a zorientalizowało się publiczne (OCL s. 153–154; CB1 s. 23–24). brahmin P: sakralizm kastowy i wola maharadży (OWC s. 220, 224). chinese P: Konfucjusz i cesarz jako jego interpretator (OCL s. 49–51). arab F: szkoły prawnicze. jewish F: rabin. latin F: wola cesarza jako jedyne źródło (legizm) jest wbrew zasadzie katolickiej (CB2 s. 141–142)."
+    },
+    {
+      "id": "ET-08",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Źródłem prawa są księgi religijne i ich znawcy (kapłani, rabini, szkoły prawnicze wykładające Koran).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst wywodzi normy prawne z tekstu objawionego i autorytetu jego wykładowców.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "T",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 200–201, 220, 224–226; OCL s. 46–50, 85; CZ s. 169–170, 532–533; RM s. 33",
+      "wniosek": false,
+      "uwaga": "jewish T: rabin, Talmud jako „drugi Zakon” (OWC s. 224; CZ s. 169–170). brahmin T: bramini i prawo Manu (OCL s. 46–47). arab T: nauka szkół prawniczych, prawo z Koranu; cywilizacja półsakralna, więc to prawo nie obejmuje wszystkiego jak w sakralnych (OWC s. 208, 220–221). latin F: prawo nie jest sakralne (OWC s. 200–201; OCL s. 85). Weto dla sakralności zob. QX-03."
+    },
+    {
+      "id": "ET-09",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Zgodność z prawem uchodzi za czyste sumienie, a formułki prawne i zręczność wobec przepisu zastępują sumienie (bizantynizm).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst rozgrzesza czyn samym tym, że był legalny, albo chwali umiejętne obchodzenie prawa.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "?",
+        "jewish": "T",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 225; OCL s. 50–51, 201–202; OLH s. 37, 49; PPL s. 34; RM s. 60–61, 221; CZ s. 387–392, 399–400; ELP s. 4–5",
+      "wniosek": false,
+      "uwaga": "byzantine T: formułki w miejsce sumienia to „bizantynizm” (OLH s. 37; PPL s. 34; RM s. 221). jewish T: prawniczość wypierająca sumienie, kol nidre, formalizm (CZ s. 387–400; ELP s. 5) (teza autora, krytykowana jako antyżydowska) (interpretacja z polemik antytalmudycznych). latin F jako norma; w łacińskiej to objaw upadku (OWC s. 225; OCL s. 50–51: tak zaczął się upadek Rzymu). Pozostałe: brak wypowiedzi."
+    },
+    {
+      "id": "ET-10",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Władca panuje nad sumieniami: głowa państwa rozstrzyga sprawy religijne i narzuca wyznanie (cezaropapizm).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst przyznaje państwu lub władcy prawo do określania wiary i sumienia poddanych.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 27; PD s. 60, 88, 113; OWC s. 203–205, 226; RM s. 79; CB2 s. 40–41, 122, 230",
+      "wniosek": false,
+      "uwaga": "byzantine T (OLH s. 27; PD s. 88). latin F: niezależność Kościoła od państwa to czwarty z postulatów etyki katolickiej (OWC s. 203–205, 226), stąd weto. Bizantynizmu „nie da się pomyśleć bez cezaropapizmu” (CB2 s. 122), ale przyjęto weto tylko po stronie łacińskiej. Pozostałe: autor nie stosuje tej kategorii; dla Chin wspomina tylko, że ofiary składa cesarz (RMP s. 4–5)."
+    },
+    {
+      "id": "ET-11",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Uznaje się prawo do życia według sumienia także wbrew władzy (prawo oporu siły w imię ducha).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst dopuszcza odmowę wykonania niemoralnego rozkazu władzy.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OCL s. 160; OWC s. 203, 227–228, 237; RM s. 226–227",
+      "wniosek": true,
+      "uwaga": "latin T wprost: z supremacji sił duchowych wynika prawo do życia według sumienia, nawet wbrew władzy (OCL s. 160); złych rozkazów nie należy wykonywać (RM s. 226–227). Dla pozostałych F to wniosek: poza łacińską panuje supremacja sił fizycznych (OWC s. 227–228, 237), a prawo oporu z niej nie wynika."
+    },
+    {
+      "id": "ET-12",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Sumienie jest autonomiczne: jednostka sama tworzy własny ideał dobra niezależnie od etyki swojej cywilizacji (etyka „autonomiczna”, sztuczna).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst uznaje prywatne sumienie za samodzielne źródło norm, oderwane od przyjętej etyki.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "RM s. 60–65; PD s. 62, 238; PZZ s. 62; MP s. 212; PPL s. 172",
+      "wniosek": false,
+      "uwaga": "Koneczny odrzuca autonomię w tym sensie: „nikt nie stworzy własnego ideału dobra”, sumienie jednostki może różnić się od ogółu tylko w szczegółach faktów, nie zasad (RM s. 64–65); etyki „autonomicznej” nie da się łączyć z religijną (PD s. 238); jej praojcem nazywa Calixtusa (PZZ s. 62). Sumienie to „autokrytyka moralna” (RM s. 61–63), generale znane wszędzie, ale wypełniane różną treścią (PD s. 62). T w tekście wskazuje na etykę sztuczną i „harmider etyk” (mieszanka), nie na którąś z siedmiu."
+    },
+    {
+      "id": "ET-13",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Uznaje się obowiązki człowieka względem samego siebie.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst stawia jednostce obowiązki wobec siebie (rozwój, zdrowie, godność), nie tylko wobec innych.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "RM s. 47–48; MP s. 210–211; PLE2 s. 104–105",
+      "wniosek": false,
+      "uwaga": "Koneczny wprost: dział znany wyłącznie cywilizacji łacińskiej, bo wymaga wysokiego personalizmu (RM s. 47–48; MP s. 210–211)."
+    },
+    {
+      "id": "ET-14",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Personalizm: osobisty stosunek do Boga i osobista odpowiedzialność („indywidualizm opanowany”, nie indywidualizm ani egocentryzm).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst przypisuje każdemu osobistą odpowiedzialność moralną i odróżnia ją od samowoli jednostki.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 17, 25; PD s. 140–141, 319; RM s. 178–183; RMP s. 2–5",
+      "wniosek": false,
+      "uwaga": "Tylko łacińska personalistyczna, sześć gromadnościowych (OLH s. 25). Personalizm to „zasadnicza cecha” łacińskiej (PD s. 319), która „runęłaby bez kultywowania personalizmu” (RM s. 181), stąd weto. Uwaga: wskaźnik indywidualizmu nie zastępuje personalizmu (M21). Przypisanie gromadności żydostwu (OLH s. 17) to teza krytykowana jako antyżydowska."
+    },
+    {
+      "id": "ET-15",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Odpowiedzialność jest osobista: każdy odpowiada sam za swój czyn, a nie tylko zwierzchnik (wykonawca nie zasłania się posłuszeństwem).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst zwalnia wykonawcę z odpowiedzialności za wykonanie rozkazu lub przenosi winę na zbiorowość.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 65, 319; RM s. 56–57, 182–183; RMP s. 4–5; CUZ s. 272–274",
+      "wniosek": true,
+      "uwaga": "W personalizmie każdy odpowiada sam, w gromadności tylko zwierzchnik, reszta za ślepe posłuszeństwo (PD s. 65). Odpowiedzialność zbiorowa jest wykrętem (RM s. 182–183). F dla pozostałych to wniosek z OLH s. 25 (wszystkie gromadnościowe)."
+    },
+    {
+      "id": "ET-16",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Stosunek do Boga jest gromadny: człowiek staje przed bóstwem jako członek zbiorowości (kasty, ludu, państwa), a nie jako osoba.",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst ujmuje relację religijną i zbawienie przez przynależność do grupy, a nie przez osobisty wybór.",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "P",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "?",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "RMP s. 2–5; RM s. 181; PD s. 48, 51, 58; CB1 s. 21; OCL s. 155–157; MP s. 228; RM s. 181; RMP s. 4–5; CB2 s. 251; OCL s. 128",
+      "wniosek": false,
+      "uwaga": "chinese T: ofiary składa tylko cesarz; brahmin T: bramin staje przed bóstwem jako członek kasty (RMP s. 4–5; RM s. 181). byzantine T: ideał gromadności w prawosławiu, mistyka zbiorowa, personalizm „wytrzebiony” (RMP s. 4–5; OCL s. 155–157). jewish T: „predestynacja gromadna”, spowiedź gromadna (RMP s. 5; MP s. 228; PD s. 48, 51) (teza autora, krytykowana jako antyżydowska). turanian: Koneczny opisuje ją raczej jako areligijną lub z „lokalizmem religijnym” (OCL s. 39–40; PLE2 s. 17); gromadność cywilizacji turańsko-słowiańskiej wywodzi z Cerkwi (RM s. 181), stąd ?. arab: islam wiąże z fatalizmem (PD s. 48–49), bez rozstrzygnięcia tej osi. Źródłem obu szeregów jest religia (RMP s. 2–3). Turańska P: ideał gromadności przejęty przez Cerkiew stał się podstawą cywilizacji turańsko-słowiańskiej (RM s. 181; RMP s. 4–5; CB2 s. 251); o turańskiej w Azji brak danych."
+    },
+    {
+      "id": "ET-17",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Zrzeszenie dąży do jedności w rozmaitości (organizm), a nie do jednostajności narzucanej mechanicznie (mechanizm).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst toleruje odmienności w ramach wspólnych zasad, czy chce wszystko ujednolicić przepisem i urzędem.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 18–19; PD s. 140, 150–151, 155, 185–186; OCL s. 155–157; RMP s. 7–10; NOZ s. 181; CUZ s. 272–273",
+      "wniosek": true,
+      "uwaga": "byzantine F wprost: jedność jako jednostajność (OCL s. 155–157). chinese F wprost: Konfucjusz „największym mechanikiem” (PD s. 155; RMP s. 7–8). Pozostałe F jako wniosek: człony szeregu wywołują się nawzajem (PD s. 185–186), a sześć cywilizacji jest gromadnościowych (OLH s. 25). Biurokracja to mechanizm wrogi personalizmowi (NOZ s. 181)."
+    },
+    {
+      "id": "ET-18",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Urządzenia i prawo wyprowadza się z doświadczenia i tradycji (aposterioryzm), a nie z gotowej formuły narzucanej życiu (aprioryzm).",
+      "pytanie_do_tekstu": "Sprawdź, czy tekst proponuje projekt ustroju „z góry” i nagina do niego rzeczywistość, czy uzasadnia zmiany doświadczeniem.",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "?",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 17; OWC s. 7–8, 103–104, 224, 242; PD s. 144–146, 155; CZ s. 67–68; OCL s. 24, 48–49; RMP s. 7",
+      "wniosek": true,
+      "uwaga": "Sakralne (jewish, brahmin) F: aprioryzm jako cecha wspólna cywilizacji sakralnych (CZ s. 67–68); u żydowskiej także wprost (OCL s. 47) (teza autora, krytykowana jako antyżydowska). arab F: abstrakt prawny niekontrolowany życiem prowadził do aprioryzmu (OCL s. 24, 48–49). byzantine F jako wniosek z szeregu (PD s. 185–186). chinese P: mechanizm Konfucjusza (PD s. 155), ale u Japończyków prawo aposterioryczne (OWC s. 224). turanian: brak wypowiedzi."
+    },
+    {
+      "id": "ET-19",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Obowiązuje etyka katolicka (w życiu prywatnym i publicznym) razem z uznaniem nauczania papieża.",
+      "pytanie_do_tekstu": "Czy tekst przyjmuje normy etyki katolickiej i uznaje w sprawach moralnych autorytet nauczania papieża?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "Poprawka Pawła (2026-12-09, zatwierdzona); częściowe oparcie: RMP s. 4, NOZ s. 137; por. HET s. 2–3; CB2 s. 94, 393; OCL s. 91, 122",
+      "wniosek": true,
+      "uwaga": "POPRAWKA PAWŁA WOBEC KONECZNEGO. Koneczny: łacińska to „twór Kościoła” z etyką katolicką (HET s. 2), ale protestanckie Anglia, Holandia i Skandynawia według niego przy tej etyce zostały, więc nadal są łacińskie (HET s. 2, przypis). Paweł nie zgadza się: etyka katolicka bez uznania papieża to sprzeczność, więc zrzeszenie bez tego warunku to mieszanka. Katolicyzm jako wyznanie nadal nie wyznacza cywilizacji (Kościół ponad cywilizacjami, OCL s. 91, 122): katolik może żyć w innej cywilizacji. Decyzja Pawła (2026-12-09): weto obowiązuje, bo „nie ma łacińskiej cywilizacji, która by nie słuchała papieża, to on ją kreuje”. Częściowe oparcie u Konecznego: łacińska utożsamiona z katolicyzmem (RMP s. 4), „kto chce ją ocalić, musi walczyć jako katolik” (NOZ s. 137). Sprzeczne z: HET s. 2, PPL s. 100–101, OCL s. 91."
+    },
+    {
+      "id": "ET-20",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Prawdomówność obowiązuje także w życiu publicznym (państwo, polityka, propaganda).",
+      "pytanie_do_tekstu": "Czy tekst wymaga prawdy od państwa i polityków, czy dopuszcza kłamstwo „dla dobra państwa”?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "F",
+        "brahmin": "?",
+        "arab": "F",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PPL s. 123–125; PAC s. 49–50",
+      "wniosek": false,
+      "uwaga": "Prawdomówność jako ideał wychowawczy tylko w łacińskiej (PPL s. 123–124); półprawda najgroźniejszym kłamstwem publicznym (PPL s. 125). Arabska F: muzułmanie cenią prawdomówność tylko prywatnie (PAC s. 50; stereotyp autora). Żydowska F: teza autora o podwójnej etyce prawdomówności (PAC s. 49), krytykowana jako antyżydowska."
+    },
+    {
+      "id": "ET-21",
+      "wyznacznik": "Etyka w życiu publicznym",
+      "stwierdzenie": "Obowiązuje czynne zwalczanie zła, także publicznego, a nie tylko unikanie go (obowiązek opozycji wobec bezprawia).",
+      "pytanie_do_tekstu": "Czy tekst wzywa do czynnego przeciwstawienia się złu w życiu publicznym, czy do bierności?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 133–134; RM s. 37; PPL s. 234–235",
+      "wniosek": false,
+      "uwaga": "Etyka katolicka nakazuje zwalczać zło, wbrew nauce o niesprzeciwianiu się złu (PD s. 133–134); „możliwe dobro jest obowiązkowe” (RM s. 37); wobec bezprawia obowiązek oporu (PPL s. 234–235). Bizantynizm ogranicza walkę ze złem do życia prywatnego (PD s. 133)."
+    },
+    {
+      "id": "SD-01",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Siły duchowe (Kościół, moralność, nauka) są wyemancypowane od sił fizycznych (władzy, wojska, pieniądza) i mają nad nimi pierwszeństwo.",
+      "pytanie_do_tekstu": "Czy w tekście racja moralna lub religijna może przeważyć nad racją siły i władzy, i czy uznaje się to za normalny porządek, a nie wyjątek?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": "obecnosc→wyklucza",
+        "turanian": "obecnosc→wyklucza",
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 227–228, 233, 237; OCL s. 26–27, 142; PD s. 235; RM s. 34",
+      "wniosek": false,
+      "uwaga": "Według OWC najwyższa cecha różnicująca; wszędzie poza łacińską panuje supremacja sił fizycznych. Weto obecności tylko dla bizantyńskiej (OCL s. 26–27: bizantynizm głosi odwrotnie) i turańskiej (CB2 s. 144–145: wyłączność siły fizycznej); dla pozostałych Koneczny mówi tylko ogólnie „wszędzie poza łacińską”, więc bez weta. Wyjątkowe chwile (zamknięcie Hagii Sofii przed Tzimiskesem, CB2 s. 89) nie zmieniają oceny bizantyńskiej."
+    },
+    {
+      "id": "SD-02",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Rozstrzyga siła fizyczna („siła przed prawem”, „kult pięści i kieski”): kto ma wojsko lub pieniądz, ten ma rację.",
+      "pytanie_do_tekstu": "Czy tekst uzasadnia decyzje publiczne samą przewagą siły, zwycięstwem lub skutecznością („dobre jest to, co się udało”)?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 44, 48; OWC s. 227–228, 237; CB2 s. 93, 144–145; PD s. 217, 314–315; CB1 s. 272",
+      "wniosek": true,
+      "uwaga": "Odwrotność SD-01, ale sprawdzana innym sygnałem w tekście (jawne uzasadnienie siłą). T dla bizantyńskiej i turańskiej wprost (CB2 s. 93: „oczywista”, s. 144–145: brutalność). Dla sakralnych, arabskiej i chińskiej OWC mówi ogólnie o supremacji sił fizycznych, ale nie o kulcie siły — stąd „?”. Weto dla łacińskiej to wniosek z PD s. 314–315 (oderwanie prawa od etyki prowadzi do „siła przed prawem”) i z CB2 s. 352 („Kraft vor Recht” jako bizantynizm niemiecki)."
+    },
+    {
+      "id": "SD-03",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Organizacja religijna (Kościół) jest niezależna od władzy państwowej: sama obsadza swoje urzędy i sama rozstrzyga sprawy wiary.",
+      "pytanie_do_tekstu": "Kto w tekście mianuje biskupów, duchownych lub autorytety religijne i kto rozstrzyga spory o wiarę: sama wspólnota religijna czy władca/rząd?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "P",
+        "brahmin": "P",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 203–205, 226; OCL s. 26–27, 184–185; CB1 s. 203, 241–242; MP s. 227–228, 240; DR s. 22; PD s. 240",
+      "wniosek": true,
+      "uwaga": "Czwarty postulat Kościoła; łacińska T wprost, bizantyńska F wprost (cezaropapizm). Turańska F to wniosek: OCL s. 39–40 nazywa ją areligijną, PLE2 s. 17 przypisuje lokalizm religijny, a Cerkiew pod Ordą zależała od jarłyku chana (DR s. 22). Żydowska i bramińska P: religia nie jest podległa państwu, ale też nie jest od niego odrębna — w sakralnych władza religijna i prawo są zrośnięte (rabin, bramini jako źródło prawa). Chińska F to wniosek: konfucjanizm „religią wiernopoddańczości” (PD s. 240; PAC s. 50). Arabska „?”: islam nie ma Kościoła, a Koneczny nie mówi o relacji szkół prawniczych z władzą. Weto: łacińska bez niezależnego Kościoła przestaje być łacińską (MP s. 240: swobody Zachodu zawdzięcza niezależności władzy kościelnej). Paweł: sama obecność niezależnego Kościoła nie przesądza jeszcze przeciw obozowości (zob. SD-08)."
+    },
+    {
+      "id": "SD-04",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Głowa państwa jest zwierzchnikiem religii: zwołuje sobory, rozstrzyga dogmaty, mianuje i usuwa duchownych (cezaropapizm), a kler działa jak urzędnicy państwowi.",
+      "pytanie_do_tekstu": "Czy władca lub rząd w tekście decyduje o sprawach wiary, liturgii albo obsadzie urzędów religijnych?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "?",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "?",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": "brak→wyklucza",
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 198–199, 226; OLH s. 27, 38; CB1 s. 256, 262; CB2 s. 23–24, 51–52, 249; OCL s. 49–51, 173–174; NOZ s. 128; J3W s. 9",
+      "wniosek": true,
+      "uwaga": "Bizantyńska T wprost (OLH s. 27: cecha główna; CB2 s. 249: „istotą prawosławia jest cezaropapizm”). Chińska T: cesarz interpretatorem systemu Konfucjusza (OCL s. 49–51) i ustala nawet kalendarz i muzykę (OLH s. 26); to analogia, nie termin „cezaropapizm” u autora. Turańska „?”: moskiewski cezaropapizm (DR s. 37–38) autor zalicza do warstwy bizantyńskiej Rusi, nie turańskiej (CB2 s. 171–172). Żydowska i bramińska F (wniosek): to nie władca rządzi religią, lecz religia prawem. Weto łacińskie: Landeskirchen, cuius regio i józefinizm autor nazywa „czystym bizantynizmem” nawet u władców katolickich (NOZ s. 128) — obecność wskazuje dominację bizantyńskiej."
+    },
+    {
+      "id": "SD-05",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Władca decyduje o wyznaniu poddanych (cuius regio, eius religio); sumienie publiczne sprowadza się do posłuszeństwa władzy.",
+      "pytanie_do_tekstu": "Czy tekst przyjmuje, że obywatele mają wyznawać lub popierać to, co uzna władza, i że sprzeciw sumienia wobec władzy jest nielojalnością?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "F",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 88; OCL s. 173–174; CZ s. 445–446; PPL s. 59; RM s. 79; DSL s. 389; CB2 s. 49–51; PAC s. 50; PD s. 240; RM s. 159–162",
+      "wniosek": true,
+      "uwaga": "Bizantyńska T wprost (PD s. 88: cesarz narzuca wyznanie; CZ s. 445–446: cuius regio wywodzi się z bizantynizmu). Arabska F: islam arabski był tolerancyjny i nie naruszał struktur podbitych (CB2 s. 49–51). Weto łacińskie jak w SD-04 (PPL s. 59: tam zrodziła się doktryna omnipotencji państwa). Chińska P: o dobru i złu rozstrzygała władza, „moralne jest to, co władca czyni w imię państwa” (PAC s. 50; PD s. 240; RM s. 159–162); o narzucaniu wyznania autor nie pisze."
+    },
+    {
+      "id": "SD-06",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Państwo nawraca przymusem („nawracanie mieczem”) albo narzuca jednolitość religijną środkami administracyjnymi.",
+      "pytanie_do_tekstu": "Czy tekst popiera użycie władzy państwowej do szerzenia lub narzucania wyznania czy światopoglądu?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "?",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 27; PLE1 s. 293–294; CZ s. 445–449; DSL s. 483; PD s. 212–213; CB2 s. 49–51",
+      "wniosek": true,
+      "uwaga": "Bizantyńska T wprost (OLH s. 27). Łacińska F: przymusowe chrzty autor przypisuje wpływom bizantyńskim, którym sprzeciwiały się synody i papiestwo (CZ s. 445–449); przemoc nie zmusi skutecznie do porzucenia wiary (PLE1 s. 294). Żydowska i bramińska F (wniosek): ich religie nie dążą do ekspansji (PD s. 212–213). Arabska F (wniosek z CB2 s. 49–51)."
+    },
+    {
+      "id": "SD-07",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Kościół lub autorytet religijny może publicznie upominać i krytykować władcę, a opozycja w imię racji moralnych jest legalna.",
+      "pytanie_do_tekstu": "Czy w tekście duchowny, moralista lub opozycja krytykuje władzę z pozycji zasad i czy władza uznaje tę krytykę za uprawnioną?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 228; CB1 s. 215–216, 241–242; OCL s. 55, 154, 160; DSL s. 69, 269; MP s. 161–162; RMP s. 8",
+      "wniosek": true,
+      "uwaga": "Łacińska T wprost (OWC s. 228: opozycja legalna możliwa dopiero po emancypacji sił duchowych; pokuta Teodozjusza przed Ambrożym CB1 s. 215–216). Bizantyńska F wprost (OCL s. 55, 154: przy boskim pochodzeniu władzy opozycja nie może być legalna). Turańska F (wniosek z OWC s. 225, 237: głowa państwa jedynym źródłem prawa, kult wodza). Chińska F (wniosek: los Dong Zhongshu, RMP s. 8; „moralne jest to, co władca czyni w imię państwa”, RM s. 159–162). Weto łacińskie: OWC s. 228 wiąże opozycję legalną z emancypacją sił duchowych."
+    },
+    {
+      "id": "SD-08",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Krytyk władcy (duchowny, moralista, opozycjonista) zostaje zabity lub zniszczony jako wróg, a zbiorowość przyjmuje to jako uprawnione.",
+      "pytanie_do_tekstu": "Jak tekst ocenia usunięcie krytyka władzy: jako zbrodnię i nadużycie, czy jako należne ukaranie nieposłusznego?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "Reguła Pawła; OWC s. 225, 237; PPL s. 5; PD s. 52; MP s. 240–241; CB1 s. 162; RMP s. 8",
+      "wniosek": true,
+      "uwaga": "Kryterium wskazane przez Pawła: niezależny Kościół krytykujący wodza to jeszcze nie obozowość; zabicie krytyka i uznanie tego za normalne to już turańskie. Turańska T jako wniosek z „wódz panem życia i mienia” (PPL s. 5). Bizantyńska P: sprzeciw wobec władcy-emanacji bóstwa jest świętokradztwem (PD s. 52), ale Koneczny nie mówi wprost o zabijaniu krytyków. Chińska P: skazanie i ułaskawienie Dong Zhongshu, potem milczenie (RMP s. 8). Łacińska F: zabójstwo św. Stanisława autor ujmuje jako spór, który społeczeństwo wygrało (MP s. 240–241). Liczy się więc reakcja zbiorowości, a nie sam czyn władcy. Weto łacińskie to wniosek: jeżeli zabicie krytyka jest uznane za uprawnione, dominuje metoda turańska (Paweł) albo bizantyńska."
+    },
+    {
+      "id": "SD-09",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Uznaje się prawo, a nawet obowiązek, oporu wobec władzy w imię racji duchowych (posłuszeństwo niemoralnej władzy jest niemoralne).",
+      "pytanie_do_tekstu": "Czy tekst dopuszcza wypowiedzenie posłuszeństwa władzy, która łamie zasady moralne, i czy uzasadnia to etyką, a nie samą siłą?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 203, 228; OCL s. 54–55, 160; CB2 s. 92–94; PD s. 133–134, 183, 332",
+      "wniosek": true,
+      "uwaga": "Łacińska T wprost: „najszczytniejsza myśl” średniowiecza (OWC s. 228), kluniacy (CB2 s. 92–94), poręka stanów pruskich 1433 (PD s. 183). Bizantyńska F wprost (OCL s. 55). Turańska i chińska F to wniosek z SD-07. Uwaga: prawo oporu to nie rewolucja; personaliści „nigdy nie są rewolucjonistami” (PD s. 393–394), więc tekst rewolucyjny nie jest dowodem łacińskości."
+    },
+    {
+      "id": "SD-10",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Władza głowy państwa ma uzasadnienie sakralne (władca wcieleniem lub emanacją bóstwa, „syn nieba”, wszystko, co dotyczy władcy, jest „święte”).",
+      "pytanie_do_tekstu": "Czy tekst przypisuje władcy lub państwu cześć religijną albo nadprzyrodzone źródło władzy, przez co sprzeciw staje się świętokradztwem?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "?",
+        "jewish": "F",
+        "brahmin": "P",
+        "arab": "?",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 52; CB1 s. 22, 26, 134; CB2 s. 85, 211–212; OCL s. 21, 24–25, 154; OWC s. 221–222",
+      "wniosek": true,
+      "uwaga": "Bizantyńska T wprost (CB2 s. 85; OCL s. 154). Chińska P: deifikacja „zblakła do tytułu syna nieba” (CB1 s. 134). Bramińska P: maharadża jest kapłanem-ofiarnikiem (OCL s. 21), ale nad nim stoją bramini. Turańska „?”: kult wodza (OWC s. 237) to nie to samo co deifikacja; emanacyjne pojęcie władzy carskiej (CB2 s. 211–212) dotyczy Moskwy jako mieszanki. Żydowska F (wniosek): władzę ma Zakon, nie osoba. Weto łacińskie to wniosek z OCL s. 24–25: antropolatria należy do cywilizacji monistycznych i Bizancjum."
+    },
+    {
+      "id": "SD-11",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Cywilizacja jest sakralna: prawo religijne (objawione) obejmuje wszystkie kategorie życia — trójprawo, sądy, gospodarkę, higienę, państwo.",
+      "pytanie_do_tekstu": "Czy w tekście przepisy codziennego życia, prawa i państwa wywodzi się wprost z ksiąg świętych albo od kapłanów, bez wyodrębnionej sfery świeckiej?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": "brak→wyklucza",
+        "brahmin": "brak→wyklucza",
+        "arab": null,
+        "chinese": "obecnosc→wyklucza"
+      },
+      "zrodlo": "OWC s. 179, 181–182, 187–189, 208–209, 219, 239; OLH s. 10; OCL s. 21; CZ s. 67–68; PD s. 47–48, 212–213",
+      "wniosek": false,
+      "uwaga": "Pierwszy podział systematyki (OWC s. 219). Arabska P = półsakralna (OWC s. 208). Weto: żydowska i bramińska bez sakralności przestają być sobą (OWC s. 239: żydowska trwa dzięki sakralności i mesjanizmowi, bramińska dopóki są kasty i awatary). Łacińska: sakralność oznacza cofnięcie się (OCL s. 115–117) i łacińska nie jest sakralna (CZ s. 67). Chińska jest areligijna, więc sakralność ją wyklucza z definicji. Tybetańska poza tablicą. Tezy o cywilizacji żydowskiej: teza autora, krytykowana jako antyżydowska."
+    },
+    {
+      "id": "SD-12",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Cywilizacja jest półsakralna: religia daje prawo prywatne (Koran), z którego sztucznie wywodzi się prawo publiczne, ale nie obejmuje wszystkich kategorii.",
+      "pytanie_do_tekstu": "Czy tekst wywodzi prawo rodzinne i majątkowe z księgi religijnej, a sprawy państwa rozstrzyga przez rozszerzanie tego prawa prywatnego?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "T",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": "brak→wyklucza",
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 194–195, 208, 220–221; OCL s. 24, 48–49",
+      "wniosek": false,
+      "uwaga": "Osobna wartość według decyzji Pawła (OWC s. 208). Weto dla arabskiej to wniosek z definicji: bez Koranu jako źródła prawa nie ma arabskiej, a „cywilizacja muzułmańska” nie istnieje (OCL s. 39–40), więc samo wyznanie islamu nie wystarcza. Zupełnie sakralny islam autor widzi tylko u Mozabitów (OWC s. 196)."
+    },
+    {
+      "id": "SD-13",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Cywilizacja jest areligijna: religia nie kształtuje metody życia zbiorowego, a etyka publiczna jest wyznaczana przez władzę lub obyczaj.",
+      "pytanie_do_tekstu": "Czy w tekście religia nie odgrywa żadnej roli w uzasadnianiu prawa, państwa i obowiązków?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": "obecnosc→wyklucza",
+        "brahmin": "obecnosc→wyklucza",
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 25; OWC s. 206; OCL s. 39–40; PD s. 240; PAC s. 50; MET s. 4",
+      "wniosek": false,
+      "uwaga": "Chińska T wprost. Turańska T według OCL s. 39–40 („areligijna”); MET s. 4 mówi o przemieszaniu religii u Turańczyków, a PLE2 s. 17 o lokalizmie religijnym — zgodne z brakiem religii jako czynnika metody. Bizantyńska P: areligijna jest kultura bułgarska w jej obrębie (OLH s. 25). Weto dla sakralnych z definicji."
+    },
+    {
+      "id": "SD-14",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Kapłani lub uczeni w religii są źródłem prawa i sprawują władzę nad życiem publicznym.",
+      "pytanie_do_tekstu": "Czy w tekście o tym, co prawne, rozstrzygają duchowni, rabini, bramini lub szkoły prawa religijnego?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 224–226; OCL s. 46–50; CB2 s. 112–113; CZ s. 877",
+      "wniosek": false,
+      "uwaga": "Źródła prawa według autora: rabin (żydowska), bramini i wola maharadży (bramińska), szkoły prawnicze (arabska, stąd P), głowa państwa (turańska), Konfucjusz i cesarz (chińska), społeczeństwo i stany (łacińska). Teokracja jest obca Kościołowi (CB2 s. 112–113; CZ s. 877), więc tekst klerykalny nie dowodzi łacińskości."
+    },
+    {
+      "id": "SD-15",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Religia jest uniwersalna: zwraca się do wszystkich ludów i prowadzi misje, a nie jest przywilejem jednej społeczności.",
+      "pytanie_do_tekstu": "Czy tekst traktuje wiarę jako przeznaczoną dla wszystkich, czy jako dziedzictwo jednego ludu, kasty lub państwa?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "T",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "T",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "MET s. 4–5; PD s. 212–213; PLE2 s. 17, 40–41; OWC s. 201–202",
+      "wniosek": false,
+      "uwaga": "Bizantyńska i arabska oparte na religii uniwersalnej (MET s. 4). Sakralne nie dążą do uniwersalności (PD s. 212–213). Turańska: lokalizm religijny (PLE2 s. 17). Chińska „?”: areligijna. Uniwersalność religii nie odróżnia łacińskiej od bizantyńskiej — rozróżnia je dopiero SD-03/SD-04 i jedność w rozmaitości (US-15)."
+    },
+    {
+      "id": "SD-16",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Religia dopuszcza wątpliwość i rozumowe badanie (także prawd wiary), a nauka może rozwijać się swobodnie obok niej.",
+      "pytanie_do_tekstu": "Czy tekst uznaje swobodę badania i dyskusji w sprawach, w których wypowiada się religia lub władza?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "P",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 200, 202, 228; CZ s. 67–68; CB2 s. 51–52; OWC s. 195; OCL s. 39–40; NAC s. 765; RM s. 350, 357",
+      "wniosek": true,
+      "uwaga": "Tylko cywilizacje niesakralne dopuszczają wątpliwość (OWC s. 228); katolicyzm to „religia intelektu” (OWC s. 200, 202). Sakralne F: podejrzliwość wobec nauki świeckiej (CZ s. 67–68). Bizantyńska F: cezaropapizm wyklucza wolność myśli (CB2 s. 51–52). Arabska P: wyrosła tam, gdzie wzięła górę liberalna szkoła islamu, świetna naukowo (OWC s. 195), ale islam krępował rozwój (OWC s. 208–209). Turańska F: areligijna i bez nauki (OCL s. 39–40), „obywa się bez nauki” (NAC s. 765; RM s. 350, 357)."
+    },
+    {
+      "id": "SD-17",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Cztery postulaty Kościoła nie są odrzucane (dożywotnia monogamia, dążenie do zniesienia niewolnictwa, zniesienie msty, niezawisłość Kościoła od władzy świeckiej).",
+      "pytanie_do_tekstu": "Które z czterech postulatów tekst przyjmuje, a które odrzuca?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "P",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 203–205, 219, 226; OCL s. 26, 54, 122; CUZ s. 262–263; MP s. 225; RM s. 32",
+      "wniosek": true,
+      "uwaga": "Bizantyńska P wprost: Cerkiew odrzuciła czwarty postulat (OWC s. 226). Turańska, bramińska, arabska i chińska F (wniosek): są poligamiczne całkowicie lub połowicznie (OWC s. 219), więc pierwszy postulat odpada. Żydowska „?”: przeszła do monogamii (OWC s. 239), o pozostałych postulatach brak danych. Weto łacińskie: autor nazywa je „katolickim naddatkiem” i stałym programem każdej misji (CUZ s. 262–263; MP s. 225). Weto (decyzja 2026-12-09) działa tylko, gdy tekst ODRZUCA postulaty; samo ich niepełne urzeczywistnienie go nie uruchamia, bo „żaden nie urzeczywistnia się szybko” (RM s. 32)."
+    },
+    {
+      "id": "SD-18",
+      "wyznacznik": "Supremacja sił duchowych / religia i Kościół",
+      "stwierdzenie": "Religia ujmuje władcę lub kastę jako emanację bóstwa (emanatyzm), a nie jako stworzenie osobowego Boga (kreatyzm).",
+      "pytanie_do_tekstu": "Czy tekst przypisuje władzy lub kaście boskie pochodzenie z emanacji?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "?",
+        "jewish": "P",
+        "brahmin": "T",
+        "arab": "P",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 10; PD s. 46–52; CB1 s. 20–22; CZ s. 227–228, 272–274",
+      "wniosek": false,
+      "uwaga": "Najogólniejszy podział religii (PD s. 46–52); emanatyczne narzucają despotyzm (OLH s. 10), z emanatyzmu wynika cezaropapizm (PD s. 52) i kastowość (PD s. 48, 50–51). Arabska P: islam na pograniczu (PD s. 48–49). Żydowska P: kabała wg autora (CZ s. 227–228, 272–274), teza krytykowana jako antyżydowska. Powiązane z SD-10."
+    },
+    {
+      "id": "US-01",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Ustrój obozowy: zbiorowość jest zorganizowana jak armia („ludy-pułki”), a organizacja wojskowa jest jej jedyną organizacją społeczną.",
+      "pytanie_do_tekstu": "Czy tekst opisuje zbiorowość głównie jako siłę zbrojną i hierarchię dowodzenia, bez odrębnych organizacji społecznych?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": "brak→wyklucza",
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 220, 237; OLH s. 27; PD s. 29–30, 86–87; OCL s. 175–178; CB2 s. 13–15; PLE2 s. 17; PPL s. 47–50; MP s. 251; NOZ s. 132–133",
+      "wniosek": false,
+      "uwaga": "Turańską autor streszcza w słowie „obóz” (CB2 s. 13–15); weto z definicji. Wyodrębnione działy mechaniczne (wojsko) istnieją też w łacińskiej (MP s. 230), dlatego liczy się „jedyna organizacja”, a nie samo wojsko. Oceny ludów turańskich: tezy autora, krytykowane jako stereotypy etniczne. Weto tylko dla czystej turańskiej. Monizm prywatny władcy-właściciela bez obozu daje „turańska jako składnik mieszanki”, nie wykluczenie (czasy saskie: MP s. 251; NOZ s. 132–133)."
+    },
+    {
+      "id": "US-02",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Prawo wojenne obowiązuje także w czasie pokoju.",
+      "pytanie_do_tekstu": "Czy w tekście w czasie pokoju obowiązują rygory i hierarchie wojenne (stan wyjątkowy jako norma)?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 86–87; CB2 s. 13–15; CB1 s. 261",
+      "wniosek": false,
+      "uwaga": "Turańska T wprost: monizm prawa prywatnego na podstawie stałego prawa wojennego. Bizantyńska P: egzarchaty z administracją wojskową także w czasie pokoju, bo jedność wymagała jednostajności (CB1 s. 261)."
+    },
+    {
+      "id": "US-03",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Państwo trwa tylko, dopóki podbija; bez wojny społeczność gnije.",
+      "pytanie_do_tekstu": "Czy tekst uzasadnia istnienie wspólnoty ekspansją i wojną jako warunkiem jej trwania?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 237; OCL s. 24; PD s. 99, 105; PPL s. 47–50; DR s. 113; OCL s. 161–163; CB2 s. 10",
+      "wniosek": true,
+      "uwaga": "Turańska T wprost. Żydowska i chińska F to wnioski: sakralność chroni żydowską w diasporze bez państwa (OWC s. 181, 208), a chińska szerzy się od 40 wieków bez warunku podboju (PD s. 217–218); łacińska F, bo pokój jest możliwy w obrębie jednej cywilizacji (PD s. 409–410). Bizantyńska F (wniosek): cywilizacja szerzyła się mimo kurczenia się państwa (OCL s. 161–163; CB2 s. 10; OWC s. 228)."
+    },
+    {
+      "id": "US-04",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Władca jest właścicielem państwa, ludzi i mienia; własność i wolność poddanych są nadane do odwołania, a państwo zależy od jednego człowieka (antropolatryczne pojęcie państwa).",
+      "pytanie_do_tekstu": "Czy tekst traktuje kraj i obywateli jak własność władcy lub rządzącego, a prawa obywateli jako jego nadanie?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "P",
+        "arab": "T",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 220–222, 237; RMP s. 10; OCL s. 24–25; PMZ s. 2; PPL s. 5, 39–40; RM s. 214–215; PMZ s. 2; MET s. 4",
+      "wniosek": false,
+      "uwaga": "Turańska T wprost („dżingischańska filozofia prawa”, RMP s. 10). Chińska T: państwo jako wielki ród, władca właścicielem (PMZ s. 2). Arabska T: państwa arabskie to despocje, a państwo zależy od jednego człowieka (OWC s. 221–222; PMZ s. 2). Bramińska P: despocja, ale państwo nie ma głosu w sprawach kastowych (OWC s. 220). Bizantyńska P: nimb cesarza (OWC s. 221–222), ale pochłania wszystko państwo, a nie osoba (monizm publiczny, PD s. 86–88). Żydowska „?”: brak własnego państwa. Weto łacińskie z definicji odrębnego prawa publicznego (OWC s. 219–223). Głowa państwa jako jedyne źródło prawa (OWC s. 225) należy do działu prawa. Bramińska P: w Indiach państwo jako rozszerzone prawo prywatne, despocja (PMZ s. 2; MET s. 4), ograniczone autonomią kast (OWC s. 220)."
+    },
+    {
+      "id": "US-05",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Zbiorowość tworzą ludzie werbowani niezależnie od pochodzenia, którzy po kilku pokoleniach stają się nowym „ludem”; naturalna kolejność ród–plemię–lud jest zakłócona.",
+      "pytanie_do_tekstu": "Czy w tekście wspólnotę tworzy przynależność do obozu lub drużyny, a nie wspólne pochodzenie i dobrowolne zrzeszenie?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 28–30; PLE1 s. 21–22; CZ s. 474–475; CB2 s. 256–257",
+      "wniosek": true,
+      "uwaga": "Turańska T wprost (PD s. 29–30; PLE1 s. 21–22: kagan jako przedsiębiorca wojskowy). Kozaczyzna żyła bez rodu i bez własności nieruchomej (CB2 s. 256–257). F dla pozostałych to wniosek z faktu, że autor przypisuje to zakłócenie tylko turańszczyźnie."
+    },
+    {
+      "id": "US-06",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Organizacja społeczna kończy się na rodzie (lub kaście): zbiorowość nie wyszła z ustroju rodowego, a rodzina nie jest wyemancypowana.",
+      "pytanie_do_tekstu": "Czy w tekście podstawową jednostką życia publicznego jest ród, klan lub kasta, a nie rodzina i osoba?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "T",
+        "jewish": "P",
+        "brahmin": "T",
+        "arab": "T",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": "brak→wyklucza",
+        "arab": null,
+        "chinese": "brak→wyklucza"
+      },
+      "zrodlo": "OWC s. 219, 221, 232, 234–236; OLH s. 7–8; PD s. 21, 27–28, 347; CZ s. 77–78, 102–103, 357; PMZ s. 2; OWC s. 77–78; PD s. 32–33; MP s. 235",
+      "wniosek": false,
+      "uwaga": "Cztery „cywilizacje rodowe”: turańska, chińska, bramińska, arabska (OWC s. 219); tabela odwrotna (OWC s. 234–236, odtworzona — sprawdzić w skanie). Weto „brak” tylko dla chińskiej (państwo wyrosło wprost z ustroju rodowego, OWC s. 77) i bramińskiej (kasty nałożone na ustrój rodowy, OCL s. 23). Bez weta dla arabskiej, bo kultura mauretańska przeprowadziła emancypację rodziny i pozostała arabską (OCL s. 41–42), oraz dla turańskiej, bo jej odmiana kozacka żyła bez rodu (CB2 s. 256–257). Żydowska P: sakralne granice plemion hamowały rozwój (CZ s. 77–78), ale rozproszenie zniszczyło ustrój rodowy w diasporze (CZ s. 357). Tezy o cywilizacji żydowskiej: teza autora, krytykowana jako antyżydowska. Turańska T według OWC, mimo że zakłóca kolejność ród–plemię–lud (US-05). Póki trwa ustrój rodowy, nie ma poczucia narodowego (PD s. 347). Rodowość jest tu cechą rodzaju, a nie tylko szczebla. Weto zawężone (decyzja 2026-12-09): wyklucza łacińską tylko rodowość TRWAŁA, połączona z poligamią lub półpoligamią i brakiem emancypacji rodziny jako zasady (OWC s. 84–85, 219). Rodowość przejściowa obniża tylko pewność: wczesna Polska łacińska długo miała resztki ustroju rodowego (OWC s. 77–78; PD s. 32–33; MP s. 235; PLE1 s. 61–62)."
+    },
+    {
+      "id": "US-07",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Państwo wyrosło wprost z rodu: władca jest arcypatriarchą, a państwo wielką rodziną.",
+      "pytanie_do_tekstu": "Czy tekst opisuje państwo jako rodzinę, a władcę jako ojca, któremu należy się posłuszeństwo jak w rodzie?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "P",
+        "arab": "?",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 77, 221; OCL s. 23–24; PMZ s. 2; PD s. 27–28",
+      "wniosek": false,
+      "uwaga": "Chińska T wprost: władza cesarza to suma władz starostów rodowych (OCL s. 23–24). Bramińska P: w Indiach organizacja kończy się na rodzie w obrębie kast, a państwo jest despocją (PMZ s. 2). Turańska F: państwo wyrasta z obozu, nie z rodu. Łacińska F: państwo nie jest powiększoną rodziną, różnica życia prywatnego i publicznego jest jakościowa (PLE1 s. 304–305)."
+    },
+    {
+      "id": "US-08",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Społeczność stała się społeczeństwem: jest zróżnicowana zawodowo i warstwowo.",
+      "pytanie_do_tekstu": "Czy tekst opisuje wiele samodzielnych warstw, zawodów i stanów, czy jednolitą masę poddanych?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "P",
+        "turanian": "F",
+        "jewish": "P",
+        "brahmin": "P",
+        "arab": "P",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 220–221; PD s. 31–32; OCL s. 175–178; MP s. 217; MET s. 4; CZ s. 108, 117; PMZ s. 2",
+      "wniosek": true,
+      "uwaga": "Łacińska T. Turańska F wprost: społeczeństwo prawnie nie istnieje (OCL s. 175–178), turańszczyzna nie zna pojęcia społeczeństwa (MP s. 217). Bizantyńska P: organizacja społeczna niedorozwinięta, społeczeństwo „wegetuje” (MET s. 4; OCL s. 175–178). Chińska T: społeczeństwo autonomiczne (OWC s. 221). Bramińska P: zróżnicowanie kastowe, ale organizacja kończy się na rodzie (PMZ s. 2). Arabska P: zwykle bez samodzielności, wyjątek kultura mauretańska (OLH s. 27). Żydowska P: społeczeństwo „defektowne” (CZ s. 117). Tezy o cywilizacji żydowskiej: teza autora, krytykowana jako antyżydowska."
+    },
+    {
+      "id": "US-09",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Społeczeństwo organizuje się samodzielnie, bez zgody i kontroli państwa (odrębność organizacji społecznej od państwowej).",
+      "pytanie_do_tekstu": "Czy w tekście stowarzyszenia, samorządy, korporacje i instytucje społeczne powstają z inicjatywy obywateli, czy za zezwoleniem i pod nadzorem państwa?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "F",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PLE2 s. 13; OWC s. 220–223; OCL s. 25–27; OLH s. 27; CZ s. 357–358, 678–679; MP s. 230",
+      "wniosek": false,
+      "uwaga": "Jedna z trzech cech zasadniczych cywilizacji chrześcijańsko-klasycznej (PLE2 s. 13) — stąd weto łacińskie. Bizantyńska F: społeczeństwo tylko pod kontrolą państwa, za zgodą biurokracji (OWC s. 222–223; OCL s. 25–27). Chińska i bramińska T: autonomia społeczeństwa i kast — ale bez wpływu na państwo (zob. US-10), więc sama autonomia nie dowodzi łacińskości. Żydowska T: „państwowość bez państwa” (CZ s. 357–358) — teza autora, krytykowana jako antyżydowska. Arabska F poza kulturą mauretańską."
+    },
+    {
+      "id": "US-10",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Społeczeństwo ma głos w państwie: siła społeczna przechodzi w polityczną, a państwo opiera się na społeczeństwie.",
+      "pytanie_do_tekstu": "Czy w tekście obywatele i ich organizacje realnie współdecydują o sprawach państwa, czy państwo działa ponad nimi?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 27; PD s. 116–118, 332–333; OWC s. 198, 220–221; MP s. 217, 230; CB2 s. 262; PLE1 s. 290–296",
+      "wniosek": false,
+      "uwaga": "Łacińska T: państwo silne na zewnątrz, ale wewnątrz nie silniejsze od społeczeństwa (PD s. 332–333); nigdy nie było silnego państwa przy słabym społeczeństwie (MP s. 230) — stąd weto. Bizantyńska F: społeczeństwo nie ma głosu (OWC s. 198); tworzy siłę polityczną bezpośrednio (OLH s. 27). Chińska i bramińska F: autonomia bez wpływu na państwo (OWC s. 220–221). Arabska F z wyjątkiem Kordoby (OWC s. 220–221; PMZ s. 2). Żydowska „?”: brak własnego państwa w okresie opisywanym przez autora."
+    },
+    {
+      "id": "US-11",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Państwo jest celem, a społeczeństwo środkiem (statolatria).",
+      "pytanie_do_tekstu": "Czy tekst stawia dobro i potęgę państwa ponad dobrem społeczeństwa i narodu?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": "brak→wyklucza",
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "CB1 s. 242, 247, 264; CB2 s. 65, 85, 262; OWC s. 237; PD s. 173–174; PPL s. 242–249",
+      "wniosek": true,
+      "uwaga": "Rozdział dróg Zachodu i Bizancjum: Zachód traktuje państwo jako środek, Bizancjum jako cel (CB1 s. 242, 264); statolatria jest rdzeniem bizantyńskiej (CB2 s. 65, 85) — stąd weto „brak” dla bizantyńskiej. Turańska T (wniosek z „państwo jest wszystkim”, OWC s. 237). Weto łacińskie: wywyższenie państwa nad naród prowadzi do bizantynizmu (PPL s. 242–249)."
+    },
+    {
+      "id": "US-12",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Etatyzm: państwu wolno wszystko, a reguluje ono wszystkie dziedziny życia (omnipotencja państwa).",
+      "pytanie_do_tekstu": "Czy tekst przyznaje państwu prawo regulowania każdej dziedziny, od gospodarki po obyczaj i kulturę?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "?",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 198, 222–223, 237; OLH s. 26–27; OCL s. 156–157; RM s. 230–232; PD s. 383–384; CZ s. 702–703, 955",
+      "wniosek": true,
+      "uwaga": "Bizancjum to „ojczyzna etatyzmu” (OWC s. 222–223). Turańska T: „państwo jest wszystkim” (OWC s. 237). Chińska T: najgłębszy monizm, dynastia ustala kalendarz, barwy i muzykę (OLH s. 26). Bramińska F: państwo nie ma głosu w sprawach kastowych (OWC s. 220). Żydowska „?”: autor nazywa kahał „państwem wścibskim”, a państwo totalne „kahałem na olbrzymią skalę” (CZ s. 702–703, 955) — teza krytykowana jako antyżydowska, nie podstawa do T. Weto łacińskie: każdy centralizm toruje drogę państwu totalnemu (PD s. 383–384)."
+    },
+    {
+      "id": "US-13",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Państwo opiera się na biurokracji: administracji mianowanej, centralistycznej i „papierzanej”, a nie na samorządzie obywateli.",
+      "pytanie_do_tekstu": "Czy w tekście sprawy publiczne prowadzą mianowani urzędnicy według przepisów, czy samorządy i obieralni przedstawiciele?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 221–223, 227; PD s. 296, 333, 388; NOZ s. 175–176; RM s. 234–235; OCL s. 77–78; MP s. 241; CB2 s. 167; PLE2 s. 239–240",
+      "wniosek": false,
+      "uwaga": "Bizantyńska i chińska T wprost. Turańska T: twórcami biurokratyzmu byli według autora Mongołowie (MP s. 241; OCL s. 77–78; RM s. 234–235), choć NOZ s. 176 (1937) za kolebkę uważa Chiny, a CB2 s. 167 mówi, że Czyngis-chan rządził przez chińską biurokrację — rozbieżność; najpóźniejszy RM (1938) wymienia kolebkę mongolską. Łacińska F: państwo łacińskie jest obywatelskie i opiera się na samorządach (PD s. 333); biurokrację zaszczepiły Polsce zabory (PLE2 s. 240). Weto łacińskie to wniosek: autor uważa podział na państwa biurokratyczne i obywatelskie za jedyny zasadniczy (PD s. 388), a biurokrata szerzy gromadność (PD s. 333)."
+    },
+    {
+      "id": "US-14",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Naród w sensie Konecznego: dobrowolne zrzeszenie cywilizacyjne, wyrosłe ze społeczeństwa (nie z państwa), z ojczyzną, językiem ojczystym i historyzmem.",
+      "pytanie_do_tekstu": "Czy tekst mówi o narodzie jako o wspólnocie duchowej i historycznej, niezależnej od państwa i od języka czy pochodzenia?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": "obecnosc→wyklucza",
+        "turanian": "obecnosc→wyklucza",
+        "jewish": "obecnosc→wyklucza",
+        "brahmin": "obecnosc→wyklucza",
+        "arab": "obecnosc→wyklucza",
+        "chinese": "obecnosc→wyklucza"
+      },
+      "zrodlo": "OWC s. 229–233; PD s. 340–357; CUZ s. 135–136; CB2 s. 17, 36, 200; CZ s. 369, 675–676, 821; PPL s. 242–243; MET s. 4–5",
+      "wniosek": false,
+      "uwaga": "Naród istnieje tylko w cywilizacji łacińskiej (OWC s. 231–232); narodów nie wytworzyły bramińska, chińska, arabska ani bizantyńska (CUZ s. 136), bizantynizm i turańszczyzna ich nie znają (CB2 s. 200). Żydzi według autora narodem nie byli i ideę narodową przejęli w XIX w. z Europy (CZ s. 369, 821). Tezy o cywilizacji żydowskiej: teza autora, krytykowana jako antyżydowska. Weto obecności dla sześciu cywilizacji: naród w tym sensie wskazuje na składnik łaciński. Brak narodu NIE wyklucza łacińskiej: we wczesnym średniowieczu „narodów nie było” (CB2 s. 17, 36), a łacińska już istniała — dlatego bez weta „brak”. „Naród” jako państwo narodowe albo wspólnota krwi lub języka nie spełnia tej definicji."
+    },
+    {
+      "id": "US-15",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Jedność zbiorowości osiąga się przez ujednostajnienie: jedno prawo, jedna administracja, a odmienność uchodzi za zagrożenie.",
+      "pytanie_do_tekstu": "Czy tekst domaga się zrównania wszystkich regionów, grup i instytucji według jednego wzoru, czy dopuszcza jedność celu przy rozmaitości form?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "T",
+        "brahmin": "?",
+        "arab": "P",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 198; OCL s. 156–157, 174–176, 199, 216–218; PLE1 s. 19; PLE2 s. 22, 38, 47–48; PD s. 151–152; CZ s. 871–873; OCL s. 202–204; RM s. 230–232; CB2 s. 49–51",
+      "wniosek": true,
+      "uwaga": "Bizantyńska T wprost (OWC s. 198: jedność jako jednostajność). Turańska T: kultura słowiańsko-turańska zna tylko jednostajność (PLE2 s. 38, 47–48; teza autora krytykowana jako stereotyp Rosjan). Chińska T (wniosek: mechanizm = jednostajność, OLH s. 18–19; Konfucjusz „największy mechanik”). Żydowska T: dążenie do jednakowego prawa i mechanizacja przez aprioryzm (OCL s. 202–204; CZ s. 871–873) — teza autora, krytykowana jako antyżydowska. Weto łacińskie: kult jednostajności u ludów niebizantyńskich to bizantyński przeżytek (OCL s. 217). Arabska P: islam arabski był tolerancyjny i nie naruszał struktur społecznych ani samorządu podbitych (CB2 s. 49–51)."
+    },
+    {
+      "id": "US-16",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Jedność w rozmaitości: wspólna metoda i cel przy różnorodności odmian, samorządów i praw lokalnych.",
+      "pytanie_do_tekstu": "Czy tekst ceni różnorodność regionów, stanów i instytucji jako zgodną z jednością całości?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "P",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 10, 18–19; PD s. 35, 151–152, 334; OCL s. 216–218; CB2 s. 21, 23, 393; WPA s. 24–26; CB2 s. 49–51",
+      "wniosek": true,
+      "uwaga": "Metoda łacińska wzorowana na Kościele (OCL s. 216–218); stąd weto „brak”. Odwrotność US-15, ale sprawdzana pozytywnym sygnałem. Uwaga: „w każdej cywilizacji panuje jedność metody przy rozmaitości odmian (kultur)” (PD s. 35) — chodzi tu o życie zbiorowe wewnątrz państwa, nie o istnienie kultur. Arabska P: islam arabski był tolerancyjny i nie naruszał struktur społecznych ani samorządu podbitych (CB2 s. 49–51)."
+    },
+    {
+      "id": "US-17",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Zbiorowość (zwłaszcza państwo) jest urządzona jako mechanizm: z planu, utrzymywana przymusem, upraszczająca się i niezdolna do samouzdrawiania.",
+      "pytanie_do_tekstu": "Czy tekst projektuje urządzenia życia zbiorowego z gotowego planu i narzuca je przepisem, czy pozwala im wyrastać z doświadczenia i samorządu?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "T",
+        "brahmin": "?",
+        "arab": "P",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 5, 18–19; PD s. 150–158; MP s. 229–230; RMP s. 7–9; CB1 s. 68–70, 139, 188; RM s. 230–232; CZ s. 871–873; PPL s. 7, 75, 193; OCL s. 24, 48–49",
+      "wniosek": true,
+      "uwaga": "Państwo turańskie jest mechanizmem, łacińskie może być tylko organizmem, a mieszanina to „trucizna” (MP s. 230) — stąd weto. Bizantyńska T: mechanizacja społeczeństwa za Dioklecjana (CB1 s. 188). Chińska T: Konfucjusz „największy mechanik” (PD s. 155; RM s. 230–232). Żydowska T: sakralność → aprioryzm → mechanizacja (CZ s. 871–873) — teza autora, krytykowana jako antyżydowska. Arabska P: abstrakt prawny niekontrolowany życiem prowadził do aprioryzmu (OCL s. 48–49). Wyjątek: wyodrębnione działy mechaniczne (wojsko, egzekutywa, przemysł) są dopuszczalne także w łacińskiej (PPL s. 75, 193), więc ocenia się całość ustroju."
+    },
+    {
+      "id": "US-18",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Zbiorowość jest podzielona na dziedziczne, sakralnie ustalone kasty z własną autonomią prawną.",
+      "pytanie_do_tekstu": "Czy w tekście miejsce człowieka w społeczeństwie i jego obowiązki wyznacza urodzenie w zamkniętej grupie usankcjonowanej religijnie?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "T",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": "brak→wyklucza",
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 187–189, 220, 224, 239; OCL s. 21, 23, 65–66; PD s. 48, 50–51; CB1 s. 184; OCL s. 147–153; RM s. 147",
+      "wniosek": false,
+      "uwaga": "Bramińska trwa, dopóki są kasty i doktryna awatarów (OWC s. 239) — stąd weto. Bizantyńska P: od Dioklecjana przypisanie do miejsca i zawodu, przymusowe dziedziczenie zawodów przypomina ustrój kastowy (CB1 s. 184; OCL s. 147–153) — ale bez sakralnej sankcji."
+    },
+    {
+      "id": "US-19",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Społeczeństwo nie ma legalnej drogi wpływu na państwo i umie tylko robić rewolucje; dzieje to przemienność zastoju i przewrotu.",
+      "pytanie_do_tekstu": "Czy tekst przedstawia zmianę władzy lub ustroju głównie jako bunt i przewrót, a nie jako legalną reformę?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 221; PD s. 393–394; PLE2 s. 239–240; NOZ s. 176",
+      "wniosek": false,
+      "uwaga": "Chińska T wprost (OWC s. 221; PD s. 393: „klasyczna ziemia zastoju i rewolucji”). Łacińska F: personaliści „nigdy nie są rewolucjonistami” (PD s. 393–394), a opozycja jest legalna (SD-07). Biurokracja nosi w sobie rewolucję, a rewolucja wzmacnia biurokrację (NOZ s. 176; PLE2 s. 239–240), więc ten sygnał wiąże się z US-13."
+    },
+    {
+      "id": "US-20",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Treść ma pierwszeństwo przed formą (obrzędem, procedurą, literą przepisu).",
+      "pytanie_do_tekstu": "Czy tekst poświęca treść dla zachowania formy, czy odwrotnie?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "P"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 198; PPL s. 4–5; RAC s. 5; RM s. 347; PLE2 s. 79; CB2 s. 85, 113–115",
+      "wniosek": false,
+      "uwaga": "Forma nad treścią to cecha bizantynizmu (OWC s. 198; RM s. 347); Stolica Apostolska poświęca formę dla treści (PLE2 s. 79). Chińska P: przesadna waga form obrzędowych (CB2 s. 85, 113–115)."
+    },
+    {
+      "id": "US-21",
+      "wyznacznik": "Ustrój zbiorowości",
+      "stwierdzenie": "Władza i urzędnicy odpowiadają przed społeczeństwem lub prawem.",
+      "pytanie_do_tekstu": "Czy tekst przewiduje rozliczanie władzy i urzędników?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OCL s. 24–25, 47–48; MP s. 217, 221–222; NOZ s. 190",
+      "wniosek": true,
+      "uwaga": "Rzym: urzędnicy surowo odpowiadali po kadencji (OCL s. 24–25, 47–48); rządzenie bez odpowiedzialności to cecha turańska (MP s. 217, 221–222); w państwie totalnym odpowiedzialności najmniej (NOZ s. 190). Bizantyńska F jako wniosek z biurokracji."
+    },
+    {
+      "id": "CZ-01",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Zbiorowość mierzy czas (czasomiernictwo: pory, kwadry księżyca, liczenie lat).",
+      "pytanie_do_tekstu": "Czy tekst w ogóle posługuje się miarami czasu?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "T",
+        "turanian": "T",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "T",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 67, 214–215, 217",
+      "wniosek": true,
+      "uwaga": "Najniższy szczebel (OWC s. 214). Miary czasu z przyrody znają nawet ludy pierwotne (OWC s. 67), więc T dla wszystkich jest wnioskiem. Samo czasomiernictwo bez opanowania czasu to według OWC s. 217 osobny rodzaj, nie szczebel — stwierdzenie nie odróżnia cywilizacji, służy jako punkt wyjścia skali CZ-01…CZ-07."
+    },
+    {
+      "id": "CZ-02",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Zbiorowość liczy czas cyklami (np. cykl 60-letni), które powracają, zamiast prowadzić rachubę od stałego punktu.",
+      "pytanie_do_tekstu": "Czy tekst datuje lub ujmuje dzieje cyklami powracającymi?",
+      "wartosci": {
+        "latin": "?",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 214–215",
+      "wniosek": false,
+      "uwaga": "Drugi szczebel. Chiński cykl 60-letni wprost (OWC s. 214). O innych cywilizacjach notatki milczą. Nie mylić z teoriami cykli i nawrotów (Vico, Spengler), które Koneczny odrzuca (OWC s. 8–9, 241–242) — to inny temat."
+    },
+    {
+      "id": "CZ-03",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Zbiorowość ma kalendarz (uporządkowany rok z rachubą świąt i terminów).",
+      "pytanie_do_tekstu": "Czy tekst odwołuje się do stałego kalendarza?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "T",
+        "jewish": "T",
+        "brahmin": "?",
+        "arab": "T",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 214–215, 239; OLH s. 25–27; CZ s. 406–410",
+      "wniosek": true,
+      "uwaga": "Wprost: Chiny i Egipt (kalendarz bez ery), żydowska („kalendarz bez chronologii”, OLH s. 25–27). Arabska T jako wniosek z ery (CZ-05). Turańska T jako wniosek z przykładu Turcji (OWC s. 215, 239), którą autor zalicza do turańskiej (PD s. 302–303). Zmiana kalendarza sama nie zmienia cywilizacji (OWC s. 239)."
+    },
+    {
+      "id": "CZ-04",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Kalendarz ustala władza państwowa jako narzędzie rządzenia (obok rytuału i muzyki państwowej).",
+      "pytanie_do_tekstu": "Czy tekst przyznaje państwu lub dynastii prawo regulowania rachuby czasu i świąt?",
+      "wartosci": {
+        "latin": "?",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 26; RMP s. 7–8; RM s. 230–232",
+      "wniosek": false,
+      "uwaga": "Chińska T wprost: przejaw „najgłębszego monizmu”; państwo jako mechanizm „nakręcany” rytuałami, kalendarzem i muzyką. U pozostałych autor tego nie omawia. Powiązane z US-13 (etatyzm) i US-17 (mechanizm)."
+    },
+    {
+      "id": "CZ-05",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Zbiorowość ma erę: liczy lata od stałego punktu wyjścia.",
+      "pytanie_do_tekstu": "Czy tekst datuje wydarzenia w ciągłej rachubie lat od ustalonego początku?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "P",
+        "jewish": "P",
+        "brahmin": "?",
+        "arab": "T",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 214–215; OCL s. 40–41; CZ s. 406–410",
+      "wniosek": false,
+      "uwaga": "Era bez historyzmu: Żydzi, Arabowie, Turcja (OWC s. 214–215). Według późniejszego CZ (1943) dawni Izraelici ery nie mieli, rachuba od stworzenia świata pojawia się dopiero u Józefa Flawiusza — stąd żydowska P (rozbieżność OWC 1935 a CZ 1943, rozstrzygnięta na korzyść CZ). Tezy o cywilizacji żydowskiej: teza autora, krytykowana jako antyżydowska. Turańska P: era Turcji jest przejęta z islamu. Chińska F: kalendarz, który nie doprowadził do ery (OWC s. 214–215). Bramińska „?”: NAC s. 766 przypisuje Hindusom brak dat historycznych, ale nie mówi o erze."
+    },
+    {
+      "id": "CZ-06",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Zbiorowość prowadzi chronologię krytyczną: datuje wydarzenia i sprawdza tradycję.",
+      "pytanie_do_tekstu": "Czy tekst umieszcza fakty w datach i poddaje przekaz o przeszłości krytyce?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "?",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 18, 25–27; CZ s. 405–411; NAC s. 766; PD s. 148–149",
+      "wniosek": true,
+      "uwaga": "Żydowska F: „kalendarz bez chronologii”, chronologia biblijna szablonowa, brak dat w pamiętnikach (CZ s. 405–411). Tezy o cywilizacji żydowskiej: teza autora, krytykowana jako antyżydowska. Bramińska F: brak dat historycznych (NAC s. 766, za Le Bonem; uogólnienie krytykowane jako stereotyp wobec Hindusów). Chińska F (wniosek): kult przodków bez historyczności (PD s. 148–149)."
+    },
+    {
+      "id": "CZ-07",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Zbiorowość ma historyzm: świadomość historyczną, z której wyciąga wnioski na przyszłość, przy współmierności przyszłości z przeszłością.",
+      "pytanie_do_tekstu": "Czy tekst uzasadnia decyzje doświadczeniem historycznym własnej zbiorowości (rozumna tradycja), a nie gotową formułą ani ślepym naśladownictwem?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": "brak→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": "obecnosc→wyklucza",
+        "brahmin": "obecnosc→wyklucza",
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 215–216, 218, 232; CZ s. 411–412, 423; PD s. 148–150, 369; PLE1 s. 43–48; PLE2 s. 149; OLH s. 18",
+      "wniosek": false,
+      "uwaga": "Szczyt opanowania czasu; miała go cywilizacja rzymska, dziś tylko łacińska (OWC s. 215–216). Wprost F dla bizantyńskiej, bramińskiej, turańskiej, chińskiej i żydowskiej (CZ s. 423), arabska F według OWC (era bez historyzmu). Weto łacińskie: „cywilizacja zachodnia nigdzie nie obywa się bez historyzmu” (PLE2 s. 149). Weto obecności dla żydowskiej i bramińskiej wynika z definicji sakralności: cała spuścizna jest święta, więc historyzm jest wykluczony (CZ s. 411–412). Tezy o cywilizacji żydowskiej: teza autora, krytykowana jako antyżydowska. Historyzm maksymalny to zastój (PLE1 s. 46), więc konserwatyzm nie jest historyzmem."
+    },
+    {
+      "id": "CZ-08",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "„Termin” jest kryterium działania: działania mają wyznaczony czas wykonania, a terminów się dotrzymuje.",
+      "pytanie_do_tekstu": "Czy w tekście działania mają wyznaczone terminy i czy niedotrzymanie terminu traktuje się jako uchybienie?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 216–217; PD s. 42–43; MP s. 213; RM s. 70–71; NAP s. 3",
+      "wniosek": false,
+      "uwaga": "Termin to w czasie to, czym meta w przestrzeni (OWC s. 216). Nierozumienie terminu autor przypisuje Chińczykom, Hindusom i Arabom (PD s. 42–43), a lekceważenie czasu także Mongołom i Turkom (MP s. 213) — stąd turańska F. To uogólnienia autora krytykowane jako stereotypy etniczne; w tekście sprawdza się metodę (czy obowiązuje termin), a nie pochodzenie piszącego."
+    },
+    {
+      "id": "CZ-09",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Czas jest „kapitalizowany”: oszczędza się go i użytkuje wielokrotnie, a strata czasu (np. przez urzędy) uchodzi za szkodę i niemal kradzież.",
+      "pytanie_do_tekstu": "Czy tekst traktuje czas obywateli jako wartość, której marnowanie jest szkodą?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "?",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 216; OLH s. 26–27; MP s. 213; NOZ s. 177–178",
+      "wniosek": true,
+      "uwaga": "W pełni opanowała czas tylko łacińska (OLH s. 26–27; MP s. 213). Bizantyńska F to wniosek z NOZ s. 176–178: biurokracja (kolebka bizantyńska) kradnie czas obywateli. Żydowska „?”: autor mówi o braku chronologii, nie o gospodarowaniu czasem."
+    },
+    {
+      "id": "CZ-10",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Z opanowania czasu wyrasta etyka: pilność, oszczędność, przezorność i obowiązek wobec następnego pokolenia, z troską sięgającą „poza grób”.",
+      "pytanie_do_tekstu": "Czy tekst uzasadnia obowiązki dobrem przyszłych pokoleń i każe działać tak, jakby śmierć nie istniała?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "F",
+        "turanian": "F",
+        "jewish": "F",
+        "brahmin": "F",
+        "arab": "F",
+        "chinese": "F"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OWC s. 215, 217; MP s. 213; HET s. 3; RM s. 69–71; PD s. 211; PPL s. 67–68",
+      "wniosek": false,
+      "uwaga": "Stosunek do czasu to siódme z generaliów etyki (RM s. 69–70). „Tylko cywilizacja łacińska opanowuje czas, sięgając troską poza grób” (MP s. 213) — stąd F dla pozostałych. Teza wartościująca autora; uogólnienia o ludach są krytykowane jako stereotypy narodowe."
+    },
+    {
+      "id": "CZ-11",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Spuścizna jest święta i nienaruszalna: niczego nie wolno dodać ani ująć, normy dane są raz na zawsze, a „po pewnej dacie nic się już nie tworzy”.",
+      "pytanie_do_tekstu": "Czy tekst traktuje dawne normy jako niezmienne z racji świętości, a nie z racji doświadczenia?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "P",
+        "turanian": "F",
+        "jewish": "T",
+        "brahmin": "T",
+        "arab": "P",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": "obecnosc→wyklucza",
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "CZ s. 67–68, 411–412, 532–533, 572–573; OWC s. 208–209; CB2 s. 126; OCL s. 90–91",
+      "wniosek": true,
+      "uwaga": "Żydowska T wprost (CZ s. 411–412). Tezy o cywilizacji żydowskiej: teza autora, krytykowana jako antyżydowska. Bramińska T (wniosek z sakralności: petryfikacja, OWC s. 208–209). Arabska P (półsakralna). Bizantyńska P: konserwatyzm społeczny jak w Indiach i Egipcie (CB2 s. 126). Weto łacińskie z definicji: państwowość chrześcijańska nie była sakralna, bo mogła się zmieniać (CZ s. 445–446), a Kościół nie sakralizuje nawet własnych poglądów społecznych (CUZ s. 267)."
+    },
+    {
+      "id": "CZ-12",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Pamięć o przeszłości ma postać kultu przodków bez historyczności (genealogia bez chronologii i ery).",
+      "pytanie_do_tekstu": "Czy tekst czci przeszłość jako przodków lub obyczaj, nie umieszczając jej w datach i nie wyciągając z niej wniosków?",
+      "wartosci": {
+        "latin": "F",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "T"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "PD s. 148–149; OCL s. 103–106",
+      "wniosek": false,
+      "uwaga": "Chińska T wprost: Chińczycy mają kult przodków bez historyczności (PD s. 148–149), religia chińska przechodzi w kult przodków (OCL s. 103–106). Historyzm zaczyna się od prawa spadkowego i genealogii, ale w świadomej postaci wymaga chronologii i ery (PD s. 148–149)."
+    },
+    {
+      "id": "CZ-13",
+      "wyznacznik": "Stosunek do czasu",
+      "stwierdzenie": "Nazwiska są dziedziczne (pomost do historyzmu, związany z emancypacją rodziny).",
+      "pytanie_do_tekstu": "Czy w tekście ludzie noszą dziedziczne nazwiska rodzinne i czy pamięć rodu ma ciągłość imienną?",
+      "wartosci": {
+        "latin": "T",
+        "byzantine": "?",
+        "turanian": "?",
+        "jewish": "?",
+        "brahmin": "?",
+        "arab": "?",
+        "chinese": "?"
+      },
+      "veto": {
+        "latin": null,
+        "byzantine": null,
+        "turanian": null,
+        "jewish": null,
+        "brahmin": null,
+        "arab": null,
+        "chinese": null
+      },
+      "zrodlo": "OLH s. 18; CZ s. 412–420",
+      "wniosek": false,
+      "uwaga": "Oznaka historyzmu powstająca przy emancypacji rodziny (CZ s. 412–420). Notatki nie przypisują tej cechy wprost żadnej innej cywilizacji, więc „?”. Słaby sygnał pomocniczy, nie rozstrzyga sam."
+    }
+  ]
+}
