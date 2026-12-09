@@ -33,6 +33,8 @@
         "services/whyTooltip.js",
         "services/resultCard.js",
         "services/fabPosition.js",
+        "services/stwierdzeniaV3.js",
+        "services/resultCardV3.js",
         "content.js"
       ],
       "css": [
@@ -43,7 +45,9 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "koneczny.jpg"
+        "koneczny.jpg",
+        "assets/diagram-przeplywu-rys1.svg",
+        "assets/diagram-przeplywu-rys2.svg"
       ],
       "matches": [
         "<all_urls>"
