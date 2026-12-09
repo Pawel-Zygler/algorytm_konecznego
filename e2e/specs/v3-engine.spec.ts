@@ -64,8 +64,15 @@ test.describe('[v3] E2E: silnik v3 na analizie w trybie bezpośrednim', () => {
       await expect(page.locator(`.v3-veto[data-id="${id}"][data-civ="latin"]`)).toHaveCount(1);
     }
     await expect(page.locator('.v3-cell[data-id="QX-07"]')).toHaveAttribute('data-answer', 'P');
+    // Kolejność (Paweł 2026-12-09): najpierw dashboard v2, pod nim karta v3
+    const order = await page.locator('.koneczny-dashboard').evaluate((dash: Element) => {
+      const v3 = dash.parentElement!.querySelector('.koneczny-v3-card')!;
+      return dash.compareDocumentPosition(v3) & Node.DOCUMENT_POSITION_FOLLOWING;
+    });
+    expect(order).toBeTruthy();
     if (process.env.V3_SHOT) {
       await page.locator('.koneczny-v3-card').scrollIntoViewIfNeeded();
+      await page.locator('.koneczny-v3-card').evaluate((el: Element) => el.scrollIntoView({ block: 'center' }));
       await page.screenshot({ path: process.env.V3_SHOT });
     }
   });

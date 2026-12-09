@@ -5446,12 +5446,13 @@
     const hasV3Card = !!(data && data.v3 && data.v3.result && data.v3.shown !== false && globalThis.ResultCardV3 && globalThis.STWIERDZENIA_V3);
     const v3Error = data && data.v3 && data.v3.error && data.v3.mode === 'v3' ? String(data.v3.error) : '';
     const v3CardSlot = hasV3Card
-      ? '<div class="koneczny-v3-card" style="margin: 12px 16px 0 16px;"></div>'
-      : (v3Error ? `<div class="koneczny-v3-error" style="margin: 12px 16px 0 16px; padding: 10px 12px; border: 1px solid #b45309; border-radius: 8px; color: #fbbf24; font-size: 12.5px;">Algorytm v3: analiza się nie udała (${escapeHtml(v3Error)}). Poniżej wynik v2.</div>` : '');
+      ? '<div class="koneczny-v3-card" style="margin: 16px 16px 12px 16px;"></div>'
+      : (v3Error ? `<div class="koneczny-v3-error" style="margin: 16px 16px 12px 16px; padding: 10px 12px; border: 1px solid #b45309; border-radius: 8px; color: #fbbf24; font-size: 12.5px;">Algorytm v3: analiza się nie udała (${escapeHtml(v3Error)}). Poniżej wynik v2.</div>` : '');
 
+    // Kolejność (Paweł 2026-12-09): najpierw dashboard v2, pod nim karta v3, potem zakładki v2.
     content.innerHTML = `
-      ${v3CardSlot}
       ${dashboardHtml}
+      ${v3CardSlot}
       <div class="tab-bar">
         <button class="tab-btn ${activeTabId === 'tab-sacrality' ? 'active' : ''}" id="tab-sacrality" title="${t('Krok 1: Indeks Sakralności', 'Step 1: Sacrality Index')}">${t('1. Sakralność', '1. Sacrality')}</button>
         <button class="tab-btn ${activeTabId === 'tab-spirit' ? 'active' : ''}" id="tab-spirit" title="${t('Krok 2: Supremacja Ducha', 'Step 2: Supremacy of Spirit')}">${t('2. Supremacja Ducha', '2. Supremacy of Spirit')}</button>
