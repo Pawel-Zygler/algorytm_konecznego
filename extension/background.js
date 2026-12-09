@@ -7,6 +7,55 @@ import { buildTasksForAnalysis } from './services/prompts.js';
 import { runTasksWithConcurrency, fetchPdfAsPart } from './services/geminiClient.js';
 import { calculateKonecznyMetrics, applyKonecznyClassifier, normalizeLlmData } from './services/konecznyEngine.js';
 import { recordAndGetHistoryStats } from './services/historyStorage.js';
+// v3 (UMD, kolejność ważna: dane → klasyfikator → etap LLM → przełącznik)
+import './services/stwierdzeniaV3.js';
+import './services/konecznyModelV3.js';
+import './services/llmV3.js';
+import './services/modelSwitch.js';
+
+/**
+ * Etap v3: 131 pytań do tekstu (7 zadań po wyznaczniku) → weryfikacja cytatów (S-01) → klasyfikator v3.
+ * Zwraca obiekt dla result.v3: { result, answers, mode, shown, downgraded, notes } albo { error }.
+ */
+async function runV3(text, isPdf, pdfPart, apiKey, mode, log) {
+  const L = globalThis.LlmV3;
+  const V3 = globalThis.KonecznyModelV3;
+  const notes = [];
+  const tasks = L.buildTasks(text, isPdf);
+  log('info', `[v3] Pytania do tekstu: ${tasks.length} porcji, 131 stwierdzeń`);
+  const raw = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log);
+  let ver = L.verify(raw, text, { isPdf });
+
+  // S-08: siły mieszane bez wskazanej przewagi → dopytaj o SD-02
+  if (ver.plain['SD-01'] === 'P' && (ver.plain['SD-02'] || '?') === '?') {
+    log('info', '[v3] SD-01 = P bez przewagi sił: dopytuję o SD-02 (S-08)');
+    try {
+      const extra = await runTasksWithConcurrency([L.buildFollowUpTask(text, isPdf, 'SD-02')], apiKey, 1, pdfPart, log);
+      const v2 = L.verify(extra, text, { isPdf });
+      if (v2.answers['SD-02']) {
+        ver.answers['SD-02'] = v2.answers['SD-02'];
+        ver.plain['SD-02'] = v2.plain['SD-02'];
+        ver.downgraded.push(...v2.downgraded);
+      }
+    } catch (e) {
+      log('warn', `[v3] Dopytanie o SD-02 nie powiodło się: ${e?.message || e}`);
+    }
+    if ((ver.plain['SD-02'] || '?') === '?') {
+      notes.push('SD-01 = P, a tekst nie wskazuje przewagi sił (SD-02 = ?): SD-01 liczone jako „?” (S-08).');
+      ver.plain['SD-01'] = '?';
+      ver.answers['SD-01'] = { ...ver.answers['SD-01'], odp: '?', uwaga: 'brak przewagi sił (S-08)' };
+    }
+  }
+
+  const result = V3.classify(ver.plain);
+  result.notes = [...(result.notes || []), ...notes];
+  if (ver.downgraded.length) {
+    result.notes.push(`${ver.downgraded.length} odpowiedzi bez cytatu obecnego w tekście zamieniono na „?” (S-01).`);
+  }
+  if (isPdf) result.notes.push('Dokument PDF: cytatów nie sprawdzono z tekstem w przeglądarce (S-01).');
+  log('info', `[v3] Wynik: ${result.key} (${result.status}), odpowiedzi z cytatem: ${result.answered}, zamienione na „?”: ${ver.downgraded.length}`);
+  return { result, answers: ver.answers, mode, shown: mode === 'v3', downgraded: ver.downgraded };
+}
 
 async function handleAnalyzeText(payload, apiKey, onLog = null) {
   const log = (level, message) => {
@@ -35,6 +84,15 @@ async function handleAnalyzeText(payload, apiKey, onLog = null) {
   log('info', `Start analizy: tryb=${normalizedMode}, typ=${isPdf ? 'PDF' : 'HTML'}, zadań=${tasks.length}`);
 
   const pdfPart = isPdf ? await fetchPdfAsPart(pdfUrl, apiKey, log) : null;
+  const modelVersion = globalThis.ModelSwitch.resolveVersion({ modelVersion: payload?.model_version });
+  const wantV3 = modelVersion !== 'v2' && !isPartial;
+  // v2 i v3 równolegle; błąd v3 nie psuje wyniku v2
+  const v3Promise = wantV3
+    ? runV3(text || '', isPdf, pdfPart, apiKey, modelVersion, log).catch((err) => {
+      log('error', `[v3] Błąd etapu v3: ${err?.message || err}`);
+      return { error: err?.message || String(err), mode: modelVersion, shown: false };
+    })
+    : Promise.resolve(null);
   const llmData = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log);
 
   log('info', `Zebrano odpowiedzi dla ${Object.keys(llmData).length}/${tasks.length} sekcji. Liczę metryki Konecznego...`);
@@ -49,6 +107,16 @@ async function handleAnalyzeText(payload, apiKey, onLog = null) {
     result = applyKonecznyClassifier(text || title || '', result, ratings.koneczny_facts);
   }
   result.mode = normalizedMode === 'mantis' ? 'jmantis' : normalizedMode;
+
+  const v3 = await v3Promise;
+  if (v3) {
+    if (v3.result) {
+      v3.comparison = globalThis.ModelSwitch.compare(
+        { key: result.civ_key, status: result.classification?.status }, v3.result);
+    }
+    result.v3 = v3;
+  }
+  result.model_version = modelVersion;
 
   result.history_stats = await recordAndGetHistoryStats(url, result.quincunx_coherence_score);
   result.source_url = url || '';
