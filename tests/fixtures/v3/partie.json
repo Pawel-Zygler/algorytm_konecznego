@@ -10,9 +10,9 @@
       "oczekiwane": {
         "klucze": ["mixed"],
         "statusy": ["mixed"],
-        "zlamane_weta": [{ "id": "QX-07", "civ": "latin" }],
+        "zlamane_weta": [{ "id": "QX-07", "civ": "latin" }, { "id": "ET-19", "civ": "latin" }, { "id": "ET-01", "civ": "latin" }],
         "nie_moze": ["latin", "byzantine"],
-        "podstawa": "Decyzja Pawła 2026-12-09: zastrzeżenie z s. 15 (akceptacja „zgodnych z prawem przesłanek do przerywania ciąży”) jest wetem, więc PiS nigdy nie dostaje łacińskiej „określonej”; oczekiwana mieszanka. Bizantyńska tylko przez błąd sił „mieszanych” v2 (scenariusz, pkt 1)."
+        "podstawa": "Decyzja Pawła 2026-12-09: zastrzeżenie z s. 15 (akceptacja „zgodnych z prawem przesłanek do przerywania ciąży”) jest wetem, więc PiS nigdy nie dostaje łacińskiej „określonej”; oczekiwana mieszanka. Bizantyńska tylko przez błąd sił „mieszanych” v2 (scenariusz, pkt 1). Decyzja Pawła 2026-12-09 (silnik v3): według S-02 odpowiedź P łamie też weta ET-19 i ET-01, więc złamane są trzy weta łacińskie."
       },
       "odpowiedzi": {
         "QX-07": { "odp": "P", "cytat": "Uznajemy za niedopuszczalne zabijanie dzieci nienarodzonych", "strona": "15", "cytat_przeciw": "Wierzymy w imperatyw ratowania życia matki w przypadku zachodzenia zgodnych z prawem przesłanek do przerywania ciąży", "strona_przeciw": "15" },
