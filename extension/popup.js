@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const DEFAULT_BACKEND_URL = 'http://localhost:8005';
   
   const executionModeSelect = document.getElementById('executionMode');
+  const modelVersionSelect = document.getElementById('modelVersion');
   const backendUrlGroup = document.getElementById('backendUrlGroup');
   const backendUrlInput = document.getElementById('backendUrl');
   const apiKeyInput = document.getElementById('apiKey');
@@ -80,7 +81,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Load configuration from Chrome local storage
-  chrome.storage.local.get(['executionMode', 'backendUrl', 'apiKey', 'selectedIndices', 'analysisMode'], (res) => {
+  chrome.storage.local.get(['executionMode', 'backendUrl', 'apiKey', 'selectedIndices', 'analysisMode', 'modelVersion'], (res) => {
+    if (modelVersionSelect && globalThis.ModelSwitch) {
+      modelVersionSelect.value = globalThis.ModelSwitch.resolveVersion(res || {});
+    }
     let url = res?.backendUrl || DEFAULT_BACKEND_URL;
     if (url.includes(':8000')) {
       url = url.replace(':8000', ':8005');
@@ -132,6 +136,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Wersja algorytmu v2/v3 (docs/v3/KONTRAKT.md, część 5): zapisywana od razu, jak pozycja głowy
+  if (modelVersionSelect) {
+    modelVersionSelect.addEventListener('change', () => {
+      chrome.storage.local.set({ modelVersion: modelVersionSelect.value });
+    });
+  }
+
   const selectAllBtn = document.getElementById('selectAllBtn');
   const deselectAllBtn = document.getElementById('deselectAllBtn');
 
@@ -163,7 +174,8 @@ document.addEventListener('DOMContentLoaded', () => {
       backendUrl: url,
       apiKey: key,
       selectedIndices: selectedIndices,
-      analysisMode: activeMode
+      analysisMode: activeMode,
+      ...(modelVersionSelect ? { modelVersion: modelVersionSelect.value } : {})
     }, () => {
       saveBtn.textContent = 'Zapisano!';
       saveBtn.classList.add('btn-saved');

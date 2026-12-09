@@ -1980,13 +1980,13 @@
       const mode = config.analysisMode || 'mantis';
 
       if (pageData && pageData.pdf_url) {
-        reqBody = { pdf_url: pageData.pdf_url, url: window.location.href, title: document.title, mode: mode };
+        reqBody = { pdf_url: pageData.pdf_url, url: window.location.href, title: document.title, mode: mode, model_version: config.modelVersion || 'v3' };
         if (selectedIndices && mode === 'full') reqBody.target_indices = selectedIndices;
       } else {
         if (!pageData || pageData.length < 50) {
           throw new Error('Niewystarczająca ilość tekstu na stronie.');
         }
-        reqBody = { text: pageData, url: window.location.href, title: document.title, mode: mode };
+        reqBody = { text: pageData, url: window.location.href, title: document.title, mode: mode, model_version: config.modelVersion || 'v3' };
         if (selectedIndices && mode === 'full') reqBody.target_indices = selectedIndices;
       }
 
@@ -5442,12 +5442,17 @@
 
     // Karta wyniku v3 (sekcje 1B, 4C, 3B, 2B, 5B + diagram UML pod ⓘ) — tylko gdy wynik niesie data.v3
     // ({ result, answers }) z klasyfikatora v3 (PLAN-MIGRACJI PR05–PR08). Dashboard v2 poniżej zostaje bez zmian.
-    const hasV3Card = !!(data && data.v3 && data.v3.result && globalThis.ResultCardV3 && globalThis.STWIERDZENIA_V3);
-    const v3CardSlot = hasV3Card ? '<div class="koneczny-v3-card" style="margin: 12px 16px 0 16px;"></div>' : '';
+    // Tryb „both” (porównanie w tle) liczy v3, ale go nie pokazuje: data.v3.shown === false.
+    const hasV3Card = !!(data && data.v3 && data.v3.result && data.v3.shown !== false && globalThis.ResultCardV3 && globalThis.STWIERDZENIA_V3);
+    const v3Error = data && data.v3 && data.v3.error && data.v3.mode === 'v3' ? String(data.v3.error) : '';
+    const v3CardSlot = hasV3Card
+      ? '<div class="koneczny-v3-card" style="margin: 16px 16px 12px 16px;"></div>'
+      : (v3Error ? `<div class="koneczny-v3-error" style="margin: 16px 16px 12px 16px; padding: 10px 12px; border: 1px solid #b45309; border-radius: 8px; color: #fbbf24; font-size: 12.5px;">Algorytm v3: analiza się nie udała (${escapeHtml(v3Error)}). Poniżej wynik v2.</div>` : '');
 
+    // Kolejność (Paweł 2026-12-09): najpierw dashboard v2, pod nim karta v3, potem zakładki v2.
     content.innerHTML = `
-      ${v3CardSlot}
       ${dashboardHtml}
+      ${v3CardSlot}
       <div class="tab-bar">
         <button class="tab-btn ${activeTabId === 'tab-sacrality' ? 'active' : ''}" id="tab-sacrality" title="${t('Krok 1: Indeks Sakralności', 'Step 1: Sacrality Index')}">${t('1. Sakralność', '1. Sacrality')}</button>
         <button class="tab-btn ${activeTabId === 'tab-spirit' ? 'active' : ''}" id="tab-spirit" title="${t('Krok 2: Supremacja Ducha', 'Step 2: Supremacy of Spirit')}">${t('2. Supremacja Ducha', '2. Supremacy of Spirit')}</button>
@@ -5789,7 +5794,7 @@
 
   function getStorageData() {
     return new Promise(resolve => {
-      chrome.storage.local.get(['backendUrl', 'apiKey', 'selectedIndices', 'analysisMode'], data => {
+      chrome.storage.local.get(['backendUrl', 'apiKey', 'selectedIndices', 'analysisMode', 'modelVersion'], data => {
         let backendUrl = data ? data.backendUrl || 'http://localhost:8005' : 'http://localhost:8005';
         if (backendUrl.includes(':8000')) {
           backendUrl = backendUrl.replace(':8000', ':8005');

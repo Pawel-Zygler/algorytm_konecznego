@@ -131,11 +131,13 @@ Każdy PR jest mały, lokalnie przechodzi wszystkie testy v2 i zdejmuje `test.fa
 | PR15 | v3 domyślnie | `modelVersion` domyślnie `v3`, v2 dostępna w przełączniku | — | e2e z domyślnym v3 |
 | PR16 | usunięcie v2 | usunięcie elementów z części 2.3, testów v2 zastąpionych przez v3 | — | — |
 
+Stan 2026-12-09 (silnik v3, wątek „Zbuduj silnik v3 algorytmu”): w jednym PR weszły PR03 (przełącznik, popup `#modelVersion`), PR05–PR07 (klasyfikator `konecznyModelV3.js`, wszystkie 194 testy akceptacyjne bez `test.fail()`) i PR08 w części JS (etap LLM `llmV3.js` w trybie bezpośrednim wtyczki). Bez zmian zostały: backend (`model_version`, `koneczny_model_v3.py`, parytet JS i Python), `scripts/v3/porownaj.mjs`, PR09–PR16. Paweł zdecydował 2026-12-09, że v3 jest domyślne od razu (część PR15 wcześniej), żeby karta v3 była widoczna po aktualizacji wtyczki; v2 zostaje w popupie. Decyzja Pawła 2026-12-09: PiS łamie trzy weta łacińskie (QX-07, ET-19, ET-01), zgodnie z S-02.
+
 Kolejność ma powód. PR02 naprawia v2 przed porównaniem, bo inaczej każda różnica v2/v3 wynikałaby z błędu P0. PR03 przed logiką v3, bo każdy następny PR ma od razu raport porównania.
 
 ## 4. Przełącznik v2/v3
 
-- Rozszerzenie: `ModelSwitch.resolveVersion(config)` czyta `modelVersion` z `chrome.storage`; wartości `v2` (domyślnie), `v3`, `both`. Popup: `<select id="modelVersion">`.
+- Rozszerzenie: `ModelSwitch.resolveVersion(config)` czyta `modelVersion` z `chrome.storage`; wartości `v2`, `v3` (domyślnie od 2026-12-09), `both`. Popup: `<select id="modelVersion">`.
 - Backend: pole `model_version` w `POST /api/analyze` i zmienna `KONECZNY_MODEL_VERSION`, te same wartości. Pole w żądaniu wygrywa ze zmienną.
 - Tryb `both` (tryb cienia): liczy obie wersje, pokazuje v2, a wynik v3 zapisuje w `result.v3` i w historii (`history.db`) do porównania. Użytkownik nie widzi różnicy, dopóki sam nie przełączy na `v3`.
 - Wycofanie: przełącznik na `v2` przywraca stare zachowanie bez wdrożenia, aż do PR16.
