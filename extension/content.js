@@ -5440,7 +5440,13 @@
       </div>
     `;
 
+    // Karta wyniku v3 (sekcje 1B, 4C, 3B, 2B, 5B + diagram UML pod ⓘ) — tylko gdy wynik niesie data.v3
+    // ({ result, answers }) z klasyfikatora v3 (PLAN-MIGRACJI PR05–PR08). Dashboard v2 poniżej zostaje bez zmian.
+    const hasV3Card = !!(data && data.v3 && data.v3.result && globalThis.ResultCardV3 && globalThis.STWIERDZENIA_V3);
+    const v3CardSlot = hasV3Card ? '<div class="koneczny-v3-card" style="margin: 12px 16px 0 16px;"></div>' : '';
+
     content.innerHTML = `
+      ${v3CardSlot}
       ${dashboardHtml}
       <div class="tab-bar">
         <button class="tab-btn ${activeTabId === 'tab-sacrality' ? 'active' : ''}" id="tab-sacrality" title="${t('Krok 1: Indeks Sakralności', 'Step 1: Sacrality Index')}">${t('1. Sakralność', '1. Sacrality')}</button>
@@ -5504,6 +5510,15 @@
         </div>
       </div>
     `;
+
+    if (hasV3Card) {
+      try {
+        globalThis.ResultCardV3.render(content.querySelector('.koneczny-v3-card'), data.v3.result,
+          globalThis.STWIERDZENIA_V3.stwierdzenia, data.v3.answers || {});
+      } catch (e) {
+        console.warn('[Koneczny] karta v3 nie powstała:', e);
+      }
+    }
 
     const tabSacrality = content.querySelector('#tab-sacrality');
     const tabSpirit = content.querySelector('#tab-spirit');

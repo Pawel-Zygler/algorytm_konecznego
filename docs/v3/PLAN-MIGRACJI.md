@@ -84,6 +84,8 @@ Paweł wybrał 2026-12-09 warianty z makiet (https://claude.ai/artifact/78DZ3RiS
 | 4. Pytania kluczowe | 4C: po jednym pytaniu, z dowodami za i przeciw | `path` (węzły rys. 1) i weta kandydata, `cytat`, `cytat_przeciw` |
 | 5. Odpowiedzi | 5B: mapa kwadratów | `answered` i odpowiedzi na wszystkie pytania |
 
+Stan 2026-12-09: sekcje 1B, 2B, 3B, 4C, 5B i diagram UML pod przyciskiem ⓘ są w `extension/services/resultCardV3.js` (decyzja Pawła: „5. implementuj, pytania kluczowe C, współmierność B, trójprawo B, macierz wet B”). Sekcja 6 „Ścieżka decyzji” odłożona, panel drzewa v2 zostaje. Karta rysuje się w dashboardzie tylko, gdy wynik niesie `data.v3 = { result, answers }`, czyli po PR05–PR08.
+
 Otwarte: makiety zostały potem przebudowane na Macierz, Tablicę decyzyjną i Diagram przepływu. Doszła sekcja 6 „Ścieżka decyzji” w miejsce pięciu zakładek drzew v2 (Klucz s. 234, Schemat klasyczny, Metoda odwrotna, Czas, Pion łaciński). Sekcja 5 pokazuje 131 stwierdzeń, a czy 369 pytań indeksów zostaje jako drugi poziom, nie jest jeszcze ustalone. Paweł nie wybrał jeszcze wariantów nowej wersji makiet. PR12 zaczyna się od tej decyzji, a do tego czasu obowiązuje wybór powyżej.
 
 ### 2.5. 13 faktów v2 → stwierdzenia v3
