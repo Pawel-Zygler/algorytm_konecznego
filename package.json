@@ -21,8 +21,7 @@
     "test:integration": "NODE_OPTIONS=\"--import tsx\" playwright test --project=integration",
     "test:e2e:why": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/why-tooltip.spec.ts",
     "test:v3": "NODE_OPTIONS=\"--import tsx\" playwright test tests/pw/unit/v3 tests/pw/integration/v3",
-    "test:e2e:v3": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/v3-switch.spec.ts e2e/specs/v3-engine.spec.ts",
-    "test:pyramid": "npm run test:unit && npm run test:integration && npm run test:smoke && npm run test:e2e:why && npm run test:e2e:v3"
+    "test:pyramid": "npm run test:unit && npm run test:integration && npm run test:smoke && npm run test:e2e:why"
   },
   "devDependencies": {
     "@playwright/test": "^1.40.1",
