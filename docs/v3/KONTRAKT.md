@@ -32,9 +32,15 @@ Odpowiedzi to odpowiedzi tekstu, nie wartości macierzy (semantyka: `reguly/uzup
   vetoes_by_civ: { latin: [ { id, kind, answer } ], byzantine: [], … },  // złamane weta każdej z 7 cywilizacji
   foreign: [ 'byzantine' ],         // obce składniki mieszanki (S-07)
   path: [ { node: 'Q2', ids: ['SD-11', 'PP-08'], answer: 'F', source: 'OWC s. 208, 219, 234' } ],
-  answered: 12                      // liczba odpowiedzi innych niż '?'
+  answered: 12,                     // liczba odpowiedzi innych niż '?'
+  // pola dodatkowe (silnik v3, 2026-12-09):
+  dominance_step: { step: 1, label: '…' } | null,  // który krok rys. 2 rozstrzygnął przewagę (0 = remis, zostaje kandydat)
+  mixture_reason: 'quincunx' | 'turanian_background' | 'no_monism' | null,  // mieszanka wskazana już na rys. 1
+  notes: [ '…' ]                    // adnotacje (S-05, S-06, S-08)
 }
 ```
+
+Implementacja: `extension/services/konecznyModelV3.js`. Etap LLM (131 pytań w 7 porcjach po wyznaczniku, weryfikacja cytatów S-01, dopytanie o SD-02 przy S-08): `extension/services/llmV3.js`, wywoływany z `extension/background.js`. Wynik analizy niesie `result.v3 = { result, answers, mode, shown, downgraded, comparison }` albo `{ error, mode, shown: false }`. Odpowiedzi z PDF nie da się sprawdzić z tekstem w przeglądarce, więc mają `zweryfikowany: false`.
 
 Błąd: `classify({'SD-01': 'P', 'SD-02': '?'})` rzuca wyjątek z kodem `brak_przewagi_sil` (S-08).
 
@@ -52,12 +58,12 @@ Błąd: `classify({'SD-01': 'P', 'SD-02': '?'})` rzuca wyjątek z kodem `brak_pr
 `extension/services/modelSwitch.js` (UMD):
 
 ```js
-ModelSwitch.resolveVersion(config)   // 'v2' (domyślnie) | 'v3' | 'both'; config.modelVersion z chrome.storage
+ModelSwitch.resolveVersion(config)   // 'v2' | 'v3' (domyślnie od 2026-12-09, decyzja Pawła) | 'both'; config.modelVersion z chrome.storage
 ModelSwitch.compare(v2Result, v3Result)
 // → { same: boolean, v2: { key, status }, v3: { key, status }, diffs: [ { field, v2, v3 } ] }
 ```
 
-Popup: pole `<select id="modelVersion">` z opcjami `v2` (domyślnie), `v3`, `both`, zapisywane w `chrome.storage` jako `modelVersion`.
+Popup: pole `<select id="modelVersion">` z opcjami `v2`, `v3` (domyślnie), `both`, zapisywane w `chrome.storage` jako `modelVersion`.
 
 Backend: pole `model_version` w `POST /api/analyze` i zmienna środowiskowa `KONECZNY_MODEL_VERSION`, te same wartości. Tryb `both` liczy obie wersje, pokazuje v2, a wynik v3 zapisuje w `result.v3` do porównania. Szczegóły: `PLAN-MIGRACJI.md`, część 4.
 

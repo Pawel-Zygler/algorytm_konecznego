@@ -23,6 +23,15 @@
         </select>
       </div>
 
+      <div class="form-group" style="margin-bottom: 0.625rem;">
+        <label for="modelVersion">Wersja algorytmu</label>
+        <select id="modelVersion" name="modelVersion" style="width: 100%; padding: 0.45rem 0.6rem; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.85rem;">
+          <option value="v2">v2 (dotychczasowa)</option>
+          <option value="v3" selected>v3 (karta wyniku v3 + dashboard v2)</option>
+          <option value="both">both: porównanie w tle (widać v2)</option>
+        </select>
+      </div>
+
       <div class="form-group" id="backendUrlGroup" style="margin-bottom: 0.625rem;">
         <label for="backendUrl">Adres URL Backendu</label>
         <input type="url" id="backendUrl" name="backendUrl" placeholder="http://localhost:8005" required>
@@ -227,6 +236,7 @@
     <span id="versionTag" class="version-tag">v1.5.0</span>
   </footer>
 
+  <script src="services/modelSwitch.js"></script>
   <script src="popup.js"></script>
 </body>
 
