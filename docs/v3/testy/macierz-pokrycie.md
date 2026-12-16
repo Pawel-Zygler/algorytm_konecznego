@@ -74,21 +74,19 @@ Te punkty nie są rozbieżnościami, tylko wyborem tam, gdzie diagram i S-xx nic
 
 ## Rozbieżności
 
+### Rozstrzygnięte: S-14 (decyzja Pawła 2026-12-16)
+
+Weto łamie tylko czystą postać cywilizacji; przewagę w mieszance wyznaczają wpływy w tekście według kroków rys. 2, łącznie z kandydatem, którego weto padło. Silnik już tak działa. Reguły ustroj R7.1, R7.4, prawo R-37 i etyka MIX-1, które mówiły inaczej, oznaczono jako opisowe (`docs/v3/reguly/*.md`, `uzupelnienia.md` S-14), a ich testy `bug:` zamieniono na zwykłe testy S-14 w `reguly.unit.spec.ts`.
+
 ### Silnik ≠ reguły (testy `bug:` z `test.fail()`, `reguly.unit.spec.ts`)
 
 Silnik idzie za diagramem; reguły z plików `*-reguly.md` mówią coś innego. Silnika ani macierzy nie zmieniano.
 
 | Kod | Reguła | Przypadek | Reguła mówi | Silnik daje |
 |---|---|---|---|---|
-| R71 | ustroj R7.1 | profil łaciński, QX-07 = P | cywilizacja ze złamanym wetem nie może dominować | mieszanka z przewagą łacińskiej (krok 1) |
-| R37 | prawo R-37 | profil łaciński, PP-03 = T | przewaga bizantyńska | przewaga łacińska (krok 1) |
-| R74 | ustroj R7.3–R7.4 | profil łaciński, SD-04 = SD-08 = T | dominuje praktyka (bizantyńska/turańska) | przewaga łacińska (krok 1) |
-| MIX1 | etyka MIX-1 | profil łaciński, ET-01 = F | przewaga metody publicznej | przewaga łacińska (krok 1) |
 | R76A | ustroj R7.6a | profil bizantyński, US-04 = T, US-01 = F | turańska składnikiem mieszanki | czysta bizantyńska „określona” |
 | R02 | ustroj R0.2 | profil żydowski, US-18 = T | bramińska (kasty) | żydowska (Q2a pyta o PP-18, nie US-18) |
 | R03 | ustroj R0.3 | profil łaciński, SD-12 = T | arabska półsakralna | łacińska „określona” (Q2 wymaga też SD-11/PP-08 = P) |
-
-R71, R37, R74 i MIX1 mają wspólną przyczynę: krok 1 rys. 2 (zgodność trójprawa) liczy przewagę wśród wszystkich 7 cywilizacji, więc gdy tekst ma trójprawo kandydata, kandydat wygrywa przewagę mimo złamanego weta, a reguły, które każą rozstrzygać praktyką albo etyką publiczną, nigdy nie dochodzą do głosu. To decyzja o metodzie, nie poprawka kodu.
 
 ### Silnik ≠ macierz w przypadkach generowanych
 

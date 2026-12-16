@@ -1,6 +1,7 @@
 /**
  * @macierz — REGUŁY z ustroj-reguly.md, prawo-reguly.md i etyka-reguly.md (audyt-v3/macierz; w repo docs/v3/reguly/),
- * które mówią coś rozstrzygalnego o wyniku, a nie są zapisane w samym diagramie. Gdzie silnik idzie za diagramem
+ * które mówią coś rozstrzygalnego o wyniku, a nie są zapisane w samym diagramie. R7.1, R7.4, R-37 i MIX-1 są od 2026-12-16
+ * opisowe (S-14: weto łamie tylko czystość, przewaga z wpływów w tekście). Gdzie silnik idzie za diagramem
  * wbrew regule, test ma prefiks „bug:” i test.fail(): silnika ani macierzy tu nie poprawiamy (opis w raporcie
  * docs/v3/testy/macierz-pokrycie.md, „Rozbieżności”).
  */
@@ -43,33 +44,32 @@ test.describe('[v3 macierz] Reguły zgodne z silnikiem', () => {
       expect(r.key, c).not.toBe(c);
     }
   });
+  test('S-14: weto łamie tylko czystość; łacińska ze złamanym QX-07 nadal przeważa (R7.1 nie wyklucza kandydata)', TAG, () => {
+    const r = run({ 'QX-07': 'P' });
+    expect(r.key).toBe('mixed');
+    expect(r.dominant).toBe('latin');
+    expect(r.vetoes_by_civ.latin.map((v: any) => v.id)).toContain('QX-07');
+  });
+  test('S-14: łacińskie trójprawo + monizm publiczny (PP-03 = T) → mieszanka z przewagą łacińską, bizantyńska obcym składnikiem (R-37 opisowo)', TAG, () => {
+    const r = run({ 'PP-03': 'T' });
+    expect(r.key).toBe('mixed');
+    expect(r.dominant).toBe('latin');
+    expect(r.foreign).toContain('byzantine');
+  });
+  test('S-14: praktyka bizantyńska/turańska (SD-04 = SD-08 = T) przy łacińskich wpływach → przewaga łacińska, obce składniki z praktyki (R7.4 opisowo)', TAG, () => {
+    const r = run({ 'SD-04': 'T', 'SD-08': 'T' });
+    expect(r.key).toBe('mixed');
+    expect(r.dominant).toBe('latin');
+    expect(r.foreign).toEqual(expect.arrayContaining(['byzantine', 'turanian']));
+  });
+  test('S-14: etyka publiczna zwolniona z etyki (ET-01 = F) przy łacińskich wpływach → przewaga łacińska (MIX-1 opisowo)', TAG, () => {
+    const r = run({ 'ET-01': 'F' });
+    expect(r.key).toBe('mixed');
+    expect(r.dominant).toBe('latin');
+  });
 });
 
 test.describe('[v3 macierz] Reguły, z którymi silnik się rozjeżdża (bug:)', () => {
-  test('bug: R71 — cywilizacja ze złamanym wetem nie może być przewagą mieszanki (ustroj R7.1)', TAG, () => {
-    bug('R71');
-    const r = run({ 'QX-07': 'P' });
-    expect(r.key).toBe('mixed');
-    expect(r.vetoes_by_civ[r.dominant].map((v: any) => v.id), `przewaga ${r.dominant} ma złamane weto`).toEqual([]);
-  });
-  test('bug: R37 — prawo prywatne łacińskie + prawo publiczne pochłania prywatne → przewaga bizantyńska (prawo R-37)', TAG, () => {
-    bug('R37');
-    const r = run({ 'PP-03': 'T' });
-    expect(r.key).toBe('mixed');
-    expect(r.dominant).toBe('byzantine');
-  });
-  test('bug: R74 — deklaracje łacińskie, praktyka bizantyńska/turańska (SD-04, SD-08 = T) → dominuje praktyka (ustroj R7.3–R7.4)', TAG, () => {
-    bug('R74');
-    const r = run({ 'SD-04': 'T', 'SD-08': 'T' });
-    expect(r.key).toBe('mixed');
-    expect(['byzantine', 'turanian']).toContain(r.dominant);
-  });
-  test('bug: MIX1 — etyka prywatna łacińska, publiczna zwolniona z etyki (ET-01 = F) → przewaga metody publicznej, nie łacińskiej (etyka MIX-1)', TAG, () => {
-    bug('MIX1');
-    const r = run({ 'ET-01': 'F' });
-    expect(r.key).toBe('mixed');
-    expect(r.dominant).not.toBe('latin');
-  });
   test('bug: R76A — władca-właściciel bez obozu (US-04 = T, US-01 = F) czyni turańską składnikiem mieszanki (ustroj R7.6a)', TAG, () => {
     bug('R76A');
     const r = run({ 'US-04': 'T', 'US-01': 'F' }, 'byzantine');

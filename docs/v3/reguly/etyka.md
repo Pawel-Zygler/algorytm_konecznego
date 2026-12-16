@@ -80,7 +80,7 @@ TO podnieś wagę danej cywilizacji tylko razem z wyznacznikami rodzaju (trójpr
 
 ## C. Dominacja w mieszance (dla obu działów)
 
-**MIX-1.** JEŻELI w zrzeszeniu współistnieją dwie etyki (prywatna łacińska i publiczna zwolniona od etyki), TO publiczna wyznacza kierunek, bo „niemoralność u góry demoralizuje dół” i dwoistość podkopuje także etykę prywatną: przewaga przechodzi na metodę publiczną. (PPL s. 50–51; PAC s. 49; RM s. 98, 207)
+**MIX-1.** JEŻELI w zrzeszeniu współistnieją dwie etyki (prywatna łacińska i publiczna zwolniona od etyki), TO publiczna wyznacza kierunek, bo „niemoralność u góry demoralizuje dół” i dwoistość podkopuje także etykę prywatną: przewaga przechodzi na metodę publiczną. (PPL s. 50–51; PAC s. 49; RM s. 98, 207) **Rozstrzygnięcie S-14 (decyzja Pawła 2026-12-16): weto łamie tylko czystą postać; przewagę liczy rys. 2 z wpływów w tekście, więc ta reguła opisuje metodę, a nie zmienia wyniku.**
 
 **MIX-2.** JEŻELI rozstrzygasz przewagę, TO najpierw sprawdź, czyje prawo (zwłaszcza prywatne) faktycznie obowiązuje, a dopiero potem religię i język. (PD s. 221–222; M53)
 
