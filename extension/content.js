@@ -204,6 +204,9 @@
       gap: 20px !important;
       align-items: start !important;
     }
+    /* Wersja 3.0 (wariant A): nad widokiem v3 tylko sekcja „Cywilizacja”, na całą szerokość. */
+    .panel.fullscreen .koneczny-dashboard.koneczny-dashboard--v3 { display: block !important; }
+    .panel.fullscreen .koneczny-v3-view { width: 100% !important; max-width: 1920px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; }
     .panel.fullscreen .dash-col--result { grid-area: result; }
     .panel.fullscreen .dash-col--tree { grid-area: tree; }
     .panel.fullscreen .dash-col--profile { grid-area: profile; }
@@ -1042,7 +1045,7 @@
           <div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <div class="header-title">Analiza Algorytmem Konecznego</div>
-              <span style="font-size: 11px; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 4px; font-weight: 600;">v${chrome.runtime?.getManifest?.()?.version || '1.6.0'}</span>
+              <span style="font-size: 11px; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 4px; font-weight: 600;">v${chrome.runtime?.getManifest?.()?.version || '3.0.0'}</span>
               <span id="koneczny-header-timer" style="display: none; align-items: center; gap: 4px; font-size: 11px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: 0.01em;" title="Czas ładowania dashboardu">⏱️ 0.0s</span>
               <button class="save-results-btn" id="koneczny-download-header" title="Zapisz pełny raport z wynikami analizy w formacie JSON" style="display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; border: none; padding: 4px 11px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(16,185,129,0.35); transition: all 0.2s ease;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
@@ -1449,7 +1452,7 @@
       meta: {
         aplikacja: "Algorytm Konecznego - Analiza Cywilizacyjna",
         metoda: "Historiozoficzna metoda Feliksa Konecznego",
-        wersja: chrome.runtime?.getManifest?.()?.version || "1.6.0",
+        wersja: chrome.runtime?.getManifest?.()?.version || "3.0.0",
         data_analizy: new Date().toISOString(),
         czas_analizy_sekundy: data.analysis_duration_seconds !== undefined ? data.analysis_duration_seconds : null,
         url: window.location.href,
@@ -5402,10 +5405,8 @@
 
     const quincunxRadarHtml = generateQuincunxRadarGridHtml(data, activeCivKey, activeLegalKey, activeFamKey);
 
-    const dashboardHtml = `
-      <div class="koneczny-dashboard" style="margin: 12px 16px 16px 16px; padding: 14px 14px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); backdrop-filter: blur(8px);">
-        <!-- Trzy sekcje: Wynik · Klucz Konecznego · Profil. W panelu jedna pod drugą, na pełnym ekranie obok siebie. -->
-        <section class="dash-col dash-col--result" aria-label="${t('Wynik', 'Result')}">
+    // Sekcja „Cywilizacja” (v2). W wersji 3.0 (wariant A, Paweł 2026-12-16) zostaje nad nowym widokiem v3.
+    const rcCivHtml = `
           <div class="rc-civ" style="margin-bottom: 4px;">
             ${renderResultRow(t('Cywilizacja', 'Civilization'), civOptions, activeCivKey, 'civ', civIntensity)}
             ${civIntensityLegendHtml}
@@ -5416,7 +5417,17 @@
               </div>
             ` : ''}
           </div>
-          <div class="rc-table dashboard-categories-grid">
+`;
+
+    // Wersja 3.0: przy wyniku v3 (tryb v3) dashboard to sekcja „Cywilizacja” + widok v3 (ścieżka diagramu
+    // i cztery szuflady odpowiedzi). Reszta dashboardu v2 i zakładki 1–5 zostają w DOM, ale ukryte (przełącznik v2 w popupie je pokazuje).
+    const useV3View = !!(data && data.v3 && data.v3.result && data.v3.shown !== false && globalThis.ResultViewV3 && globalThis.STWIERDZENIA_V3);
+
+    const dashboardHtml = `
+      <div class="koneczny-dashboard" style="margin: 12px 16px 16px 16px; padding: 14px 14px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); backdrop-filter: blur(8px);">
+        <!-- Trzy sekcje: Wynik · Klucz Konecznego · Profil. W panelu jedna pod drugą, na pełnym ekranie obok siebie. -->
+        <section class="dash-col dash-col--result" aria-label="${t('Wynik', 'Result')}">
+${useV3View ? '' : rcCivHtml}          <div class="rc-table dashboard-categories-grid">
             ${renderResultRow(t('Prawo', 'Law'), legalOptions, activeLegalKey, 'legal')}
             ${renderResultRow(t('Religia', 'Religion'), relOptions, activeRelKey, 'rel')}
             ${renderResultRow(t('Cele społeczeństwa', 'Societal Goals'), goalOptions, activeGoalKey, 'goal')}
@@ -5443,16 +5454,23 @@
     // Karta wyniku v3 (sekcje 1B, 4C, 3B, 2B, 5B + diagram UML pod ⓘ) — tylko gdy wynik niesie data.v3
     // ({ result, answers }) z klasyfikatora v3 (PLAN-MIGRACJI PR05–PR08). Dashboard v2 poniżej zostaje bez zmian.
     // Tryb „both” (porównanie w tle) liczy v3, ale go nie pokazuje: data.v3.shown === false.
-    const hasV3Card = !!(data && data.v3 && data.v3.result && data.v3.shown !== false && globalThis.ResultCardV3 && globalThis.STWIERDZENIA_V3);
+    const hasV3Card = !useV3View && !!(data && data.v3 && data.v3.result && data.v3.shown !== false && globalThis.ResultCardV3 && globalThis.STWIERDZENIA_V3);
     const v3Error = data && data.v3 && data.v3.error && data.v3.mode === 'v3' ? String(data.v3.error) : '';
     const v3CardSlot = hasV3Card
       ? '<div class="koneczny-v3-card" style="margin: 16px 16px 12px 16px;"></div>'
       : (v3Error ? `<div class="koneczny-v3-error" style="margin: 16px 16px 12px 16px; padding: 10px 12px; border: 1px solid #b45309; border-radius: 8px; color: #fbbf24; font-size: 12.5px;">Algorytm v3: analiza się nie udała (${escapeHtml(v3Error)}). Poniżej wynik v2.</div>` : '');
 
     // Kolejność (Paweł 2026-12-09): najpierw dashboard v2, pod nim karta v3, potem zakładki v2.
+    const v3TopHtml = useV3View ? `
+      <div class="koneczny-dashboard koneczny-dashboard--v3" style="margin: 12px 16px 12px 16px; padding: 14px 14px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);">
+        <section class="dash-col dash-col--result" aria-label="${t('Wynik', 'Result')}">${rcCivHtml}</section>
+      </div>
+      <div class="koneczny-v3-view" style="margin: 0 16px 16px 16px;"></div>` : '';
+
     content.innerHTML = `
-      ${dashboardHtml}
+      ${useV3View ? v3TopHtml + '<div class="koneczny-v2-hidden" hidden>' + dashboardHtml.replace('class="koneczny-dashboard"', 'class="koneczny-dashboard-v2"') + '</div>' : dashboardHtml}
       ${v3CardSlot}
+      ${useV3View ? '<div class="koneczny-v2-hidden" hidden>' : ''}
       <div class="tab-bar">
         <button class="tab-btn ${activeTabId === 'tab-sacrality' ? 'active' : ''}" id="tab-sacrality" title="${t('Krok 1: Indeks Sakralności', 'Step 1: Sacrality Index')}">${t('1. Sakralność', '1. Sacrality')}</button>
         <button class="tab-btn ${activeTabId === 'tab-spirit' ? 'active' : ''}" id="tab-spirit" title="${t('Krok 2: Supremacja Ducha', 'Step 2: Supremacy of Spirit')}">${t('2. Supremacja Ducha', '2. Supremacy of Spirit')}</button>
@@ -5506,6 +5524,7 @@
         <div class="section-title">11 Wskaźników Pięciomianu Bytu (Quincunx)</div>
         ${quincunxCards}
       </div>
+      ${useV3View ? '</div>' : ''}
       <div class="footer-section" style="padding: 15px 20px 25px 20px; text-align: center; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 20px;">
         <button class="download-btn download-action-btn" style="padding: 8px 18px; font-size: 12.5px;">
           ${t('Pobierz Raport Wyników (JSON)', 'Download Analysis Report (JSON)')}
@@ -5515,6 +5534,15 @@
         </div>
       </div>
     `;
+
+    if (useV3View) {
+      try {
+        globalThis.ResultViewV3.render(content.querySelector('.koneczny-v3-view'), data.v3.result,
+          globalThis.STWIERDZENIA_V3.stwierdzenia, data.v3.answers || {});
+      } catch (e) {
+        console.warn('[Koneczny] widok v3 nie powstał:', e);
+      }
+    }
 
     if (hasV3Card) {
       try {

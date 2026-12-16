@@ -54,26 +54,38 @@ async function setup(context: any, page: any, modelVersion: string) {
 }
 
 test.describe('[v3] E2E: silnik v3 na analizie w trybie bezpośrednim', () => {
-  test('v3: karta v3 pokazuje mieszankę z przewagą łacińskiej i trzy złamane weta PiS', async ({ context, page }) => {
+  test('v3 (wersja 3.0, wariant A): sekcja „Cywilizacja”, pod nią ścieżka diagramu i cztery szuflady odpowiedzi PiS', async ({ context, page }) => {
     await setup(context, page, 'v3');
-    const card = page.locator('[data-v3-result]');
-    await expect(card).toHaveAttribute('data-key', 'mixed');
-    await expect(card).toHaveAttribute('data-status', 'mixed');
-    await expect(page.locator('[data-v3-dominant]')).toContainText('łacińskiej');
+    const view = page.locator('[data-v3-view]');
+    await expect(view).toBeVisible();
+    // 131 koralików na ścieżce, odpowiedzi PiS w szufladach
+    await expect(view.locator('.kv3-bead')).toHaveCount(131);
+    await expect(view.locator('.kv3-bead[data-id="QX-07"]')).toHaveAttribute('data-answer', 'P');
     for (const id of ['QX-07', 'ET-19', 'ET-01']) {
-      await expect(page.locator(`.v3-veto[data-id="${id}"][data-civ="latin"]`)).toHaveCount(1);
+      await expect(view.locator(`[data-drawer="P"] [data-id="${id}"]`)).toHaveCount(1);
     }
-    await expect(page.locator('.v3-cell[data-id="QX-07"]')).toHaveAttribute('data-answer', 'P');
-    // Kolejność (Paweł 2026-12-09): najpierw dashboard v2, pod nim karta v3
+    // klasyfikator przeszedł przez węzeł Q1 (rys. 1)
+    await expect(view.locator('.kv3-node[data-node="Q1"]')).toHaveAttribute('data-visited', 'true');
+    // klik w koralik otwiera szczegóły z cytatem z tekstu
+    await view.locator('.kv3-bead[data-id="QX-07"]').click();
+    await expect(view.locator('.kv3-det[data-detail="QX-07"]')).toContainText('Uznajemy za niedopuszczalne zabijanie dzieci nienarodzonych');
+    await expect(view.locator('.kv3-det .v3-rule-origin')).toHaveText('etyka katolicka');
+    // kolejność: najpierw sekcja „Cywilizacja”, pod nią widok v3; stara karta v3 i zakładki v2 schowane
     const order = await page.locator('.koneczny-dashboard').evaluate((dash: Element) => {
-      const v3 = dash.parentElement!.querySelector('.koneczny-v3-card')!;
+      const v3 = dash.parentElement!.querySelector('.koneczny-v3-view')!;
       return dash.compareDocumentPosition(v3) & Node.DOCUMENT_POSITION_FOLLOWING;
     });
     expect(order).toBeTruthy();
+    await expect(page.locator('.koneczny-dashboard .rc-civ')).toBeVisible();
+    await expect(page.locator('.koneczny-v3-card')).toHaveCount(0);
+    await expect(page.locator('#tab-sacrality')).toBeHidden();
     if (process.env.V3_SHOT) {
-      await page.locator('.koneczny-v3-card').scrollIntoViewIfNeeded();
-      await page.locator('.koneczny-v3-card').evaluate((el: Element) => el.scrollIntoView({ block: 'center' }));
-      await page.screenshot({ path: process.env.V3_SHOT });
+      await page.locator('.koneczny-dashboard').evaluate((el: Element) => el.scrollIntoView({ block: 'start' }));
+      await page.screenshot({ path: process.env.V3_SHOT, fullPage: false });
+      await page.locator('#koneczny-fullscreen-btn, .fullscreen-btn, [id*="fullscreen"]').first().click().catch(() => {});
+      await page.waitForTimeout(400);
+      await page.locator('.koneczny-dashboard').evaluate((el: Element) => el.scrollIntoView({ block: 'start' }));
+      await page.screenshot({ path: process.env.V3_SHOT.replace('.png', '-full.png'), fullPage: false });
     }
   });
 
@@ -83,5 +95,7 @@ test.describe('[v3] E2E: silnik v3 na analizie w trybie bezpośrednim', () => {
     await setup(context, page, 'both');
     expect(logs.some((l) => l.includes('[v3] Wynik: mixed (mixed)'))).toBe(true);
     await expect(page.locator('[data-v3-result]')).toHaveCount(0);
+    await expect(page.locator('[data-v3-view]')).toHaveCount(0);
+    await expect(page.locator('#tab-sacrality')).toBeVisible();
   });
 });
