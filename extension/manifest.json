@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Koneczny Civilization Analyzer",
-  "version": "1.6.0",
+  "version": "3.0.0",
   "description": "Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949).",
   "permissions": [
     "activeTab",
@@ -35,6 +35,7 @@
         "services/fabPosition.js",
         "services/stwierdzeniaV3.js",
         "services/resultCardV3.js",
+        "services/resultViewV3.js",
         "content.js"
       ],
       "css": [

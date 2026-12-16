@@ -6,6 +6,15 @@ Format opiera się na zasadach [Keep a Changelog](https://keepachangelog.com/pl/
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-16
+
+### Wersja 3.0: nowy dashboard v3 (wariant A, wybór Pawła 2026-12-16)
+- W trybie v3 (domyślnym) dashboard to sekcja **Cywilizacja** z v2 (wynik, natężenie, diagnoza), a pod nią dwa panele obok siebie: **ścieżka diagramu przepływu** (węzły Q1–Q8 rys. 1, kroki K1–K4 rys. 2 i pytania sprawdzane tylko jako weta; przy każdym kroku koraliki jego pytań, węzły przebyte przez klasyfikator podświetlone) i **cztery szuflady odpowiedzi** tekstu: prawda, mieszanka, fałsz, nieznane. Klik w krok zawęża szuflady do jego pytań.
+- Pod szufladami szczegóły pytania: cytat za i przeciw ze stroną, wzorzec, wiersz tablicy (7 cywilizacji, weta i ich kierunek), krok diagramu, źródło, uwaga i znacznik reguły spoza Konecznego („poprawka Pawła”, „etyka katolicka”, „reguła Pawła”).
+- Widok nie liczy werdyktu: pokazuje odpowiedzi tekstu na 131 stwierdzeń. Silnik v3 (`konecznyModelV3.js`, `llmV3.js`) bez zmian.
+- Reszta dashboardu v2, karta v3 z 2026-12-09 i zakładki 1–5 są w trybie v3 schowane; tryb v2 i „porównanie” w popupie pokazują je jak dotąd.
+- Nowy moduł `extension/services/resultViewV3.js` (testy: `tests/pw/unit/v3/resultViewV3.unit.spec.ts`, `tests/pw/integration/v3/resultViewV3.int.spec.ts`, e2e w `e2e/specs/v3-engine.spec.ts`). Makieta: https://claude.ai/artifact/3wxDMV9sN3MfnyniGusABD.
+
 ### Pełny ekran: trzy sekcje dashboardu obok siebie (2026-12-03)
 - Dashboard podzielony na sekcje **Wynik** (cywilizacja, diagnoza, wiersze, kroki rozwoju), **Klucz Konecznego** (drzewo decyzyjne) i **Profil** (podobieństwo do modeli, pajęczyna Quincunxa).
 - Na pełnym ekranie sekcje stoją obok siebie (od 1400 px trzy kolumny, od 960 px dwie), a dashboard ma do 1920 px zamiast 1240 px. W panelu bocznym są jedna pod drugą; wiersze wyników są teraz nad drzewem.
