@@ -147,6 +147,11 @@
       pointer-events: none;
       transition: transform .25s cubic-bezier(.16,1,.3,1), opacity .25s ease;
     }
+    /* Wersja 3.0: widok v3 (ścieżka diagramu + szuflady) potrzebuje szerszego panelu (Paweł 2026-12-16:
+       w 897 px ścieżka i diagram były ściśnięte i słabo czytelne przy zoomie 100%). */
+    .panel:has(.koneczny-v3-view) {
+      width: 1280px;
+    }
     .panel.open {
       transform: scale(1) translateY(0);
       opacity: 1;

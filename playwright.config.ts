@@ -10,6 +10,9 @@ module.exports = defineConfig({
   expect: {
     timeout: 10000,
   },
+  // Visual regression (e2e/specs/v3-visual.spec.ts): brakujący wzorzec zapisuje się bez błędu,
+  // istniejący porównuje się z zrzutem. Wzorce są per system (sufiks platformy w nazwie pliku).
+  updateSnapshots: 'missing',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

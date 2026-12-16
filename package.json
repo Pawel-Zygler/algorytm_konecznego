@@ -21,13 +21,15 @@
     "test:integration": "NODE_OPTIONS=\"--import tsx\" playwright test --project=integration --grep-invert @macierz",
     "test:e2e:why": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/why-tooltip.spec.ts",
     "test:v3": "NODE_OPTIONS=\"--import tsx\" playwright test tests/pw/unit/v3 tests/pw/integration/v3",
-    "test:e2e:v3": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/v3-switch.spec.ts e2e/specs/v3-engine.spec.ts",
+    "test:e2e:v3": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/v3-switch.spec.ts e2e/specs/v3-engine.spec.ts e2e/specs/v3-visual.spec.ts",
     "test:v3:macierz": "NODE_OPTIONS=\"--import tsx\" playwright test --project=unit --project=integration tests/pw/unit/v3/macierz tests/pw/integration/v3/macierz && NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/v3-macierz.spec.ts",
     "test:v3:macierz:pairwise": "node scripts/v3/gen-pairwise-macierzy.mjs",
     "test:v3:macierz:mutacje": "node scripts/v3/mutacje-macierzy.mjs",
     "test:v3:macierz:pokrycie": "tsx scripts/v3/pokrycie-macierzy.ts",
     "hooks:install": "git config core.hooksPath .githooks && echo \"Hooki z .githooks włączone (pre-merge-commit, pre-push)\"",
-    "test:pyramid": "npm run test:v3:macierz && npm run test:unit && npm run test:integration && npm run test:smoke && npm run test:e2e:why && npm run test:e2e:v3"
+    "test:pyramid": "npm run test:v3:macierz && npm run test:unit && npm run test:integration && npm run test:smoke && npm run test:e2e:why && npm run test:e2e:v3",
+    "test:visual": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/v3-visual.spec.ts",
+    "test:visual:update": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/v3-visual.spec.ts --update-snapshots"
   },
   "devDependencies": {
     "@playwright/test": "^1.40.1",
