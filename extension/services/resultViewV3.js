@@ -29,6 +29,8 @@
 
   const CIVS = ['latin', 'byzantine', 'turanian', 'jewish', 'brahmin', 'arab', 'chinese'];
   const CIV_PL = { latin: 'łacińska', byzantine: 'bizantyńska', turanian: 'turańska', jewish: 'żydowska', brahmin: 'bramińska', arab: 'arabska', chinese: 'chińska' };
+  /** Skróty pod słupkami małego wykresu (B = Biz/Bram, więc dwie litery). */
+  const CIV_LETTER = { latin: 'Ł', byzantine: 'Bi', turanian: 'Tu', jewish: 'Ży', brahmin: 'Br', arab: 'Ar', chinese: 'Ch' };
   const CIV_SHORT = { latin: 'Łac', byzantine: 'Biz', turanian: 'Tur', jewish: 'Żyd', brahmin: 'Bram', arab: 'Arab', chinese: 'Chiń' };
   const ANSWERS = ['T', 'P', 'F', '?'];
   const ANSWER_PL = { T: 'Prawda', P: 'Mieszanka', F: 'Fałsz', '?': 'Nieznane' };
@@ -245,6 +247,7 @@
 .kv3-nt small{color:#64748b;font-weight:500}
 .kv3-nt .on{color:var(--sky);font-weight:700}
 .kv3-beads{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.kv3-beads[hidden]{display:none}
 .kv3-bead{min-width:28px;height:26px;border-radius:13px;padding:0 6px;display:grid;place-items:center;font-size:10px;font-weight:700;cursor:pointer;border:1.5px dashed #475569;background:none;color:#94a3b8;font-family:ui-monospace,monospace}
 .kv3-bead.T{background:var(--T);border:1.5px solid var(--T);color:#04261b}
 .kv3-bead.F{background:var(--F);border:1.5px solid var(--F);color:#0f172a}
@@ -278,10 +281,15 @@
 .kv3-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .kv3-sq{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}
 .kv3-flag{color:#7dd3fc;font-size:11px}
-.kv3-mini{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:11.5px}
-.kv3-mini .lb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kv3-bars{display:flex;align-items:flex-end;gap:2px;height:22px;flex:none}
-.kv3-bars span{width:6px;border-radius:2px 2px 0 0}
+.kv3-mini{display:flex;align-items:flex-end;gap:8px;margin-top:3px;font-size:11.5px;flex-wrap:wrap}
+.kv3-mini .lb{flex:1 1 120px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;align-self:center}
+.kv3-mini .ld{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv3-bars{display:flex;gap:2px;flex:none}
+.kv3-col{width:25px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;line-height:1.15;color:#94a3b8;font-variant-numeric:tabular-nums}
+.kv3-col i{display:flex;align-items:flex-end;height:24px}
+.kv3-col i b{display:block;width:9px;border-radius:2px 2px 0 0}
+.kv3-col.lead{color:#f8fafc;font-weight:700}
+.kv3-exp{font-family:inherit;font-size:11px;min-height:24px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:#162033;color:#c7d2fe;cursor:pointer}
 .kv3-card{background:#162033;border-radius:10px;padding:10px 12px;margin:0 0 10px;border:1px solid transparent}
 .kv3-card.dec{border-color:var(--sky)}
 .kv3-card .hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px}
@@ -364,12 +372,12 @@
   }
 
   /** Mały wykres 7 słupków przy węźle rys. 2. */
-  function miniHtml(sec) {
+  function miniHtml(sec, extra) {
     const bars = sec.civs.map((c) => {
       const lead = sec.lead.includes(c.civ);
-      return `<span style="height:${Math.max(2, Math.round((c.score || 0) * 22))}px;background:${CIV_COLOR[c.civ]};opacity:${lead ? 1 : 0.45}"></span>`;
+      return `<span class="kv3-col${lead ? ' lead' : ''}" data-civ="${c.civ}" title="${esc(CIV_PL[c.civ])}: ${pct(c.score)}"><i><b style="height:${Math.max(2, Math.round((c.score || 0) * 24))}px;background:${CIV_COLOR[c.civ]};opacity:${lead ? 1 : 0.45}"></b></i><span>${CIV_LETTER[c.civ]}</span><span>${c.score == null ? '—' : Math.round(c.score * 100) + '%'}</span></span>`;
     }).join('');
-    return `<div class="kv3-mini" data-mini="${esc(sec.key)}"><span class="lb">${leadText(sec)}</span><span class="kv3-bars" aria-hidden="true">${bars}</span></div>`;
+    return `<div class="kv3-mini" data-mini="${esc(sec.key)}"><span class="lb"><span class="ld">${leadText(sec)}</span>${extra || ''}</span><span class="kv3-bars">${bars}</span></div>`;
   }
 
   /** Karta przewag jednego działu nad szufladami. */
@@ -402,8 +410,18 @@
       }).join('');
       const secKey = st.fig === 1 ? null : stepSection(st);
       const sec = secKey ? adv.sections.find((x) => x.key === secKey) : null;
-      return `${head}<div class="kv3-node${on ? ' on' : ''}" data-step="${esc(st.key)}" data-node="${esc(st.node)}" data-visited="${on}" role="button" tabindex="0" aria-pressed="${state.step === st.key}"><span class="kv3-dm${st.fig === 1 ? '' : ' k'}"><b></b><em>${esc(st.node)}</em></span><div class="kv3-nt" title="${esc(st.label)}">${esc(st.label)} <small>· ${answered}/${st.ids.length}</small>${on ? ' <span class="on">· ścieżka tekstu</span>' : ''}</div>${sec ? miniHtml(sec) : ''}<div class="kv3-beads">${beads}</div></div>`;
+      // Węzły działów (rys. 2, W0) są zwinięte jak na makiecie: koraliki są w DOM, ale ukryte do „Rozwiń”, po kliknięciu kroku albo gdy zawierają wybrane pytanie.
+      const open = !sec || nodeOpen(st, state);
+      const exp = sec ? `<button type="button" class="kv3-exp" data-exp="${esc(st.key)}" aria-expanded="${open}">${open ? 'Zwiń pytania' : `Rozwiń pytania (${st.ids.length})`}</button>` : '';
+      return `${head}<div class="kv3-node${on ? ' on' : ''}" data-step="${esc(st.key)}" data-node="${esc(st.node)}" data-visited="${on}" data-open="${open}" role="button" tabindex="0" aria-pressed="${state.step === st.key}"><span class="kv3-dm${st.fig === 1 ? '' : ' k'}"><b></b><em>${esc(st.node)}</em></span><div class="kv3-nt" title="${esc(st.label)}">${esc(st.label)} <small>· ${answered}/${st.ids.length}</small>${on ? ' <span class="on">· ścieżka tekstu</span>' : ''}</div>${sec ? miniHtml(sec, exp) : ''}<div class="kv3-beads"${open ? '' : ' hidden'}>${beads}</div></div>`;
     }).join('')}</div>`;
+  }
+
+  /** Czy węzeł działu pokazuje koraliki: ręcznie rozwinięty, wybrany krok albo zawiera otwarte pytanie (o ile nie zwinięty ręcznie). */
+  function nodeOpen(st, state) {
+    const manual = state.exp && state.exp[st.key];
+    if (manual === false) return false;
+    return manual === true || state.step === st.key || st.ids.includes(state.sel);
   }
 
   /** Ile pozycji szuflady widać przed „Rozwiń”: lista pytań 5, znaczniki „nieznane” 24. */
@@ -468,7 +486,7 @@
     const order = steps.flatMap((s) => s.ids);
     const vis = visited(result);
     const firstAnswered = order.find((id) => answerOf(ans, id).odp !== '?');
-    const state = { step: null, section: null, open: {}, sel: (opts && opts.selected && byId[opts.selected]) ? opts.selected : (firstAnswered || null) };
+    const state = { step: null, section: null, open: {}, exp: {}, sel: (opts && opts.selected && byId[opts.selected]) ? opts.selected : (firstAnswered || null) };
     const adv = sectionAdvantages(stmts, ans, result);
     state.card = state.sel ? prefixOf(state.sel) : (adv.sections[0] && adv.sections[0].key) || null;
     const t = tally(stmts, ans);
@@ -503,6 +521,14 @@
       const go = tEl.closest('[data-go]');
       if (go) {
         if (go.dataset.go) { state.sel = go.dataset.go; draw(); focusDetail(); }
+        return;
+      }
+      const ex = tEl.closest('[data-exp]');
+      if (ex) {
+        const k = ex.dataset.exp;
+        const st0 = steps.find((s) => s.key === k);
+        state.exp = { ...state.exp, [k]: !nodeOpen(st0, state) };
+        draw();
         return;
       }
       const more = tEl.closest('[data-more]');
@@ -553,7 +579,7 @@
     return container.querySelector('[data-v3-view]');
   }
 
-  const api = { CIVS, ANSWERS, RULE_ORIGIN, FIG1, SECTIONS, MIN_SECTION_ANSWERS, DRAWER_LIMIT, answerOf, buildSteps, drawers, drawerLimit, tally, visited, sectionAdvantage, sectionAdvantages, stepSection, render };
+  const api = { CIVS, CIV_LETTER, ANSWERS, RULE_ORIGIN, FIG1, SECTIONS, MIN_SECTION_ANSWERS, DRAWER_LIMIT, answerOf, buildSteps, drawers, drawerLimit, tally, visited, sectionAdvantage, sectionAdvantages, stepSection, render };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ResultViewV3 = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
