@@ -1,0 +1,9 @@
+#!/bin/sh
+# Przed wypchnięciem gałęzi (czyli przed merge'em PR na GitHubie, gdzie lokalne hooki nie działają):
+# testy macierzy v3. Włączenie: npm run hooks:install. Awaryjne pominięcie: git push --no-verify.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+echo "▶ pre-push: npm run test:v3:macierz"
+if ! npm run --silent test:v3:macierz; then
+  echo "✖ Testy macierzy v3 nie przeszły — push przerwany. Raport: npx playwright show-report"
+  exit 1
+fi

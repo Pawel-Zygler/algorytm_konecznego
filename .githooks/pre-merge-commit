@@ -1,0 +1,10 @@
+#!/bin/sh
+# Lokalna siatka bezpieczeństwa przed merge'em: testy macierzy v3 (silnik v3 = macierz v3.0).
+# Włączenie raz na klon: npm run hooks:install. Awaryjne pominięcie: git merge --no-verify.
+# Uwaga: git nie woła tego hooka przy merge'u fast-forward; dlatego ten sam test jest też w pre-push.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+echo "▶ pre-merge-commit: npm run test:v3:macierz"
+if ! npm run --silent test:v3:macierz; then
+  echo "✖ Testy macierzy v3 nie przeszły — merge przerwany. Raport: npx playwright show-report"
+  exit 1
+fi
