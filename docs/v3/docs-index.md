@@ -14,6 +14,7 @@ Zacznij od tego pliku. Specyfikacja v3 jest jedynym źródłem prawdy dla algory
 | `reguly/uzupelnienia.md` | A: reguły z decyzji Pawła (U-01…U-13); B: semantyka odpowiedzi (S-01…S-13) |
 | `diagram/przeplyw.md` | rys. 1 (kandydat) i rys. 2 (weta, przewaga) w Mermaid |
 | `widoki/macierz.md`, `weta.md`, `przypisanie-stwierdzen.md` | widoki generowane: `node scripts/v3/gen_widoki.mjs` |
+| `testy/macierz-pokrycie.md` | testy macierzy v3: strategia pokrycia, interpretacje, rozbieżności silnik ↔ reguły; wyniki: `testy/macierz-pokrycie-wyniki.md` |
 | `zrodla/metoda.md` | metoda Konecznego M1–M58 ze stronami, daty dzieł |
 | `zrodla/audyt-logiki-v3.md` | 27 poprawek audytu logiki |
 | `zrodla/algorytm-v2.md` | mapa kodu v2 |
