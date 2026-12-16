@@ -10,6 +10,15 @@
  *     krok diagramu, źródło i znacznik reguły spoza Konecznego.
  * Widok nie liczy werdyktu: pokazuje odpowiedzi tekstu na 131 stwierdzeń (decyzja Pawła 2026-12-10).
  *
+ * Przewagi cywilizacji w działach (prośba Pawła 2026-12-16, makieta https://claude.ai/artifact/XjqSZqChCBE1Ev9RqBA5E7,
+ * plansza „Po poprawkach ze screena”):
+ *   - u góry tabela działy × 7 cywilizacji: zgodność odpowiedzi z kolumną macierzy w obrębie działu
+ *     (ta sama miara co S-06 w konecznyModelV3.similarity, tylko z filtrem działu); klik w wiersz zawęża szuflady;
+ *   - węzły rys. 2 mają przewagę działu i mały wykres 7 słupków; etykiety węzłów najwyżej w 2 liniach;
+ *   - nad szufladami karta przewag działu ostatnio klikniętego (krok, wiersz albo pytanie);
+ *   - szuflady mają stałą wysokość i przycisk „Rozwiń”.
+ * To miara aplikacji, nie Konecznego (M10; PD s. 119). Dział z mniej niż 3 odpowiedziami: „za mało danych”.
+ *
  * Czysty moduł bez zależności (UMD):
  *  - content script → globalThis.ResultViewV3
  *  - strona testowa (integracja Playwright) → window.ResultViewV3
@@ -20,6 +29,8 @@
 
   const CIVS = ['latin', 'byzantine', 'turanian', 'jewish', 'brahmin', 'arab', 'chinese'];
   const CIV_PL = { latin: 'łacińska', byzantine: 'bizantyńska', turanian: 'turańska', jewish: 'żydowska', brahmin: 'bramińska', arab: 'arabska', chinese: 'chińska' };
+  /** Skróty pod słupkami małego wykresu (B = Biz/Bram, więc dwie litery). */
+  const CIV_LETTER = { latin: 'Ł', byzantine: 'Bi', turanian: 'Tu', jewish: 'Ży', brahmin: 'Br', arab: 'Ar', chinese: 'Ch' };
   const CIV_SHORT = { latin: 'Łac', byzantine: 'Biz', turanian: 'Tur', jewish: 'Żyd', brahmin: 'Bram', arab: 'Arab', chinese: 'Chiń' };
   const ANSWERS = ['T', 'P', 'F', '?'];
   const ANSWER_PL = { T: 'Prawda', P: 'Mieszanka', F: 'Fałsz', '?': 'Nieznane' };
@@ -27,6 +38,25 @@
   const VALUE_PL = { T: 'tak', F: 'nie', P: 'częśc.', '?': '?' };
   /** Reguły spoza Konecznego (docs/v3/reguly/uzupelnienia.md; te same napisy co w resultCardV3.js). */
   const RULE_ORIGIN = { 'ET-19': 'poprawka Pawła', 'QX-07': 'etyka katolicka', 'SD-08': 'reguła Pawła' };
+  /** Kolory cywilizacji jak w dashboardzie v2 (content.js, civOptions). */
+  const CIV_COLOR = { latin: '#6366f1', byzantine: '#0ea5e9', turanian: '#14b8a6', jewish: '#a855f7', brahmin: '#f59e0b', arab: '#22c55e', chinese: '#eab308' };
+  /** Działy (wyznaczniki macierzy) w kolejności rys. 2, potem działy sprawdzane tylko jako weta. */
+  const SECTIONS = [
+    { key: 'TP', name: 'Trójprawo' },
+    { key: 'ET', name: 'Etyka w życiu publicznym' },
+    { key: 'SD', name: 'Siły duchowe i religia' },
+    { key: 'US', name: 'Ustrój zbiorowości' },
+    { key: 'CZ', name: 'Stosunek do czasu' },
+    { key: 'PP', name: 'Prawo publiczne i prywatne' },
+    { key: 'QX', name: 'Quincunx' },
+  ];
+  /** Najmniej odpowiedzi w dziale, by wskazać jego przewagę (założenie makiety 2026-12-16). */
+  const MIN_SECTION_ANSWERS = 3;
+  /** Krok rys. 2 (result.dominance_step.step) → dział, który go liczy; krok 4 przechodzi przez kilka działów. */
+  const STEP_SECTION = { 1: 'TP', 2: 'SD', 3: 'ET' };
+  const NUM = { T: 1, P: 0.5, F: 0 };
+  const DRAWER_LIMIT = { list: 5, chips: 24 };
+  const DIAGRAM_README = 'https://github.com/Pawel-Zygler/algorytm_konecznego/blob/main/docs/v3/diagram/przeplyw.md';
 
   /**
    * Węzły rys. 1 w kolejności diagramu (docs/v3/diagram/przeplyw.md; te same id co w konecznyModelV3.figure1),
@@ -133,6 +163,52 @@
     return { nodes, step: typeof step === 'number' ? step : null };
   }
 
+  const prefixOf = (id) => String(id || '').split('-')[0];
+
+  /**
+   * Przewagi cywilizacji w jednym dziale albo w całym tekście (prefix = null).
+   * Zgodność jak S-06: 1 − |odp − wartość| (T=1, P=0,5, F=0), tylko pary bez „?”; wynik 0–1 albo null bez porównań.
+   * @returns {{key, total, answered, ok, civs: Array<{civ, score, n}>, lead: string[]}}
+   */
+  function sectionAdvantage(statements, answers, prefix) {
+    const list = (statements || []).filter((s) => !prefix || prefixOf(s.id) === prefix);
+    const answered = list.filter((s) => answerOf(answers, s.id).odp !== '?').length;
+    const civs = CIVS.map((civ) => {
+      let sum = 0;
+      let n = 0;
+      list.forEach((s) => {
+        const x = answerOf(answers, s.id).odp;
+        const y = s.wartosci && s.wartosci[civ];
+        if (x === '?' || y == null || y === '?' || NUM[y] == null) return;
+        sum += 1 - Math.abs(NUM[x] - NUM[y]);
+        n++;
+      });
+      return { civ, score: n ? sum / n : null, n };
+    });
+    const ok = answered >= MIN_SECTION_ANSWERS;
+    const scored = civs.filter((c) => c.score != null);
+    const top = scored.length ? Math.max(...scored.map((c) => c.score)) : null;
+    const lead = ok && top != null ? scored.filter((c) => Math.abs(c.score - top) < 1e-9).map((c) => c.civ) : [];
+    return { key: prefix || 'ALL', total: list.length, answered, ok, civs, lead };
+  }
+
+  /** Cały tekst + 7 działów (kolejność SECTIONS). `decides` = dział kroku rys. 2, który wskazał przewagę. */
+  function sectionAdvantages(statements, answers, result) {
+    const step = result && result.dominance_step && result.dominance_step.step;
+    const decides = STEP_SECTION[step] || null;
+    const all = { ...sectionAdvantage(statements, answers, null), name: 'Cały tekst', decides: false };
+    const sections = SECTIONS.map((sec) => ({ ...sectionAdvantage(statements, answers, sec.key), name: sec.name, decides: sec.key === decides }))
+      .filter((s) => s.total > 0);
+    return { all, sections };
+  }
+
+  /** Jeden dział, do którego należą wszystkie id kroku (kroki rys. 2), albo null (węzły rys. 1 mieszają działy). */
+  function stepSection(step) {
+    if (!step || !step.ids.length) return null;
+    const p = prefixOf(step.ids[0]);
+    return step.ids.every((id) => prefixOf(id) === p) ? p : null;
+  }
+
   // ───────────── HTML ─────────────
   const CSS = `
 .kv3{container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#e2e8f0;--T:#10b981;--F:#cbd5e1;--veto:#f43f5e;--acc:#818cf8;--sky:#38bdf8;--line:rgba(255,255,255,.1)}
@@ -167,10 +243,11 @@
 .kv3-dm.k b{transform:none;border-radius:5px}
 .kv3-node.on .kv3-dm b{border-color:var(--sky);background:#0c4a6e}
 .kv3-dm em{position:absolute;font-style:normal;font-size:9px;font-weight:700}
-.kv3-nt{font-size:13px;font-weight:600}
+.kv3-nt{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .kv3-nt small{color:#64748b;font-weight:500}
 .kv3-nt .on{color:var(--sky);font-weight:700}
 .kv3-beads{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.kv3-beads[hidden]{display:none}
 .kv3-bead{min-width:28px;height:26px;border-radius:13px;padding:0 6px;display:grid;place-items:center;font-size:10px;font-weight:700;cursor:pointer;border:1.5px dashed #475569;background:none;color:#94a3b8;font-family:ui-monospace,monospace}
 .kv3-bead.T{background:var(--T);border:1.5px solid var(--T);color:#04261b}
 .kv3-bead.F{background:var(--F);border:1.5px solid var(--F);color:#0f172a}
@@ -183,7 +260,50 @@
 .kv3-drw.T{border-top-color:var(--T)}.kv3-drw.F{border-top-color:var(--F)}.kv3-drw.P{border-top-color:#64d5b0}.kv3-drw.Q{border-top:3px dashed #475569}
 .kv3-drw h4{margin:0;font-size:14px;display:flex;align-items:center;gap:7px}
 .kv3-drw h4 b{margin-left:auto;font-size:18px;font-variant-numeric:tabular-nums}
-.kv3-qc{display:block;width:100%;text-align:left;background:#0f172a;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px;cursor:pointer;font-size:13px;line-height:1.4}
+.kv3-qc{display:block;width:100%;text-align:left;background:#0f172a;border:1px solid var(--line);border-radius:6px;padding:5px 7px;margin-top:4px;cursor:pointer;font-size:12.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv3-qc .kv3-id{display:inline-block;min-width:44px}
+.kv3-box{max-height:176px;overflow:hidden}
+.kv3-box.open{max-height:none}
+.kv3-more{display:block;width:100%;margin-top:8px;min-height:30px;border-radius:6px;border:1px solid var(--line);background:#0f172a;color:#c7d2fe;font-size:12px;cursor:pointer}
+.kv3-map{width:100%;border-collapse:separate;border-spacing:2px;font-size:12px}
+.kv3-map th{font-size:11px;font-weight:600;color:#cbd5e1;padding:2px}
+.kv3-map th:first-child,.kv3-map th:last-child{text-align:left;color:#94a3b8}
+.kv3-map td{text-align:center;border-radius:5px;height:30px;font-variant-numeric:tabular-nums;color:#cbd5e1}
+.kv3-map td.hi{color:#f8fafc}
+.kv3-map td.lead{outline:2px solid #f8fafc;outline-offset:-2px;font-weight:800}
+.kv3-map td.nm{padding:0;background:#162033;text-align:left}
+.kv3-map tr.few{opacity:.55}
+.kv3-map tr[aria-selected=true] td.nm{background:rgba(129,140,248,.16);box-shadow:inset 3px 0 0 var(--acc)}
+.kv3-map td.ld{text-align:left;padding:0 8px;white-space:nowrap}
+.kv3-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:6px;width:100%;padding:4px 6px;min-height:30px}
+.kv3-row:focus-visible{outline:2px solid var(--sky)}
+.kv3-row small{color:#94a3b8;font-size:11px}
+.kv3-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.kv3-sq{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}
+.kv3-flag{color:#7dd3fc;font-size:11px}
+.kv3-mini{display:flex;align-items:flex-end;gap:8px;margin-top:3px;font-size:11.5px;flex-wrap:wrap}
+.kv3-mini .lb{flex:1 1 120px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;align-self:center}
+.kv3-mini .ld{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv3-bars{display:flex;gap:2px;flex:none}
+.kv3-col{width:25px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;line-height:1.15;color:#94a3b8;font-variant-numeric:tabular-nums}
+.kv3-col i{display:flex;align-items:flex-end;height:24px}
+.kv3-col i b{display:block;width:9px;border-radius:2px 2px 0 0}
+.kv3-col.lead{color:#f8fafc;font-weight:700}
+.kv3-exp{font-family:inherit;font-size:11px;min-height:24px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:#162033;color:#c7d2fe;cursor:pointer}
+.kv3-card{background:#162033;border-radius:10px;padding:10px 12px;margin:0 0 10px;border:1px solid transparent}
+.kv3-card.dec{border-color:var(--sky)}
+.kv3-card .hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px}
+.kv3-card .hd b:first-child{font-size:13px}
+.kv3-card .hd .r{margin-left:auto}
+.kv3-cbars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 18px;margin-top:6px}
+@container (max-width:420px){.kv3-cbars{grid-template-columns:minmax(0,1fr)}}
+.kv3-cb{display:grid;grid-template-columns:84px minmax(0,1fr) 36px;align-items:center;gap:6px;font-size:11.5px;color:#94a3b8}
+.kv3-cb.lead{color:#f8fafc;font-weight:700}
+.kv3-cb i{height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;display:block}
+.kv3-cb i b{display:block;height:100%}
+.kv3-cb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.kv3-note{font-size:11px;color:#94a3b8;margin:6px 0 0}
+.kv3-readme{margin-left:auto;font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:500;color:#a5b4fc}
 .kv3-qc:hover{border-color:var(--acc)}
 .kv3-qc.v{border-left:3px solid var(--veto)}
 .kv3-qc[aria-pressed=true],.kv3-qchip[aria-pressed=true]{border-color:var(--sky);box-shadow:0 0 0 1px var(--sky)}
@@ -222,7 +342,58 @@
   const originTag = (id) => (RULE_ORIGIN[id] ? `<span class="kv3-ro v3-rule-origin">${esc(RULE_ORIGIN[id])}</span>` : '');
   const shortTitle = (t) => String(t || '').replace(/\s*\([^)]*\)/g, '').split(/[:;]| — | – /)[0].trim().replace(/\.$/, '');
 
-  function pathHtml(steps, byId, answers, state, vis) {
+  const pct = (score) => (score == null ? '—' : `${Math.round(score * 100)}%`);
+  const leadText = (sec) => {
+    if (!sec.ok) return '<span class="kv3-dot" style="background:#475569"></span><b>za mało danych</b>';
+    if (!sec.lead.length) return '<b>brak porównań</b>';
+    const top = sec.civs.find((c) => c.civ === sec.lead[0]);
+    if (sec.lead.length > 1) return `<b>remis: ${esc(sec.lead.map((c) => CIV_PL[c]).join(', '))}</b> <span style="color:#94a3b8">${pct(top.score)}</span>`;
+    return `<span class="kv3-dot" style="background:${CIV_COLOR[sec.lead[0]]}"></span><b>${esc(CIV_PL[sec.lead[0]])}</b> <span style="color:#cbd5e1">${pct(top.score)}</span>`;
+  };
+  const shade = (score) => (score == null ? 'rgba(255,255,255,.03)' : `rgba(56,189,248,${(0.06 + 0.6 * score).toFixed(2)})`);
+
+  /** Tabela u góry: działy × 7 cywilizacji. */
+  function mapHtml(adv, state) {
+    const row = (sec) => {
+      const isAll = sec.key === 'ALL';
+      const sel = isAll ? !state.section && !state.step : state.section === sec.key;
+      const cells = sec.civs.map((c) => {
+        const lead = sec.lead.length === 1 && sec.lead[0] === c.civ;
+        return `<td class="${c.score != null && c.score >= 0.6 ? 'hi' : ''}${lead ? ' lead' : ''}" style="background:${shade(c.score)}" data-civ="${c.civ}" title="${esc(CIV_PL[c.civ])}: ${pct(c.score)} (${c.n} porównań)">${pct(c.score)}</td>`;
+      }).join('');
+      return `<tr class="${sec.ok ? '' : 'few'}" data-section-row="${esc(sec.key)}" aria-selected="${sel}"><td class="nm"><button type="button" class="kv3-row" data-sec="${isAll ? '' : esc(sec.key)}"><b>${esc(sec.name)}</b><small>${sec.answered}/${sec.total}</small></button></td>${cells}<td class="ld" data-lead="${esc(sec.lead.join(','))}">${leadText(sec)}${sec.decides ? ' <span class="kv3-flag">rozstrzyga przewagę</span>' : ''}</td></tr>`;
+    };
+    return `<section class="kv3-sec" data-section-map aria-label="Przewagi cywilizacji w działach" style="margin-bottom:12px">
+      <p class="kv3-lab">Przewagi cywilizacji w działach <span style="text-transform:none;letter-spacing:0;font-weight:500;color:#94a3b8">klik w wiersz zawęża szuflady</span><span class="r">zgodność z kolumną macierzy · miara aplikacji (S-06), nie Konecznego</span></p>
+      <div style="overflow-x:auto"><table class="kv3-map"><thead><tr><th>Dział</th>${CIVS.map((c) => `<th><span class="kv3-sq" style="background:${CIV_COLOR[c]}"></span>${CIV_SHORT[c]}</th>`).join('')}<th>Przewaga</th></tr></thead>
+      <tbody>${[adv.all, ...adv.sections].map(row).join('')}</tbody></table></div>
+      <p class="kv3-note">Liczby się nie sumują. Dział z mniej niż ${MIN_SECTION_ANSWERS} odpowiedziami jest wyszarzony.</p>
+    </section>`;
+  }
+
+  /** Mały wykres 7 słupków przy węźle rys. 2. */
+  function miniHtml(sec, extra) {
+    const bars = sec.civs.map((c) => {
+      const lead = sec.lead.includes(c.civ);
+      return `<span class="kv3-col${lead ? ' lead' : ''}" data-civ="${c.civ}" title="${esc(CIV_PL[c.civ])}: ${pct(c.score)}"><i><b style="height:${Math.max(2, Math.round((c.score || 0) * 24))}px;background:${CIV_COLOR[c.civ]};opacity:${lead ? 1 : 0.45}"></b></i><span>${CIV_LETTER[c.civ]}</span><span>${c.score == null ? '—' : Math.round(c.score * 100) + '%'}</span></span>`;
+    }).join('');
+    return `<div class="kv3-mini" data-mini="${esc(sec.key)}"><span class="lb"><span class="ld">${leadText(sec)}</span>${extra || ''}</span><span class="kv3-bars">${bars}</span></div>`;
+  }
+
+  /** Karta przewag jednego działu nad szufladami. */
+  function cardHtml(sec) {
+    if (!sec) return '';
+    const bars = sec.civs.map((c) => {
+      const lead = sec.lead.includes(c.civ);
+      return `<div class="kv3-cb${lead ? ' lead' : ''}" data-civ="${c.civ}"><span>${esc(CIV_PL[c.civ])}</span><i><b style="width:${Math.round((c.score || 0) * 100)}%;background:${CIV_COLOR[c.civ]};opacity:${lead || !sec.ok ? 1 : 0.55}"></b></i><em>${pct(c.score)}</em></div>`;
+    }).join('');
+    const note = !sec.ok
+      ? `Za mało odpowiedzi (mniej niż ${MIN_SECTION_ANSWERS}), by wskazać przewagę w tym dziale.`
+      : (sec.decides ? 'Ten dział rozstrzygnął przewagę mieszanki (rys. 2).' : 'Zgodność odpowiedzi z kolumną macierzy w tym dziale. Liczby się nie sumują.');
+    return `<div class="kv3-card${sec.decides ? ' dec' : ''}" data-section-card="${esc(sec.key)}"><div class="hd"><b>Przewagi w dziale: ${esc(sec.name)}</b><span style="color:#94a3b8">${sec.answered}/${sec.total} odp.</span><span class="r">przewaga: ${leadText(sec)}</span></div><div class="kv3-cbars">${bars}</div><p class="kv3-note">${note}</p></div>`;
+  }
+
+  function pathHtml(steps, byId, answers, state, vis, adv) {
     let lastFig = null;
     return `<div class="kv3-path">${steps.map((st) => {
       let head = '';
@@ -237,19 +408,41 @@
         const label = id.charAt(0) + id.split('-')[1];
         return `<button type="button" class="kv3-bead ${a === '?' ? '' : a}${hasVeto(byId[id]) ? ' v' : ''}" data-id="${esc(id)}" data-answer="${esc(a)}" aria-pressed="${state.sel === id}" title="${esc(id)}: ${esc(byId[id] && byId[id].pytanie_do_tekstu)}" aria-label="${esc(id)} ${ANSWER_PL[a]}">${esc(label)}</button>`;
       }).join('');
-      return `${head}<div class="kv3-node${on ? ' on' : ''}" data-step="${esc(st.key)}" data-node="${esc(st.node)}" data-visited="${on}" role="button" tabindex="0" aria-pressed="${state.step === st.key}"><span class="kv3-dm${st.fig === 1 ? '' : ' k'}"><b></b><em>${esc(st.node)}</em></span><div class="kv3-nt">${esc(st.label)} <small>· ${answered}/${st.ids.length}</small>${on ? ' <span class="on">· ścieżka tekstu</span>' : ''}</div><div class="kv3-beads">${beads}</div></div>`;
+      const secKey = st.fig === 1 ? null : stepSection(st);
+      const sec = secKey ? adv.sections.find((x) => x.key === secKey) : null;
+      // Węzły działów (rys. 2, W0) są zwinięte jak na makiecie: koraliki są w DOM, ale ukryte do „Rozwiń”, po kliknięciu kroku albo gdy zawierają wybrane pytanie.
+      const open = !sec || nodeOpen(st, state);
+      const exp = sec ? `<button type="button" class="kv3-exp" data-exp="${esc(st.key)}" aria-expanded="${open}">${open ? 'Zwiń pytania' : `Rozwiń pytania (${st.ids.length})`}</button>` : '';
+      return `${head}<div class="kv3-node${on ? ' on' : ''}" data-step="${esc(st.key)}" data-node="${esc(st.node)}" data-visited="${on}" data-open="${open}" role="button" tabindex="0" aria-pressed="${state.step === st.key}"><span class="kv3-dm${st.fig === 1 ? '' : ' k'}"><b></b><em>${esc(st.node)}</em></span><div class="kv3-nt" title="${esc(st.label)}">${esc(st.label)} <small>· ${answered}/${st.ids.length}</small>${on ? ' <span class="on">· ścieżka tekstu</span>' : ''}</div>${sec ? miniHtml(sec, exp) : ''}<div class="kv3-beads"${open ? '' : ' hidden'}>${beads}</div></div>`;
     }).join('')}</div>`;
+  }
+
+  /** Czy węzeł działu pokazuje koraliki: ręcznie rozwinięty, wybrany krok albo zawiera otwarte pytanie (o ile nie zwinięty ręcznie). */
+  function nodeOpen(st, state) {
+    const manual = state.exp && state.exp[st.key];
+    if (manual === false) return false;
+    return manual === true || state.step === st.key || st.ids.includes(state.sel);
+  }
+
+  /** Ile pozycji szuflady widać przed „Rozwiń”: lista pytań 5, znaczniki „nieznane” 24. */
+  function drawerLimit(answer) {
+    return answer === '?' ? DRAWER_LIMIT.chips : DRAWER_LIMIT.list;
   }
 
   function drawersHtml(ids, byId, answers, state) {
     const d = drawers(ids, answers);
     return `<div class="kv3-dw">${ANSWERS.map((a) => {
-      const list = d[a];
+      const all = d[a];
+      const open = !!(state.open && state.open[a]);
+      const lim = drawerLimit(a);
+      const list = open ? all : all.slice(0, lim);
       let body;
-      if (!list.length) body = '<p class="kv3-empty">Brak.</p>';
+      if (!all.length) body = '<p class="kv3-empty">Brak.</p>';
       else if (a === '?') body = `<div class="kv3-qchips">${list.map((id) => `<button type="button" class="kv3-qchip${hasVeto(byId[id]) ? ' v' : ''}" data-id="${esc(id)}" aria-pressed="${state.sel === id}" title="${esc(byId[id] && byId[id].pytanie_do_tekstu)}">${esc(id)}</button>`).join('')}</div>`;
-      else body = list.map((id) => `<button type="button" class="kv3-qc${hasVeto(byId[id]) ? ' v' : ''}" data-id="${esc(id)}" aria-pressed="${state.sel === id}"><span class="kv3-id">${esc(id)}</span> ${esc(byId[id] && byId[id].pytanie_do_tekstu)}<span class="m">${vetoTag(byId[id])}${originTag(id)}</span></button>`).join('');
-      return `<div class="kv3-drw ${a === '?' ? 'Q' : a}" data-drawer="${esc(a)}"><h4><span class="kv3-sw ${a === '?' ? 'Q' : a}"></span>${ANSWER_PL[a]}<b>${list.length}</b></h4>${body}</div>`;
+      else body = list.map((id) => `<button type="button" class="kv3-qc${hasVeto(byId[id]) ? ' v' : ''}" data-id="${esc(id)}" aria-pressed="${state.sel === id}" title="${esc(byId[id] && byId[id].pytanie_do_tekstu)}"><span class="kv3-id">${esc(id)}</span> ${esc(byId[id] && byId[id].pytanie_do_tekstu)}</button>`).join('');
+      const more = all.length > lim
+        ? `<button type="button" class="kv3-more" data-more="${esc(a)}" aria-expanded="${open}">${open ? 'Zwiń' : `Rozwiń, jeszcze ${all.length - lim}`}</button>` : '';
+      return `<div class="kv3-drw ${a === '?' ? 'Q' : a}" data-drawer="${esc(a)}"><h4><span class="kv3-sw ${a === '?' ? 'Q' : a}"></span>${ANSWER_PL[a]}<b>${all.length}</b></h4><div class="kv3-box${open ? ' open' : ''}">${body}</div>${more}</div>`;
     }).join('')}</div>`;
   }
 
@@ -293,19 +486,26 @@
     const order = steps.flatMap((s) => s.ids);
     const vis = visited(result);
     const firstAnswered = order.find((id) => answerOf(ans, id).odp !== '?');
-    const state = { step: null, sel: (opts && opts.selected && byId[opts.selected]) ? opts.selected : (firstAnswered || null) };
+    const state = { step: null, section: null, open: {}, exp: {}, sel: (opts && opts.selected && byId[opts.selected]) ? opts.selected : (firstAnswered || null) };
+    const adv = sectionAdvantages(stmts, ans, result);
+    state.card = state.sel ? prefixOf(state.sel) : (adv.sections[0] && adv.sections[0].key) || null;
     const t = tally(stmts, ans);
     const doc = container.ownerDocument;
 
     function draw() {
       const stepObj = steps.find((s) => s.key === state.step);
-      const ids = stepObj ? stepObj.ids : order;
+      const secObj = state.section ? adv.sections.find((x) => x.key === state.section) : null;
+      const ids = stepObj ? stepObj.ids : (secObj ? order.filter((id) => prefixOf(id) === secObj.key) : order);
+      const scope = stepObj ? ` · ${esc(stepObj.node)} ${esc(stepObj.label)}` : (secObj ? ` · ${esc(secObj.name)}` : '');
+      const card = adv.sections.find((x) => x.key === state.card) || null;
       container.innerHTML = `<style>${CSS}</style><div class="kv3" data-v3-view data-answered="${order.length - t['?']}">
+        ${mapHtml(adv, state)}
         <div class="kv3-ga">
-          <section class="kv3-sec" data-section="sciezka" aria-label="Ścieżka diagramu"><p class="kv3-lab">Ścieżka diagramu przepływu <span class="r">kliknij krok lub koralik</span></p>${pathHtml(steps, byId, ans, state, vis)}</section>
+          <section class="kv3-sec" data-section="sciezka" aria-label="Ścieżka diagramu"><p class="kv3-lab">Ścieżka diagramu przepływu <a class="kv3-readme" href="${DIAGRAM_README}" target="_blank" rel="noopener noreferrer" title="Kliknij krok lub koralik, by zawęzić odpowiedzi">Opis diagramu (GitHub) ↗</a></p>${pathHtml(steps, byId, ans, state, vis, adv)}</section>
           <div>
             <section class="kv3-sec" data-section="szuflady" aria-label="Odpowiedzi tekstu">
-              <p class="kv3-lab">Odpowiedzi tekstu${stepObj ? ` · ${esc(stepObj.node)} ${esc(stepObj.label)}` : ''}<span class="r">${stepObj ? '<button type="button" class="kv3-all" data-step="">pokaż wszystkie</button>' : `wszystkie ${order.length}`}</span></p>
+              <p class="kv3-lab">Odpowiedzi tekstu${scope}<span class="r">${stepObj || secObj ? '<button type="button" class="kv3-all" data-step="">pokaż wszystkie</button>' : `wszystkie ${order.length}`}</span></p>
+              ${cardHtml(card)}
               <div class="kv3-tally">${ANSWERS.map((a) => `<span data-count="${esc(a)}"><span class="kv3-sw ${a === '?' ? 'Q' : a}"></span><b>${t[a]}</b> ${ANSWER_PL[a].toLowerCase()}</span>`).join('')}<span data-count="veto"><span class="kv3-vt">weto</span> <b>${t.vetoAnswered}</b> z ${t.vetoAll} z odpowiedzią</span></div>
               ${drawersHtml(ids, byId, ans, state)}
             </section>
@@ -323,23 +523,51 @@
         if (go.dataset.go) { state.sel = go.dataset.go; draw(); focusDetail(); }
         return;
       }
-      const q = tEl.closest('[data-id]');
-      if (q) { state.sel = q.dataset.id; draw(); focusDetail(); return; }
-      const st = tEl.closest('[data-step]');
-      if (st) {
-        const key = st.dataset.step || null;
-        state.step = state.step === key ? null : key;
+      const ex = tEl.closest('[data-exp]');
+      if (ex) {
+        const k = ex.dataset.exp;
+        const st0 = steps.find((s) => s.key === k);
+        state.exp = { ...state.exp, [k]: !nodeOpen(st0, state) };
         draw();
+        return;
       }
+      const more = tEl.closest('[data-more]');
+      if (more) {
+        const a = more.dataset.more;
+        state.open = { ...state.open, [a]: !state.open[a] };
+        draw();
+        return;
+      }
+      const q = tEl.closest('[data-id]');
+      if (q) { state.sel = q.dataset.id; state.card = prefixOf(q.dataset.id); draw(); focusDetail(); return; }
+      const sec = tEl.closest('[data-sec]');
+      if (sec) {
+        const key = sec.dataset.sec || null;
+        state.section = key && state.section !== key ? key : null;
+        state.step = null;
+        state.open = {};
+        if (key) state.card = key;
+        draw();
+        return;
+      }
+      const st = tEl.closest('[data-step]');
+      if (st) toggleStep(st.dataset.step || null);
     };
     container.onkeydown = (ev) => {
       if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.kv3-node')) {
         ev.preventDefault();
-        const key = ev.target.dataset.step;
-        state.step = state.step === key ? null : key;
-        draw();
+        toggleStep(ev.target.dataset.step);
       }
     };
+    function toggleStep(key) {
+      state.step = key && state.step !== key ? key : null;
+      state.section = null;
+      state.open = {};
+      const stepObj = steps.find((s) => s.key === state.step);
+      const p = stepSection(stepObj);
+      if (p) state.card = p;
+      draw();
+    }
     function focusDetail() {
       const d = container.querySelector('.kv3-det');
       if (d && d.scrollIntoView && doc && doc.defaultView) {
@@ -351,7 +579,7 @@
     return container.querySelector('[data-v3-view]');
   }
 
-  const api = { CIVS, ANSWERS, RULE_ORIGIN, FIG1, answerOf, buildSteps, drawers, tally, visited, render };
+  const api = { CIVS, CIV_LETTER, ANSWERS, RULE_ORIGIN, FIG1, SECTIONS, MIN_SECTION_ANSWERS, DRAWER_LIMIT, answerOf, buildSteps, drawers, drawerLimit, tally, visited, sectionAdvantage, sectionAdvantages, stepSection, render };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ResultViewV3 = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

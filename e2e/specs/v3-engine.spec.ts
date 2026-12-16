@@ -66,7 +66,8 @@ test.describe('[v3] E2E: silnik v3 na analizie w trybie bezpośrednim', () => {
     }
     // klasyfikator przeszedł przez węzeł Q1 (rys. 1)
     await expect(view.locator('.kv3-node[data-node="Q1"]')).toHaveAttribute('data-visited', 'true');
-    // klik w koralik otwiera szczegóły z cytatem z tekstu
+    // klik w koralik otwiera szczegóły z cytatem z tekstu (węzeł quincunxa W0 trzeba najpierw rozwinąć)
+    await view.locator('.kv3-exp[data-exp="W0-7"]').click();
     await view.locator('.kv3-bead[data-id="QX-07"]').click();
     await expect(view.locator('.kv3-det[data-detail="QX-07"]')).toContainText('Uznajemy za niedopuszczalne zabijanie dzieci nienarodzonych');
     await expect(view.locator('.kv3-det .v3-rule-origin')).toHaveText('etyka katolicka');
