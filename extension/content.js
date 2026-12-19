@@ -126,6 +126,104 @@
       display: block;
     }
 
+    /* ── Stan analizy na głowie: znaczek + przycisk Stop / Uruchom ponownie obok ── */
+    .fab-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 16px;
+      text-align: center;
+      pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .fab-badge[hidden] { display: none; }
+    .fab-badge[data-badge="running"] { background: #2563eb; }
+    .fab-badge[data-badge="done"] { background: #059669; }
+    .fab-badge[data-badge="stopped"] { background: #52525b; }
+    .fab-badge[data-badge="error"] { background: #dc2626; }
+    .fab-wrap[data-state="running"] .fab { border-color: #dc2626; }
+    .fab-action {
+      position: absolute;
+      right: 62px;
+      top: 50%;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-action[hidden] { display: none; }
+    .fab-action[data-action="stop"] { background: #dc2626; }
+    .fab-action[data-action="stop"]:hover { background: #b91c1c; }
+    .fab-action[data-action="restart"] { background: #1d4ed8; }
+    .fab-action[data-action="restart"]:hover { background: #1e40af; }
+    .fab-action .fab-action-note { font-size: 10.5px; font-weight: 600; opacity: .9; }
+    .fab-action:focus-visible, .kz-btn:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+
+    /* Paski stanu w panelu */
+    .kz-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .kz-bar-running { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+    .kz-bar-done { background: #ecfdf5; border: 1px solid #a7f3d0; color: #064e3b; }
+    .kz-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .kz-btn small { font-size: 10.5px; font-weight: 600; opacity: .9; }
+    .kz-btn-stop { background: #dc2626; }
+    .kz-btn-stop:hover { background: #b91c1c; }
+    .kz-btn-run { background: #1d4ed8; }
+    .kz-btn-run:hover { background: #1e40af; }
+    .kz-btn-quiet { background: #fff; color: #1e293b; border: 1.5px solid #cbd5e1; }
+    .kz-btn-quiet:hover { background: #f1f5f9; }
+    .kz-state-card {
+      margin: 15px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f4f4f5;
+      border: 1px solid #d4d4d8;
+      color: #27272a;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .kz-state-card h3 { margin: 0 0 8px; font-size: 15px; color: #18181b; }
+    .kz-state-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
     /* ── Panel ── */
     .panel {
       position: fixed;
@@ -1032,9 +1130,11 @@
     <style>${css}</style>
 
     <div class="fab-wrap" id="koneczny-fab-wrap">
-      <button class="fab" id="koneczny-trigger" title="Analizuj cywilizacyjnie (przeciągnij w górę lub w dół, aby przesunąć)">
+      <button class="fab" id="koneczny-trigger" data-state="idle" title="Analizuj stronę: wysyła tekst do Gemini i zużywa tokeny (przeciągnij w górę lub w dół, aby przesunąć).">
         <img src="${konecznyImg}" alt="Feliks Koneczny" draggable="false">
       </button>
+      <span class="fab-badge" id="koneczny-fab-badge" hidden aria-hidden="true"></span>
+      <button class="fab-action" id="koneczny-fab-action" type="button" hidden></button>
       <button class="fab-hide" id="koneczny-fab-hide" type="button" title="Ukryj głowę Konecznego (przywrócisz ją w ustawieniach rozszerzenia)" aria-label="Ukryj głowę Konecznego">
         <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -1157,7 +1257,13 @@
       return;
     }
 
-    if (hasCompletedResults()) {
+    refreshFabUi();
+    if (analysisState === S.STOPPED) {
+      renderStoppedView(lastStopElapsed);
+      return;
+    }
+    // Błąd zostawiamy bez zmian; wynik przerysowujemy tylko w stanie „gotowy” (bez zapytań)
+    if (analysisState === S.DONE && hasCompletedResults()) {
       renderResults();
     }
   }
@@ -1313,25 +1419,199 @@
   if (langHeaderBtn) {
     langHeaderBtn.addEventListener('click', toggleLanguage);
   }
+  // ── Stan analizy: Stop, wynik zachowany do odświeżenia strony, świadome „Analizuj ponownie” ──
+  // Wynik trzymamy w pamięci tego content scriptu (window.konecznyResults + poniższe zmienne):
+  // przeżywa zamknięcie panelu i popupu, ginie przy odświeżeniu strony. Zob. services/analysisSession.js.
+  const Session = globalThis.KonecznySession;
+  const S = Session.STATES;
+  let analysisState = S.IDLE;
+  let currentRun = null;      // { id, target, port, stopped, rejectStop, startedAt }
+  let runSeq = 0;
+  let lastRunTarget = null;
+  let resultFinishedAt = null; // znacznik czasu ostatniego gotowego wyniku
+  let resultKey = null;        // adres strony (bez #), której dotyczy wynik
+  let stateKey = null;         // adres strony, której dotyczy bieżący stan (zatrzymano/błąd)
+  let lastStopElapsed = null;  // ile sekund trwała analiza przed Stop (do przerysowania po zmianie języka)
+  const fabWrapEl = shadow.getElementById('koneczny-fab-wrap');
+  const fabActionBtn = shadow.getElementById('koneczny-fab-action');
+  const fabBadge = shadow.getElementById('koneczny-fab-badge');
+  const BADGE_TEXT = { running: '…', done: '✓', stopped: '■', error: '!' };
+
+  function hasSavedResult() {
+    return resultFinishedAt !== null && Session.isSameDocumentKey(resultKey, location.href);
+  }
+
+  function refreshFabUi() {
+    if (!trigger || !panel) return;
+    const open = panel.classList.contains('open');
+    const v = Session.fabView(analysisState, open);
+    trigger.title = v.title;
+    trigger.setAttribute('aria-label', v.title);
+    trigger.dataset.state = analysisState;
+    trigger.dataset.costsTokens = String(v.costsTokens);
+    if (fabWrapEl) fabWrapEl.dataset.state = analysisState;
+    if (fabBadge) {
+      fabBadge.hidden = !v.badge;
+      fabBadge.dataset.badge = v.badge || '';
+      fabBadge.textContent = v.badge ? BADGE_TEXT[v.badge] : '';
+    }
+    if (fabActionBtn) {
+      fabActionBtn.hidden = !v.pill;
+      fabActionBtn.dataset.action = v.pill || '';
+      if (v.pill === 'stop') {
+        fabActionBtn.innerHTML = `■ ${t('Stop', 'Stop')}`;
+        fabActionBtn.title = t('Zatrzymaj analizę: zrywa połączenie z Gemini, kolejne zapytania nie zostaną wysłane.', 'Stop the analysis: cuts the Gemini connection, no further requests are sent.');
+      } else if (v.pill === 'restart') {
+        fabActionBtn.innerHTML = `↻ ${t('Uruchom ponownie', 'Run again')} <span class="fab-action-note">${t('zużyje tokeny', 'uses tokens')}</span>`;
+        fabActionBtn.title = t('Uruchom analizę od nowa: wysyła nowe zapytania do Gemini i zużywa tokeny.', 'Run the analysis again: sends new Gemini requests and uses tokens.');
+      }
+      fabActionBtn.setAttribute('aria-label', fabActionBtn.title);
+    }
+  }
+
+  function setAnalysisState(next) {
+    analysisState = next;
+    isAnalysisRunning = next === S.RUNNING;
+    refreshFabUi();
+  }
+
+  function closePanel() {
+    panel.classList.remove('open');
+    if (panel.classList.contains('fullscreen')) {
+      panel.classList.remove('fullscreen');
+      if (root) {
+        dockRoot();
+      }
+      updateFullscreenBtn(false);
+    }
+  }
+
+  /** Inny adres (np. nawigacja w aplikacji SPA) = inna strona: stary wynik nie jest jej wynikiem. */
+  function resetIfPageChanged() {
+    if (analysisState === S.RUNNING || analysisState === S.IDLE) return;
+    const key = analysisState === S.DONE ? resultKey : stateKey;
+    if (Session.isSameDocumentKey(key, location.href)) return;
+    console.log('[Koneczny] Zmienił się adres strony: zapisany wynik dotyczy poprzedniej strony, stan wyczyszczony.');
+    window.konecznyResults = { raw_ratings: {} };
+    resultFinishedAt = null;
+    resultKey = null;
+    stateKey = null;
+    content.innerHTML = '';
+    setAnalysisState(S.IDLE);
+  }
+
+  /** Pasek nad wynikiem: kiedy powstał + świadome „Analizuj ponownie”. */
+  function injectResultBar() {
+    if (!content || resultFinishedAt === null) return;
+    const old = content.querySelector('[data-result-bar]');
+    if (old) old.remove();
+    content.insertAdjacentHTML('afterbegin', `
+      <div class="kz-bar kz-bar-done" data-result-bar>
+        <span id="koneczny-result-info">${escapeHtml(Session.resultInfoText(resultFinishedAt, Date.now(), currentLanguage))}</span>
+        <button class="kz-btn kz-btn-run" id="koneczny-reanalyze-btn" type="button" title="${escapeHtml(t('Nowa analiza tej strony: wysyła nowe zapytania do Gemini i zużywa tokeny.', 'New analysis of this page: sends new Gemini requests and uses tokens.'))}">↻ ${t('Analizuj ponownie', 'Analyse again')} <small>${t('zużyje tokeny', 'uses tokens')}</small></button>
+      </div>`);
+    const btn = content.querySelector('#koneczny-reanalyze-btn');
+    if (btn) btn.addEventListener('click', () => runAnalysis(null));
+  }
+
+  function updateResultInfo() {
+    const el = content && content.querySelector('#koneczny-result-info');
+    if (el && resultFinishedAt !== null) {
+      el.textContent = Session.resultInfoText(resultFinishedAt, Date.now(), currentLanguage);
+    }
+  }
+
+  function showPreviousResult() {
+    if (!hasSavedResult()) return;
+    setAnalysisState(S.DONE);
+    renderResults();
+  }
+
+  function renderStoppedView(elapsedSec) {
+    lastStopElapsed = elapsedSec;
+    const secs = typeof elapsedSec === 'number' && !isNaN(elapsedSec) ? elapsedSec.toFixed(1) : '?';
+    const prev = hasSavedResult();
+    content.innerHTML = `
+      <div class="kz-state-card" data-state-view="stopped">
+        <h3>■ ${t('Analiza zatrzymana', 'Analysis stopped')}</h3>
+        <div>${t(
+          `Zatrzymano po ${secs} s. Połączenie z Gemini zostało zerwane i żadne kolejne zapytanie nie zostało wysłane.`,
+          `Stopped after ${secs} s. The Gemini connection was cut and no further request was sent.`)}</div>
+        <div style="margin-top: 6px; font-size: 11.5px; color: #52525b;">${t(
+          'Zapytania wysłane przed Stop Gemini mogło już policzyć; po Stop nie idzie żadne nowe.',
+          'Requests sent before Stop may already be billed by Gemini; nothing new is sent after Stop.')}</div>
+        <div class="kz-state-actions">
+          <button class="kz-btn kz-btn-run" id="koneczny-restart-btn" type="button" title="${escapeHtml(t('Wysyła nowe zapytania do Gemini i zużywa tokeny.', 'Sends new Gemini requests and uses tokens.'))}">↻ ${t('Uruchom ponownie', 'Run again')} <small>${t('zużyje tokeny', 'uses tokens')}</small></button>
+          ${prev ? `<button class="kz-btn kz-btn-quiet" id="koneczny-show-prev-btn" type="button">${t(`Pokaż poprzedni wynik z ${Session.formatClock(resultFinishedAt)}`, `Show previous result from ${Session.formatClock(resultFinishedAt)}`)} <small>${t('bez tokenów', 'no tokens')}</small></button>` : ''}
+        </div>
+      </div>`;
+    const r = content.querySelector('#koneczny-restart-btn');
+    if (r) r.addEventListener('click', () => runAnalysis(lastRunTarget));
+    const p = content.querySelector('#koneczny-show-prev-btn');
+    if (p) p.addEventListener('click', showPreviousResult);
+  }
+
+  /** Stop: zrywa port koneczny-analyze (service worker przerywa fetch do Gemini przez AbortController). */
+  function stopAnalysis() {
+    const run = currentRun;
+    if (analysisState !== S.RUNNING || !run) return;
+    run.stopped = true;
+    currentRun = null;
+    if (run.port) {
+      try { run.port.postMessage({ action: 'CANCEL' }); } catch (_) { /* port już zamknięty */ }
+      try { run.port.disconnect(); } catch (_) { /* port już zamknięty */ }
+    }
+    if (typeof run.rejectStop === 'function') run.rejectStop();
+    clearInterval(window.konecznyLoadingInterval);
+    if (trigger) trigger.classList.remove('spinning');
+    const elapsed = stopHeaderTimer(false);
+    console.warn(`[Koneczny] Stop: analiza przerwana po ${elapsed}s, port koneczny-analyze rozłączony.`);
+    stateKey = Session.pageKey(location.href);
+    setAnalysisState(S.STOPPED);
+    renderStoppedView(elapsed);
+  }
+
+  if (fabActionBtn) {
+    fabActionBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    fabActionBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const action = fabActionBtn.dataset.action;
+      if (action === 'stop') {
+        stopAnalysis();
+      } else if (action === 'restart') {
+        panel.classList.add('open');
+        runAnalysis(lastRunTarget);
+      }
+    });
+  }
+
+  if (panel && typeof MutationObserver === 'function') {
+    // Tytuł głowy zależy od tego, czy panel jest otwarty (pokaż / schowaj)
+    new MutationObserver(() => refreshFabUi()).observe(panel, { attributes: true, attributeFilter: ['class'] });
+  }
+  refreshFabUi();
+
   if (trigger && panel) {
     trigger.addEventListener('click', () => {
       if (suppressNextFabClick) {
         suppressNextFabClick = false;
         return;
       }
-      if (panel.classList.contains('open')) {
-        panel.classList.remove('open');
-        if (panel.classList.contains('fullscreen')) {
-          panel.classList.remove('fullscreen');
-          if (root) {
-            dockRoot();
-          }
-          updateFullscreenBtn(false);
-        }
+      resetIfPageChanged();
+      const action = Session.fabClickAction(analysisState, panel.classList.contains('open'));
+      if (action === 'close') {
+        closePanel();
       } else {
         panel.classList.add('open');
-        runAnalysis();
+        if (action === 'open-and-run') {
+          runAnalysis();
+        } else {
+          // Zapisany wynik / stan zatrzymania / błąd: tylko pokazujemy, bez żadnego zapytania
+          console.log(`[Koneczny] Otwarto panel w stanie „${analysisState}”: bez nowego zapytania do Gemini.`);
+          updateResultInfo();
+        }
       }
+      refreshFabUi();
     });
   }
 
@@ -1624,12 +1904,29 @@
 
   // ── Analysis ──────────────────────────────────────────
   async function runAnalysis(targetIndexStr = null) {
-    isAnalysisRunning = true;
+    // Nigdy dwie analizy naraz: drugie kliknięcie w trakcie nie wydaje drugi raz tokenów
+    if (!Session.transition(analysisState, 'start')) {
+      console.warn('[Koneczny] Analiza już trwa: pomijam drugie uruchomienie.');
+      return;
+    }
+    const run = { id: ++runSeq, target: targetIndexStr, port: null, stopped: false, rejectStop: null, startedAt: Date.now() };
+    const stopPromise = new Promise((_, reject) => {
+      run.rejectStop = () => {
+        const e = new Error('Analiza zatrzymana przez użytkownika.');
+        e.userAborted = true;
+        reject(e);
+      };
+    });
+    stopPromise.catch(() => {});
+    currentRun = run;
+    lastRunTarget = targetIndexStr;
+    setAnalysisState(S.RUNNING);
     window.lastAnalysisTargetIndex = targetIndexStr;
     if (trigger) trigger.classList.add('spinning');
     startHeaderTimer();
 
     const config = await getStorageData().catch(() => ({}));
+    if (run.stopped) return;
     window.konecznyConfig = config;
     const mode = config.analysisMode || currentEngineMode || 'mantis';
     currentEngineMode = mode;
@@ -1682,6 +1979,13 @@
         </div>
       </div>
     `;
+    content.insertAdjacentHTML('afterbegin', `
+      <div class="kz-bar kz-bar-running" data-run-bar>
+        <span>${t('Analiza w toku: trwają zapytania do Gemini (zużywają tokeny). Stop zrywa połączenie i nie wysyła kolejnych.', 'Analysis running: Gemini requests in progress (using tokens). Stop cuts the connection and sends no more.')}</span>
+        <button class="kz-btn kz-btn-stop" id="koneczny-stop-btn" type="button">■ ${t('Stop', 'Stop')}</button>
+      </div>`);
+    const panelStopBtn = content.querySelector('#koneczny-stop-btn');
+    if (panelStopBtn) panelStopBtn.addEventListener('click', stopAnalysis);
 
     const statements = [
       "Szereguję dwoistości prawa...",
@@ -1973,6 +2277,7 @@
 
     try {
       const config = await getStorageData();
+      if (run.stopped) return;
       window.konecznyConfig = config;
       let backendUrl = config.backendUrl || 'http://localhost:8005';
       if (backendUrl.includes(':8000')) {
@@ -2015,9 +2320,10 @@
 
       let newData;
       if (useDirectMode) {
-        const bgResult = await new Promise((resolve, reject) => {
+        const bgPromise = new Promise((resolve, reject) => {
           let settled = false;
           const port = chrome.runtime.connect({ name: 'koneczny-analyze' });
+          run.port = port;
           console.log(`[Koneczny v${extVer}] Połączono z Service Workerem (Port: koneczny-analyze)`);
 
           port.onMessage.addListener((msg) => {
@@ -2044,10 +2350,17 @@
 
           port.postMessage({ action: 'ANALYZE_TEXT', payload: reqBody, apiKey });
         });
+        bgPromise.catch(() => {});
+        // Stop odrzuca stopPromise natychmiast (nie czekamy na service worker)
+        const bgResult = await Promise.race([bgPromise, stopPromise]);
+        if (run.stopped) return;
+        currentRun = null;
 
         if (!bgResult || !bgResult.ok) {
           console.error(`[Koneczny v${extVer}] Błąd analizy z Service Workera:`, bgResult?.error);
-          throw new Error(bgResult?.error || 'Błąd analizy bezpośredniej w Chrome.');
+          const e = new Error(bgResult?.error || 'Błąd analizy bezpośredniej w Chrome.');
+          if (bgResult && bgResult.aborted) e.userAborted = true;
+          throw e;
         }
         newData = bgResult.data;
         console.log(`[Koneczny v${extVer}] Odebrano wynik analizy:`, {
@@ -2108,12 +2421,25 @@
           ...(newData.raw_ratings || {})
         }
       };
-      isAnalysisRunning = false;
+      if (run.stopped) return;
+      currentRun = null;
+      resultFinishedAt = Date.now();
+      resultKey = Session.pageKey(location.href);
+      setAnalysisState(S.DONE);
+      console.log(`[Koneczny] Wynik zapisany w pamięci karty do odświeżenia strony (${Session.formatClock(resultFinishedAt)}).`);
       renderResults();
 
     } catch (err) {
-      isAnalysisRunning = false;
+      if (run.stopped) return; // Stop już pokazał swój widok
+      currentRun = null;
+      stateKey = Session.pageKey(location.href);
+      setAnalysisState(err && err.userAborted ? S.STOPPED : S.ERROR);
       if (trigger) trigger.classList.remove('spinning');
+      if (err && err.userAborted) {
+        clearInterval(window.konecznyLoadingInterval);
+        renderStoppedView(stopHeaderTimer(false));
+        return;
+      }
       clearInterval(window.konecznyLoadingInterval);
       stopHeaderTimer(false);
 
@@ -2121,18 +2447,18 @@
       const isQuotaError = errText.includes('429') || errText.includes('Quota') || errText.includes('RESOURCE_EXHAUSTED') || errText.includes('limit');
 
       content.innerHTML = `
-        <div style="padding: 16px; background: rgba(239, 68, 68, 0.12); border: 1px solid #ef4444; border-radius: 10px; margin: 15px; text-align: left; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);">
-          <div style="font-weight: 700; color: #f87171; font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+        <div data-state-view="error" style="padding: 16px; background: #fef2f2; border: 1px solid #ef4444; border-radius: 10px; margin: 15px; text-align: left; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);">
+          <div style="font-weight: 700; color: #b91c1c; font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
             ${isQuotaError ? 'Przekroczono limit API Gemini (Quota 429)' : 'Błąd analizy danych'}
           </div>
-          <div style="font-size: 13px; color: #fee2e2; line-height: 1.5; margin-bottom: 12px; font-family: monospace; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;">
+          <div style="font-size: 13px; color: #7f1d1d; line-height: 1.5; margin-bottom: 12px; font-family: monospace; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow-y: auto; background: #fff; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 6px;">
             ${escapeHtml(errText)}
           </div>
-          <div style="font-size: 12px; color: #fca5a5; border-top: 1px dashed rgba(239,68,68,0.3); padding-top: 10px; line-height: 1.4;">
-            <strong>Powód braku danych:</strong> ${isQuotaError ? 'Klucz Gemini API osiągnął darmowy limit zapytań (RPM/RPD). Poczekaj około 30–60 sekund na odnowienie puli i spróbuj ponownie.' : 'Sprawdź połączenie z backendem (port 8005) oraz poprawność klucza Gemini API.'}
+          <div style="font-size: 12px; color: #991b1b; border-top: 1px dashed rgba(239,68,68,0.3); padding-top: 10px; line-height: 1.4;">
+            <strong>Powód braku danych:</strong> ${isQuotaError ? 'Klucz Gemini API osiągnął darmowy limit zapytań (RPM/RPD). Poczekaj około 30–60 sekund na odnowienie puli i spróbuj ponownie.' : 'Sprawdź klucz Gemini API w ustawieniach wtyczki (ikona na pasku Chrome) i połączenie z internetem.'}
           </div>
-          <button id="retry-analysis-btn" style="margin-top: 14px; width: 100%; padding: 10px; background: #ef4444; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">
-            Spróbuj ponownie
+          <button id="retry-analysis-btn" style="margin-top: 14px; display: block; box-sizing: border-box; width: 100%; padding: 10px; background: #ef4444; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">
+            Spróbuj ponownie (nowe zapytania do Gemini, zużyje tokeny)
           </button>
         </div>
       `;
@@ -2143,6 +2469,10 @@
           content.innerHTML = '<div style="padding:20px; text-align:center; color:#a1a1aa;">Ponowne uruchamianie analizy...</div>';
           runAnalysis(targetIndexStr);
         });
+      }
+      if (hasSavedResult()) {
+        retryBtn?.insertAdjacentHTML('afterend', `<button class="kz-btn kz-btn-quiet" id="koneczny-show-prev-btn" type="button" style="margin-top: 8px; width: 100%; justify-content: center;">${t(`Pokaż poprzedni wynik z ${Session.formatClock(resultFinishedAt)}`, `Show previous result from ${Session.formatClock(resultFinishedAt)}`)} <small>${t('bez tokenów', 'no tokens')}</small></button>`);
+        content.querySelector('#koneczny-show-prev-btn')?.addEventListener('click', showPreviousResult);
       }
     }
   }
@@ -2166,6 +2496,11 @@
   window.konecznyResults = window.konecznyResults || { raw_ratings: {} };
   // ── Render ─────────────────────────────────────────────
   function renderResults() {
+    renderResultsBody();
+    injectResultBar();
+  }
+
+  function renderResultsBody() {
     if (trigger) trigger.classList.remove('spinning');
     const data = window.konecznyResults;
 

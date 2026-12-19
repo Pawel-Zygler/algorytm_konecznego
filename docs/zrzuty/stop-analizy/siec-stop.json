@@ -1,0 +1,210 @@
+[
+  {
+    "ms": 693,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 694,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 695,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 699,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "event": "KLIK STOP"
+  },
+  {
+    "ms": 1620,
+    "event": "requestfailed",
+    "error": "net::ERR_ABORTED",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 1620,
+    "event": "requestfailed",
+    "error": "net::ERR_ABORTED",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 1620,
+    "event": "requestfailed",
+    "error": "net::ERR_ABORTED",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 1620,
+    "event": "requestfailed",
+    "error": "net::ERR_ABORTED",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "event": "KLIK URUCHOM PONOWNIE"
+  },
+  {
+    "ms": 4773,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4776,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4777,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4780,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4785,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4787,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4788,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4788,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4790,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4791,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4792,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4794,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4795,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4804,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4805,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4805,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4808,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4811,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4812,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4814,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4815,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4815,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4816,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4819,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4822,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4822,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4823,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 4827,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  }
+]

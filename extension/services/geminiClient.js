@@ -18,8 +18,56 @@ const RETRYABLE_STATUSES = new Set([404, 429, 500, 503]);
 const unavailableModels = new Set();
 let preferredModel = null;
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+/** Błąd przerwania przez użytkownika (Stop, zamknięcie karty, odświeżenie strony). */
+export const ABORTED_MESSAGE = 'Analiza zatrzymana przez użytkownika.';
+
+export function makeAbortError() {
+  const err = new Error(ABORTED_MESSAGE);
+  err.name = 'AbortError';
+  err.userAborted = true;
+  return err;
+}
+
+export function isUserAbort(err, signal = null) {
+  return Boolean((err && err.userAborted) || (signal && signal.aborted));
+}
+
+function throwIfAborted(signal) {
+  if (signal && signal.aborted) throw makeAbortError();
+}
+
+/** Czekanie, które Stop przerywa od razu (bez dalszych prób kolejnych modeli). */
+function sleep(ms, signal = null) {
+  return new Promise((resolve, reject) => {
+    if (signal && signal.aborted) { reject(makeAbortError()); return; }
+    const id = setTimeout(() => {
+      if (signal) signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    function onAbort() { clearTimeout(id); reject(makeAbortError()); }
+    if (signal) signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+/**
+ * Sygnał dla jednego fetch: przerywa go Stop użytkownika (signal) albo limit czasu (timeoutMs).
+ * Zwraca { signal, cleanup }; cleanup() zdejmuje timer i nasłuch.
+ */
+export function linkAbortSignal(signal, timeoutMs) {
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener('abort', onAbort, { once: true });
+  }
+  const timeoutId = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  return {
+    signal: controller.signal,
+    cleanup() {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (signal) signal.removeEventListener('abort', onAbort);
+    },
+  };
 }
 
 function arrayBufferToBase64(buffer) {
@@ -36,12 +84,14 @@ function arrayBufferToBase64(buffer) {
 /**
  * Downloads a PDF in the Service Worker and prepares a Gemini inlineData or fileData part.
  */
-export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null) {
+export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null, signal = null) {
   const log = typeof onLog === 'function' ? onLog : () => {};
+  throwIfAborted(signal);
   log('info', `Pobieranie pliku PDF: ${pdfUrl}`);
   const response = await fetch(pdfUrl, {
     credentials: 'include',
     headers: { Accept: 'application/pdf,*/*' },
+    ...(signal ? { signal } : {}),
   });
   if (!response.ok) {
     throw new Error(`Nie udało się pobrać pliku PDF (HTTP ${response.status}).`);
@@ -79,6 +129,7 @@ export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null) {
         'Content-Type': 'application/pdf',
       },
       body: buffer,
+      ...(signal ? { signal } : {}),
     }
   );
   if (!uploadRes.ok) {
@@ -102,8 +153,9 @@ export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null) {
 /**
  * Calls Gemini generateContent endpoint with structured JSON output schema.
  */
-export async function callGeminiStructured({ apiKey, systemInstruction, prompt, responseSchema, pdfPart = null, taskLabel = '', onLog = null }) {
+export async function callGeminiStructured({ apiKey, systemInstruction, prompt, responseSchema, pdfPart = null, taskLabel = '', onLog = null, signal = null }) {
   const log = typeof onLog === 'function' ? onLog : () => {};
+  throwIfAborted(signal);
   if (!apiKey || !apiKey.trim()) {
     throw new Error('Brak klucza API Gemini. Wpisz klucz w ustawieniach wtyczki (popup).');
   }
@@ -131,24 +183,25 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
   const modelsToTry = candidateModels.length > 0 ? candidateModels : GEMINI_MODELS;
 
   for (let i = 0; i < modelsToTry.length; i += 1) {
+    throwIfAborted(signal);
     const model = modelsToTry[i];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(trimmedKey)}`;
     const t0 = Date.now();
     log('info', `${taskLabel ? `[${taskLabel}] ` : ''}Zapytanie do modelu ${model}...`);
 
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 35000);
+      // Jeden sygnał: limit 35 s ALBO Stop użytkownika (zrywa połączenie z Gemini)
+      const linked = linkAbortSignal(signal, 35000);
       let response;
       try {
         response = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
-          signal: controller.signal,
+          signal: linked.signal,
         });
       } finally {
-        clearTimeout(timeoutId);
+        linked.cleanup();
       }
 
       if (!response.ok) {
@@ -170,7 +223,7 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
         if (RETRYABLE_STATUSES.has(response.status)) {
           lastError = new Error(`Model ${model}: ${apiMsg}`);
           log('warn', `${taskLabel ? `[${taskLabel}] ` : ''}Model ${model} zwrócił HTTP ${response.status} (${apiMsg}), próbuję kolejny...`);
-          await sleep(response.status === 429 ? 1200 : 400);
+          await sleep(response.status === 429 ? 1200 : 400, signal);
           continue;
         }
 
@@ -189,6 +242,10 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
       log('info', `${taskLabel ? `[${taskLabel}] ` : ''}OK (${model}, ${Date.now() - t0} ms)`);
       return JSON.parse(candidateText);
     } catch (err) {
+      if (isUserAbort(err, signal)) {
+        log('warn', `${taskLabel ? `[${taskLabel}] ` : ''}Przerwano zapytanie do ${model} (Stop).`);
+        throw makeAbortError();
+      }
       if (err.message && err.message.includes('Nieprawidłowy klucz API')) {
         throw err;
       }
@@ -207,7 +264,7 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
 /**
  * Executes an array of prompt tasks with bounded concurrency and merges results into llmData.
  */
-export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2, pdfPart = null, onLog = null) {
+export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2, pdfPart = null, onLog = null, signal = null) {
   const log = typeof onLog === 'function' ? onLog : () => {};
   const llmData = {};
   if (!Array.isArray(tasks) || tasks.length === 0) {
@@ -219,6 +276,8 @@ export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2,
 
   async function worker() {
     while (cursor < tasks.length) {
+      // Po Stop nie wysyłamy już żadnego kolejnego zadania
+      if (signal && signal.aborted) return;
       const idx = cursor;
       cursor += 1;
       const task = tasks[idx];
@@ -231,11 +290,13 @@ export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2,
           pdfPart,
           taskLabel: `${idx + 1}/${tasks.length}:${task.indexId}`,
           onLog: log,
+          signal,
         });
         if (res && typeof res === 'object') {
           Object.assign(llmData, res);
         }
       } catch (err) {
+        if (isUserAbort(err, signal)) return;
         log('error', `Błąd zadania ${task.indexId}: ${err?.message || err}`);
         if (!firstError) firstError = err;
       }
@@ -245,6 +306,7 @@ export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2,
   const workerCount = Math.min(maxConcurrency, tasks.length);
   const workers = Array.from({ length: workerCount }, () => worker());
   await Promise.all(workers);
+  throwIfAborted(signal);
 
   if (Object.keys(llmData).length === 0 && firstError) {
     throw firstError;

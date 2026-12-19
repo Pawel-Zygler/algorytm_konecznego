@@ -10,9 +10,9 @@ import fs from 'fs';
 const ROOT = path.resolve(__dirname, '../..');
 export const PIS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/v3/partie.json'), 'utf8'))
   .przypadki.find((p: any) => p.id === 'pis').odpowiedzi;
-const PAGE_URL = 'https://example.org/program-testowy';
+export const PAGE_URL = 'https://example.org/program-testowy';
 
-function pageHtml() {
+export function pageHtml() {
   const quotes: string[] = [];
   for (const v of Object.values<any>(PIS)) {
     if (v.cytat) quotes.push(String(v.cytat).replace(/\s*…\s*/g, ' (…) '));
@@ -24,7 +24,7 @@ function pageHtml() {
 }
 
 /** Odpowiedź Gemini: dla pytań v3 (klucze TP_01…) odpowiedzi PiS z danej porcji, dla v2 pusty obiekt. */
-function geminiBody(reqBody: any) {
+export function geminiBody(reqBody: any) {
   const props = reqBody?.generationConfig?.responseSchema?.properties || {};
   const out: Record<string, any> = {};
   for (const k of Object.keys(props)) {
