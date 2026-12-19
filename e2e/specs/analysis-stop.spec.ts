@@ -7,12 +7,12 @@
  */
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 import { test, expect } from '../fixtures/extension.fixture';
-import { PAGE_URL, pageHtml, geminiBody } from '../fixtures/v3-setup';
+import { PAGE_URL, pageHtml, geminiBody, schemaKeys } from '../fixtures/v3-setup';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/**';
 const SHOTS = process.env.STOP_SHOTS_DIR || '';
 
-type Net = { log: any[]; sent: string[]; failed: { url: string; error: string }[]; hold: boolean; status: number; release: () => void };
+type Net = { log: any[]; sent: string[]; failed: { url: string; error: string }[]; hold: boolean; status: number; release: () => void; pass?: (body: any) => boolean };
 
 async function prepare(context: any, page: any, opts: { hold?: boolean; status?: number } = {}): Promise<Net> {
   let sw = context.serviceWorkers()[0];
@@ -41,8 +41,9 @@ async function prepare(context: any, page: any, opts: { hold?: boolean; status?:
     net.log.push({ ms: Date.now() - t0, event: 'requestfinished', url: short(r.url()) });
   });
   await context.route(GEMINI, async (route: any) => {
-    if (net.hold) await new Promise<void>((r) => waiting.push(r));
     const body = JSON.parse(route.request().postData() || '{}');
+    // zawór: trzyma zapytania, chyba że net.pass przepuszcza to jedno (np. tylko Trójprawo)
+    if (net.hold && !(net.pass && net.pass(body))) await new Promise<void>((r) => waiting.push(r));
     const res = net.status === 200
       ? { status: 200, contentType: 'application/json', body: JSON.stringify(geminiBody(body)) }
       : { status: net.status, contentType: 'application/json', body: JSON.stringify({ error: { message: 'API key not valid' } }) };
@@ -69,8 +70,14 @@ function saveNetLog(name: string, net: Net) {
   require('fs').writeFileSync(`${SHOTS}/${name}.json`, JSON.stringify(net.log, null, 2));
 }
 
-async function runToDone(page: any) {
+/** Głowa otwiera działy (nic nie wysyła), „Analizuj wszystkie” puszcza 7 działów (makieta G). */
+async function startAll(page: any) {
   await head(page).click();
+  await page.locator('#koneczny-run-all').click();
+}
+
+async function runToDone(page: any) {
+  await startAll(page);
   await expect(dashboard(page)).toBeVisible({ timeout: 30000 });
   await expect(head(page)).toHaveAttribute('data-state', 'done');
 }
@@ -80,17 +87,24 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     const net = await prepare(context, page, { hold: true });
     await shot(page, '1-brak-wyniku');
     await expect(head(page)).toHaveAttribute('data-state', 'idle');
-    await expect(head(page)).toHaveAttribute('data-costs-tokens', 'true');
+    // głowa tylko otwiera działy i źródła: bez tokenów, bez zapytań
+    await expect(head(page)).toHaveAttribute('data-costs-tokens', 'false');
     await head(page).click();
+    await expect(page.locator('[data-list-view]')).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(net.sent.length).toBe(0);
+    await page.locator('#koneczny-run-all').click();
     await expect(head(page)).toHaveAttribute('data-state', 'running');
     await expect(pill(page)).toBeVisible();
     await expect(pill(page)).toHaveAttribute('data-action', 'stop');
     await expect(page.locator('#koneczny-stop-btn')).toBeVisible();
     await expect.poll(() => net.sent.length).toBeGreaterThan(0);
-    // panel pokazuje 7 zapytań (po jednym na wyznacznik); wysłane są „w toku”, żadne nie jest gotowe
+    // panel pokazuje 7 działów (po jednym zapytaniu); najwyżej 2 „w toku”, reszta w kolejce, żadne nie jest gotowe
     const tasks = page.locator('.kz-task');
     await expect(tasks).toHaveCount(7);
     await expect.poll(() => page.locator('.kz-task[data-state="run"]').count()).toBe(net.sent.length);
+    expect(net.sent.length).toBe(2);
+    await expect(page.locator('.kz-sec[data-mode="queued"]')).toHaveCount(5);
     await expect(page.locator('.kz-task[data-state="done"]')).toHaveCount(0);
     await expect(page.locator('#kz-prog-q')).toHaveText('0 / 131 pytań');
     // zmiana zdania profesora (krótkie / długie) nie przesuwa paska postępu ani przycisku Stop (Paweł 2026-12-19)
@@ -115,6 +129,7 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     await pill(page).click();
     await expect(page.locator('[data-state-view="stopped"]')).toBeVisible();
     await expect(head(page)).toHaveAttribute('data-state', 'stopped');
+    await expect(page.locator('.kz-sec[data-mode="saved"]')).toHaveCount(7);
     // każde wiszące zapytanie zostało zerwane przez AbortController w SW
     await expect.poll(() => net.failed.length, { timeout: 5000 }).toBe(inFlight);
     // negatywny: po Stop w konsoli nie zostaje nic „w toku”
@@ -129,12 +144,12 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     // visual regression karty „Analiza zatrzymana” w zwykłej (nie pełnoekranowej) szerokości panelu
     await page.waitForTimeout(450);
     await expect(page.locator('[data-state-view="stopped"]')).toHaveScreenshot('stan-zatrzymano.png',
-      { maxDiffPixelRatio: 0.01, animations: 'disabled', caret: 'hide', mask: [page.locator('[data-state-view="stopped"] > div').first()] });
+      { maxDiffPixelRatio: 0.01, animations: 'disabled', caret: 'hide', mask: [page.locator('#kz-run-timer')] });
     // negatywny: zmiana języka po Stop nie pokazuje starego wyniku ani nie wysyła zapytań
     await page.locator('#koneczny-lang-header').click();
-    await expect(page.locator('[data-state-view="stopped"] h3')).toContainText('Analysis stopped');
+    await expect(page.locator('#kz-left-label')).toHaveText('Stopped');
     await page.locator('#koneczny-lang-header').click();
-    await expect(page.locator('[data-state-view="stopped"] h3')).toContainText('Analiza zatrzymana');
+    await expect(page.locator('#kz-left-label')).toHaveText('Zatrzymano');
     expect(net.sent.length).toBe(inFlight);
     // przy otwartym panelu „Uruchom ponownie” jest tylko w panelu; po zamknięciu panelu pojawia się obok głowy
     await expect(pill(page)).toBeHidden();
@@ -148,7 +163,8 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     net.log.push({ event: 'KLIK URUCHOM PONOWNIE' });
 
     // ponowne uruchomienie jednym kliknięciem
-    await page.locator('#koneczny-restart-btn').click();
+    await expect(page.locator('#koneczny-run-all')).toHaveText('Analizuj wszystkie (7)');
+    await page.locator('#koneczny-run-all').click();
     await expect(dashboard(page)).toBeVisible({ timeout: 30000 });
     await expect(head(page)).toHaveAttribute('data-state', 'done');
     expect(net.sent.length).toBeGreaterThan(inFlight);
@@ -184,8 +200,11 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
 
     // świadoma nowa analiza
     net.log.push({ event: 'KLIK ANALIZUJ PONOWNIE' });
+    // zawór zamknięty, żeby stan „w toku” dało się zobaczyć (szybka atrapa Gemini kończyła analizę przed sprawdzeniem)
+    net.hold = true;
     await page.locator('#koneczny-reanalyze-btn').click();
     await expect(head(page)).toHaveAttribute('data-state', 'running');
+    net.release();
     await expect(head(page)).toHaveAttribute('data-state', 'done', { timeout: 30000 });
     expect(net.sent.length).toBeGreaterThan(after);
     saveNetLog('siec-ponowne-otwarcie', net);
@@ -219,6 +238,40 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     await shot(page, '8-konsola-po-wyniku');
   });
 
+  test('gotowy wyznacznik da się przeczytać w trakcie analizy: wiersz rozwija odpowiedzi z cytatami, Stop i pasek stoją (Paweł 2026-12-19)', async ({ context, page }) => {
+    const net = await prepare(context, page, { hold: true });
+    net.pass = (body: any) => schemaKeys(body).includes('TP_01'); // tylko Trójprawo dostaje odpowiedź
+    await startAll(page);
+    const row = page.locator('.kz-task[data-task="v3:TP"]');
+    await expect(row).toHaveAttribute('data-state', 'done', { timeout: 15000 });
+    const btnTp = row.locator('.kz-sec-btn');
+    await expect(btnTp).toHaveText(/^\d+ z 19 z cytatem ▸$/);
+    await expect(page.locator('#kz-prog-q')).toHaveText('19 / 131 pytań');
+    const box = page.locator('.kz-ans[data-ans-for="v3:TP"]');
+    await expect(box).toBeHidden();
+    await page.waitForTimeout(400); // animacja otwarcia panelu
+    // położenie Stop względem kolumny (klik w przycisk działu może przewinąć treść panelu)
+    const stopY = async () => (await page.locator('#koneczny-stop-btn').boundingBox())!.y - (await page.locator('#kz-left').boundingBox())!.y;
+    const y0 = await stopY();
+    await btnTp.click();
+    await expect(btnTp).toHaveAttribute('aria-expanded', 'true');
+    await expect(box).toBeVisible();
+    await expect(box.locator('.kz-ans-item').first()).toContainText('TP-01');
+    await expect(box).toContainText('w swym monogamicznym i trwałym kształcie');
+    expect(await stopY()).toBe(y0);
+    await shot(page, '9-odpowiedzi-w-trakcie');
+    // negatywny: wyznacznik w toku nie ma listy ani przycisku rozwijania
+    const waiting = page.locator('.kz-task[data-task="v3:PP"] .kz-sec-btn');
+    await expect(waiting).toBeDisabled();
+    await expect(page.locator('.kz-ans[data-ans-for="v3:PP"]')).toHaveCount(0);
+    // klawiatura: Enter zwija
+    await page.locator('.kz-task[data-task="v3:TP"] .kz-sec-btn').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.kz-ans[data-ans-for="v3:TP"]')).toBeHidden();
+    net.release();
+    await expect(head(page)).toHaveAttribute('data-state', 'done', { timeout: 30000 });
+  });
+
   test('Stop w trakcie „Analizuj ponownie”: poprzedni wynik da się pokazać jednym kliknięciem bez zapytań', async ({ context, page }) => {
     const net = await prepare(context, page);
     await runToDone(page);
@@ -248,31 +301,33 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     const after = net.sent.length;
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(head(page)).toHaveAttribute('data-state', 'idle');
-    await expect(head(page)).toHaveAttribute('data-costs-tokens', 'true');
+    await expect(head(page)).toHaveAttribute('data-costs-tokens', 'false');
     await runToDone(page);
     expect(net.sent.length).toBeGreaterThan(after);
   });
 
   test('negatywny: kliknięcia głowy w trakcie analizy (zamknij/otwórz) nie odpalają drugiej analizy', async ({ context, page }) => {
     const starts: string[] = [];
-    page.on('console', (m: any) => { if (m.text().includes('[Koneczny SW] Start analizy')) starts.push(m.text()); });
+    page.on('console', (m: any) => { const x = m.text().match(/\[Koneczny SW\] \[(v3:[A-Z]{2})\] Start działu/); if (x) starts.push(x[1]); });
     const net = await prepare(context, page, { hold: true });
-    await head(page).click();
+    await startAll(page);
     await expect.poll(() => net.sent.length).toBeGreaterThan(0);
     await head(page).click(); // chowa panel
     await expect(page.locator('#koneczny-panel')).not.toHaveClass(/open/);
     await expect(pill(page)).toHaveAttribute('data-action', 'stop');
     await head(page).click(); // pokazuje panel, bez nowej analizy
     await expect(page.locator('#koneczny-stop-btn')).toBeVisible();
-    expect(starts.length).toBe(1);
+    await expect.poll(() => starts.length).toBe(2); // 2 działy naraz, reszta w kolejce
     net.release();
     await expect(dashboard(page)).toBeVisible({ timeout: 30000 });
-    expect(starts.length).toBe(1);
+    // każdy dział wystartował dokładnie raz
+    expect(starts.length).toBe(7);
+    expect(new Set(starts).size).toBe(7);
   });
 
   test('negatywny: odświeżenie strony w trakcie analizy zrywa zapytania do Gemini (port rozłączony)', async ({ context, page }) => {
     const net = await prepare(context, page, { hold: true });
-    await head(page).click();
+    await startAll(page);
     await expect.poll(() => net.sent.length).toBeGreaterThan(0);
     await page.waitForTimeout(300);
     const inFlight = net.sent.length;
@@ -285,7 +340,7 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
 
   test('negatywny: błąd Gemini → stan błędu, ponowne otwarcie panelu nie wysyła zapytań, „Spróbuj ponownie” wysyła', async ({ context, page }) => {
     const net = await prepare(context, page, { status: 403 });
-    await head(page).click();
+    await startAll(page);
     await expect(page.locator('#retry-analysis-btn')).toBeVisible({ timeout: 30000 });
     await expect(head(page)).toHaveAttribute('data-state', 'error');
     await expect(page.locator('#koneczny-fab-badge')).toHaveAttribute('data-badge', 'error');

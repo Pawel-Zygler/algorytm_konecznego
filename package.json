@@ -18,7 +18,7 @@
     "test:report": "playwright show-report",
     "test:unit": "NODE_OPTIONS=\"--import tsx\" playwright test --project=unit --grep-invert @macierz",
     "test:integration": "NODE_OPTIONS=\"--import tsx\" playwright test --project=integration --grep-invert @macierz",
-    "test:e2e:stop": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/analysis-stop.spec.ts",
+    "test:e2e:stop": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/analysis-stop.spec.ts e2e/specs/zrodla-dzialow.spec.ts",
     "test:v3": "NODE_OPTIONS=\"--import tsx\" playwright test tests/pw/unit/v3 tests/pw/integration/v3",
     "test:e2e:v3": "NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/v3-engine.spec.ts e2e/specs/v3-visual.spec.ts e2e/specs/popup.spec.ts",
     "test:v3:macierz": "NODE_OPTIONS=\"--import tsx\" playwright test --project=unit --project=integration tests/pw/unit/v3/macierz tests/pw/integration/v3/macierz && NODE_OPTIONS=\"--import tsx\" playwright test --project=chromium-extension e2e/specs/v3-macierz.spec.ts",

@@ -4,7 +4,7 @@
  * Wynik analizy podstawiony w service workerze (mockAnalyzeResult), liczony prawdziwym klasyfikatorem v3.
  */
 import { test, expect, mockHtmlFixture, mockAnalyzeResult } from '../fixtures/extension.fixture';
-import { v3Result } from '../fixtures/v3-setup';
+import { v3Result, startAll } from '../fixtures/v3-setup';
 
 const WIKI = 'https://pl.wikipedia.org/wiki/Polska';
 
@@ -14,7 +14,7 @@ async function openWithResult(page: any, partyId = 'kkp', delayMs = 0) {
   await page.goto(WIKI, { waitUntil: 'domcontentloaded', timeout: 30000 });
   const trigger = page.locator('#koneczny-trigger');
   await expect(trigger).toBeVisible({ timeout: 15000 });
-  await trigger.click();
+  await startAll(page);
 }
 
 test.describe('Smoke: wtyczka i dashboard v3', () => {
@@ -98,12 +98,15 @@ test.describe('Smoke: wtyczka i dashboard v3', () => {
     await expect(page.locator('.koneczny-verdict')).toContainText('Civilization');
   });
 
-  test('negatywny: wynik bez części v3 (np. z dawnej wersji) pokazuje komunikat zamiast pustego dashboardu', async ({ page }) => {
+  test('negatywny: wynik bez części v3 (np. z dawnej wersji) pokazuje błąd działów zamiast pustego dashboardu', async ({ page }) => {
     await mockHtmlFixture(page, WIKI, 'mock_polska.html');
     await mockAnalyzeResult(page, { primary_civilization: 'Łacińska', raw_ratings: { sacrality_scores: {} } });
     await page.goto(WIKI, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.locator('#koneczny-trigger').click();
-    await expect(page.locator('[data-state-view="error"]')).toContainText('Brak wyniku analizy');
+    await startAll(page);
+    await expect(page.locator('[data-state-view="error"]')).toContainText('Brak odpowiedzi v3', { timeout: 15000 });
+    // błąd zatrzymuje kolejkę: 2 działy w toku dostały błąd, reszta czeka (nie pali kolejnych zapytań)
+    await expect(page.locator('.kz-sec[data-mode="error"]')).toHaveCount(2);
+    await expect(page.locator('.kz-sec[data-mode="saved"]')).toHaveCount(5);
     await expect(page.locator('.koneczny-dashboard')).toHaveCount(0);
   });
   test('Krok 6: przycisk Motyw przełącza czarno-żółty ↔ niebieski i pamięta wybór po odświeżeniu (Paweł 2026-12-19)', async ({ page }) => {

@@ -34,6 +34,8 @@
         "services/stwierdzeniaV3.js",
         "services/resultCardV3.js",
         "services/resultViewV3.js",
+        "services/sectionQueue.js",
+        "services/zrodlaSugestie.js",
         "content.js"
       ],
       "css": [

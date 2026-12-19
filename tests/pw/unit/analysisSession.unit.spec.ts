@@ -35,10 +35,8 @@ test.describe('Unit: stan analizy (analysisSession.js)', () => {
     expect(S.transition('nieznany', 'start')).toBeNull();
   });
 
-  test('kliknięcie głowy: tylko „brak wyniku” przy zamkniętym panelu uruchamia analizę', () => {
-    expect(S.fabClickAction('idle', false)).toBe('open-and-run');
-    expect(S.fabClickCostsTokens('idle', false)).toBe(true);
-    for (const st of ['running', 'done', 'stopped', 'error']) {
+  test('kliknięcie głowy tylko otwiera panel, w każdym stanie (start jest w panelu: działy i źródła, Paweł 2026-12-19)', () => {
+    for (const st of ['idle', 'running', 'done', 'stopped', 'error']) {
       expect(S.fabClickAction(st, false)).toBe('open');
       expect(S.fabClickCostsTokens(st, false)).toBe(false);
     }
@@ -58,11 +56,11 @@ test.describe('Unit: stan analizy (analysisSession.js)', () => {
     expect(S.fabView('running', true)).toMatchObject({ pill: 'stop' }); // Stop przy głowie zawsze
     expect(S.fabView('done')).toMatchObject({ pill: null, badge: 'done', costsTokens: false });
     expect(S.fabView('error')).toMatchObject({ pill: null, badge: 'error', costsTokens: false });
-    expect(S.fabView('idle')).toMatchObject({ pill: null, badge: null, costsTokens: true });
+    expect(S.fabView('idle')).toMatchObject({ pill: null, badge: null, costsTokens: false });
   });
 
   test('podpowiedź głowy zawsze mówi, czy kliknięcie wyda tokeny', () => {
-    expect(S.fabView('idle').title).toContain('zużywa tokeny');
+    expect(S.fabView('idle').title).toContain('samo otwarcie nic nie wysyła');
     expect(S.fabView('done').title).toContain('bez tokenów');
     expect(S.fabView('running').title).toContain('bez nowych zapytań');
     expect(S.fabView('stopped').title).toContain('bez nowych zapytań');

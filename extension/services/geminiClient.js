@@ -174,7 +174,7 @@ export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null, signal = null
 /**
  * Calls Gemini generateContent endpoint with structured JSON output schema.
  */
-export async function callGeminiStructured({ apiKey, systemInstruction, prompt, responseSchema, pdfPart = null, taskLabel = '', onLog = null, signal = null, onRequest = null }) {
+export async function callGeminiStructured({ apiKey, systemInstruction, prompt, responseSchema, pdfPart = null, parts: partsIn = null, timeoutMs = 35000, taskLabel = '', onLog = null, signal = null, onRequest = null }) {
   const log = typeof onLog === 'function' ? onLog : () => {};
   // Dziennik zapytań dla konsoli w panelu: każde wysłanie do Gemini (także ponowienia) = jeden wiersz
   const report = (rec) => {
@@ -187,7 +187,10 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
   }
 
   const trimmedKey = apiKey.trim();
-  const parts = pdfPart ? [pdfPart, { text: prompt }] : [{ text: prompt }];
+  // parts: gotowe części zapytania (źródła działu: ta strona, źródła, PDF-y), prompt idzie na koniec
+  const parts = Array.isArray(partsIn) && partsIn.length
+    ? [...partsIn, ...(prompt ? [{ text: prompt }] : [])]
+    : pdfPart ? [pdfPart, { text: prompt }] : [{ text: prompt }];
   const payload = {
     contents: [{ role: 'user', parts }],
     generationConfig: {
@@ -226,7 +229,7 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
 
     try {
       // Jeden sygnał: limit 35 s ALBO Stop użytkownika (zrywa połączenie z Gemini)
-      const linked = linkAbortSignal(signal, 35000);
+      const linked = linkAbortSignal(signal, timeoutMs);
       let response;
       try {
         response = await fetch(url, {
@@ -289,7 +292,7 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
       }
       if (err.name === 'AbortError') {
         finish('timeout');
-        log('warn', `${taskLabel ? `[${taskLabel}] ` : ''}Model ${model} przekroczył limit czasu (35 s), próbuję kolejny...`);
+        log('warn', `${taskLabel ? `[${taskLabel}] ` : ''}Model ${model} przekroczył limit czasu (${Math.round(timeoutMs / 1000)} s), próbuję kolejny...`);
       } else {
         finish('sieć');
         log('warn', `${taskLabel ? `[${taskLabel}] ` : ''}Błąd sieci (${model}): ${err?.message || err}`);
@@ -334,6 +337,8 @@ export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2,
           prompt: task.prompt,
           responseSchema: task.responseSchema,
           pdfPart,
+          parts: task.parts || null,
+          ...(task.timeoutMs ? { timeoutMs: task.timeoutMs } : {}),
           taskLabel: `${idx + 1}/${tasks.length}:${task.indexId}`,
           onLog: log,
           signal,
@@ -342,7 +347,7 @@ export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2,
         if (res && typeof res === 'object') {
           Object.assign(llmData, res);
         }
-        progress(task, 'done');
+        progress(task, 'done', res);
       } catch (err) {
         if (isUserAbort(err, signal)) return;
         progress(task, 'error');

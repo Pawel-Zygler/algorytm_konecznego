@@ -37,13 +37,13 @@
   }
 
   /**
-   * Co zrobi kliknięcie głowy. Tylko w stanie „brak wyniku” kliknięcie uruchamia analizę
-   * (i wydaje tokeny). W pozostałych stanach głowa tylko otwiera lub zamyka panel.
-   * @returns {'close'|'open'|'open-and-run'}
+   * Co zrobi kliknięcie głowy: tylko otwiera albo zamyka panel, w każdym stanie. Analizę uruchamia dopiero
+   * „Start” przy dziale albo „Analizuj wszystkie” w panelu (Paweł 2026-12-19: najpierw źródła działów, potem start),
+   * więc kliknięcie głowy nigdy nie wydaje tokenów.
+   * @returns {'close'|'open'}
    */
   function fabClickAction(state, panelOpen) {
-    if (panelOpen) return 'close';
-    return state === STATES.IDLE ? 'open-and-run' : 'open';
+    return panelOpen ? 'close' : 'open';
   }
 
   /** Czy kliknięcie głowy wyda tokeny Gemini. */
@@ -101,8 +101,8 @@
           pill: null,
           title: open
             ? 'Kliknij, aby schować panel.'
-            : 'Analizuj stronę: wysyła tekst do Gemini i zużywa tokeny (przeciągnij w górę lub w dół, aby przesunąć).',
-          costsTokens: !open,
+            : 'Kliknij, aby otworzyć panel: dodasz źródła do działów i uruchomisz analizę (samo otwarcie nic nie wysyła). Przeciągnij w górę lub w dół, aby przesunąć.',
+          costsTokens: false,
         };
     }
   }

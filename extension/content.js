@@ -250,7 +250,10 @@
     .kz-prog i { display: block; height: 100%; width: 0; background: var(--kz-acc,#fbbf24); transition: width .3s ease; }
     .kz-run-stop { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0; }
     .kz-run-stop span { font-size: 12px; line-height: 1.4; color: var(--kz-muted,#a1a1aa); flex: 1; }
-    .kz-run-right { padding: 18px 22px; display: flex; flex-direction: column; gap: 2px; }
+    /* Prawa kolumna nie rośnie przy rozwiniętych odpowiedziach: wysokość wyznacza lewa kolumna (min. 7 wierszy),
+       a odpowiedzi przewijają się w środku. Dzięki temu panel ani przycisk Stop się nie przesuwają. */
+    .kz-run-right { padding: 18px 22px; display: flex; flex-direction: column; gap: 2px; contain: size; min-height: 384px; overflow-y: auto; }
+    .kz-run-right > * { flex-shrink: 0; }
     .kz-run-right .kz-lab { padding-bottom: 10px; }
     .kz-task { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: var(--kz-fg,#f4f4f5); }
     .kz-task small { margin-left: auto; font-size: 12px; color: var(--kz-muted,#a1a1aa); }
@@ -261,12 +264,92 @@
     .kz-task[data-state="run"] .ic::before { content: ""; width: 14px; height: 14px; border: 2.5px solid var(--kz-spin,#3f3a2a); border-top-color: var(--kz-acc,#fbbf24); border-radius: 50%; box-sizing: border-box; animation: spin-slow .9s linear infinite; }
     .kz-task[data-state="done"] .ic::before { content: "✓"; color: #a3e635; font-weight: 800; font-size: 15px; }
     .kz-task[data-state="error"] { color: #fca5a5; }
+    /* Gotowy wyznacznik: wiersz rozwija odpowiedzi do czytania (reszta widoku postępu bez zmian) */
+    .kz-task.kz-task-open { cursor: pointer; }
+    .kz-task.kz-task-open:hover { background: var(--kz-s1,#151517); }
+    .kz-task.kz-task-open:focus-visible { outline: 2px solid var(--kz-acc,#fbbf24); outline-offset: -2px; }
+    .kz-task.kz-task-open small::after { content: " ▸"; color: var(--kz-acc,#fbbf24); }
+    .kz-task.kz-task-open[aria-expanded="true"] small::after { content: " ▾"; }
+    .kz-ans { margin: 2px 0 6px 42px; padding: 4px 12px 4px 0; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .kz-ans[hidden] { display: none; }
+    .kz-ans-top { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--kz-fg,#f4f4f5); }
+    .kz-ans-chip { flex: 0 0 auto; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: #10b981; color: #04261b; }
+    .kz-ans-chip[data-odp="P"] { background: #fbbf24; color: #111; }
+    .kz-ans-chip[data-odp="F"] { background: #d4d4d8; color: #111; }
+    .kz-ans-id { flex: 0 0 auto; font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--kz-muted,#a1a1aa); white-space: nowrap; }
+    .kz-ans-q { margin-top: 3px; font-size: 14px; line-height: 1.4; color: #d4d4d8; }
+    .kz-ans-q q { font-style: italic; }
+    .kz-ans-pg, .kz-ans-vs { font-size: 11.5px; color: var(--kz-muted,#a1a1aa); font-style: normal; }
+    .kz-ans-empty { font-size: 12.5px; color: var(--kz-muted2,#8b8b94); }
     .kz-task[data-state="error"] .ic::before { content: "!"; color: #f87171; font-weight: 900; font-size: 15px; }
     .kz-run-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-top: 1px solid var(--kz-line,#2a2a2e); background: var(--kz-foot,#101012); }
     .kz-run-foot .kz-serif { font-size: 16px; font-style: italic; color: #d4d4d8; }
+    /* ── Działy i źródła (makieta G): wiersz działu z przyciskiem, który zmienia się w miejscu ── */
+    .kz-list .kz-run-right { min-height: 600px; gap: 6px; }
+    .kz-sec { border-radius: 8px; border: 1px solid var(--kz-line,#2a2a2e); background: var(--kz-s1,#151517); }
+    .kz-sec[data-mode="edit"] { background: transparent; border-color: var(--kz-line2,#1f1f23); }
+    .kz-sec .kz-task { min-height: 44px; }
+    .kz-sec .kz-task:hover { background: transparent; }
+    .kz-sec-name { flex: 1; font-weight: 600; color: var(--kz-fg,#f4f4f5); }
+    .kz-sec .kz-task small.kz-sec-status { margin-left: 0; color: var(--kz-muted,#a1a1aa); white-space: nowrap; }
+    .kz-sec-status[data-mode="saved"], .kz-sec-status[data-mode="queued"], .kz-sec-status[data-mode="run"] { color: var(--kz-acc,#fbbf24) !important; }
+    .kz-sec-status[data-mode="done"] { color: #a3e635 !important; }
+    .kz-sec-status[data-mode="error"] { color: #fca5a5 !important; }
+    .kz-task[data-state="ready"] .ic::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--kz-acc,#fbbf24); background: var(--kz-spin,#3f3a2a); border-radius: 50%; box-sizing: border-box; }
+    .kz-sec .kz-task[data-state="wait"] .ic::before { border-style: dashed; border-color: #71717a; }
+    .kz-sec .kz-task[data-state="run"] { background: transparent; }
+    .kz-sec-btn { min-width: 112px; height: 30px; padding: 0 10px; border-radius: 6px; font: 700 12px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; border: 1px solid #52525b; background: transparent; color: var(--kz-fg,#f4f4f5); }
+    .kz-sec-btn[data-kind="primary"] { background: var(--kz-acc,#fbbf24); color: #0b0b0c; border: none; }
+    .kz-sec-btn[data-kind="off"] { color: var(--kz-muted2,#8b8b94); border-color: var(--kz-line,#2a2a2e); cursor: default; }
+    .kz-sec-btn[data-kind="link"] { min-width: 0; color: #a3e635; border-color: #3f6212; }
+    .kz-sec-btn:focus-visible, .kz-sug:focus-visible, .kz-link:focus-visible, .kz-btn-all:focus-visible, .kz-chip-x:focus-visible { outline: 2px solid var(--kz-acc,#fbbf24); outline-offset: 2px; }
+    .kz-sec-body { padding: 0 12px 10px 42px; display: flex; flex-direction: column; gap: 8px; }
+    .kz-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--kz-muted2,#8b8b94); }
+    .kz-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; background: var(--kz-s2,#1d1d20); border: 1px solid #3f3f46; border-radius: 999px; font-size: 11.5px; color: var(--kz-muted,#a1a1aa); max-width: 100%; }
+    .kz-chip-src { color: #e4e4e7; padding-right: 4px; }
+    .kz-chip-src:not(:has(.kz-chip-x)) { padding-right: 9px; }
+    .kz-chip[data-failed="true"] { border-color: #7f1d1d; color: #fca5a5; text-decoration: line-through; }
+    .kz-chip-x { width: 18px; height: 18px; border: none; border-radius: 50%; background: transparent; color: var(--kz-muted,#a1a1aa); cursor: pointer; font-size: 13px; line-height: 1; padding: 0; }
+    .kz-chip-x:hover { background: #3f3f46; color: #fff; }
+    .kz-link { height: 24px; padding: 0 6px; border: none; background: transparent; color: var(--kz-acc,#fbbf24); font: 500 12px Inter, system-ui, sans-serif; cursor: pointer; }
+    .kz-src-input { width: 100%; box-sizing: border-box; height: 34px; padding: 0 10px; background: var(--kz-bg,#0b0b0c); border: 1px solid #2f2f35; border-radius: 6px; color: #fff; font: 400 12.5px Inter, system-ui, sans-serif; }
+    .kz-src-input:focus { outline: none; border-color: var(--kz-acc,#fbbf24); }
+    .kz-sugs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .kz-sug { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border: 1px solid #3f3f46; background: transparent; color: #d4d4d8; border-radius: 999px; font: 500 12px Inter, system-ui, sans-serif; cursor: pointer; text-align: left; }
+    .kz-sug span { color: var(--kz-acc,#fbbf24); font-weight: 700; }
+    .kz-sug:hover { border-color: var(--kz-acc,#fbbf24); }
+    .kz-sec-hint { font-size: 12px; color: var(--kz-muted2,#8b8b94); }
+    .kz-sec-err { font-size: 12px; color: #fca5a5; line-height: 1.4; word-break: break-word; }
+    .kz-sec .kz-ans { margin: 2px 0 0; padding: 12px 14px; background: var(--kz-bg,#0b0b0c); border: 1px solid var(--kz-line,#2a2a2e); border-radius: 8px; max-height: 320px; }
+    .kz-ans-src { font-size: 11.5px; color: var(--kz-muted,#a1a1aa); font-style: normal; }
+    .kz-before { display: flex; flex-direction: column; gap: 18px; }
+    .kz-fld { display: flex; flex-direction: column; gap: 6px; }
+    .kz-fld > span { font-size: 12px; font-weight: 600; color: #d4d4d8; }
+    .kz-fld small { font-size: 11.5px; line-height: 1.4; color: var(--kz-muted2,#8b8b94); }
+    .kz-phrase { box-sizing: border-box; height: 40px; padding: 0 12px; background: var(--kz-s1,#151517); border: 1px solid #3f3f46; border-radius: 8px; color: #fff; font-size: 18px; }
+    .kz-phrase:focus { outline: none; border-color: var(--kz-acc,#fbbf24); }
+    .kz-page-card { padding: 8px 10px; background: var(--kz-s1,#151517); border: 1px solid var(--kz-line,#2a2a2e); border-radius: 8px; display: flex; flex-direction: column; gap: 2px; }
+    .kz-page-card b { font-size: 13px; font-weight: 500; color: #fff; overflow-wrap: anywhere; }
+    .kz-left-hint { font-size: 12.5px; line-height: 1.45; color: var(--kz-muted,#a1a1aa); }
+    .kz-btn-all { width: 100%; min-height: 44px; border: none; background: var(--kz-acc,#fbbf24); color: #0b0b0c; border-radius: 999px; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; }
+    .kz-left-err { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #7f1d1d; border-radius: 10px; background: #1a0f10; color: #fecaca; font-size: 12.5px; }
+    .kz-left-err b { color: #fca5a5; font-size: 13.5px; }
+    .kz-left-err-msg { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 96px; overflow-y: auto; }
+    .kz-left-err .kz-btn { justify-content: center; margin-top: 4px; }
+    .kz-con-empty { padding: 4px 0; color: var(--kz-muted2,#8b8b94); font-family: Inter, system-ui, sans-serif; }
+    .kz-srctab { margin: 0 20px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .kz-srctab-row { display: grid; grid-template-columns: minmax(150px, 230px) 80px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 40px; padding: 4px 10px; border-radius: 8px; background: var(--kz-s1,#151517); font-size: 12.5px; }
+    .kz-srctab-head { background: transparent; min-height: 0; font-weight: 600; color: var(--kz-muted,#a1a1aa); font-size: 12px; }
+    .kz-srctab-name { font-weight: 600; color: var(--kz-fg,#f4f4f5); font-size: 13px; }
+    .kz-srctab-n { font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: #fde68a; }
+    .kz-srctab-src { color: var(--kz-muted,#a1a1aa); overflow-wrap: anywhere; }
+    .kz-srctab-src em { color: #fca5a5; font-style: normal; }
     @media (max-width: 860px) {
       .kz-run { grid-template-columns: minmax(0, 1fr); }
       .kz-run-left { border-right: none; border-bottom: 1px solid var(--kz-line,#2a2a2e); }
+      .kz-run-right, .kz-list .kz-run-right { contain: none; min-height: 0; max-height: 520px; }
+      .kz-srctab-row { grid-template-columns: minmax(0, 1fr) auto; }
+      .kz-srctab-head { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
       .kz-task[data-state="run"] .ic::before, .fab.spinning img { animation: none; }
@@ -416,7 +499,7 @@
     .kz-con-stats i { font-style: normal; color: #52525b; padding: 0 6px; }
     .kz-con-body { padding: 0 18px 10px; background: var(--kz-bg,#0b0b0c); border-top: 1px solid var(--kz-line,#2a2a2e); }
     .kz-con-body[hidden] { display: none; }
-    .kz-con-rows { max-height: 168px; overflow-y: auto; }
+    .kz-con-rows { height: 116px; overflow-y: auto; } /* stała wysokość: kolejne zapytania nie powiększają panelu */
     .kz-con-row { display: grid; grid-template-columns: 68px 64px minmax(0, 1fr) 54px 76px 76px 64px 60px; gap: 10px; padding: 4px 0; font-size: 11.5px; font-variant-numeric: tabular-nums; }
     .kz-con-row > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kz-con-row > span:nth-child(n+5) { text-align: right; }
@@ -601,16 +684,13 @@
     }
     updateHeaderLanguageUI();
 
-    // Jeśli analiza jest w trakcie ładowania, NIE przerywamy loader'a i nie ładujemy fałszywych wartości domyślnych
-    if (isAnalysisRunning) {
-      return;
-    }
-
     refreshFabUi();
-    if (analysisState === S.STOPPED) {
-      renderStoppedView(lastStopElapsed);
+    // Widok działów (przed startem, w trakcie, po Stop i błędzie) rysujemy od nowa w nowym języku
+    if (isListView()) {
+      renderList();
       return;
     }
+    if (isAnalysisRunning) return;
     // Błąd zostawiamy bez zmian; wynik przerysowujemy tylko w stanie „gotowy” (bez zapytań)
     if (analysisState === S.DONE && hasCompletedResults()) {
       renderResults();
@@ -654,18 +734,18 @@
   }
   let analysisStartTime = null;
 
-  function startHeaderTimer() {
+  function startHeaderTimer(offsetSec = 0) {
     if (analysisTimerInterval) {
       clearInterval(analysisTimerInterval);
       analysisTimerInterval = null;
     }
     const timerEl = shadow.getElementById('koneczny-header-timer');
-    analysisStartTime = performance.now();
+    analysisStartTime = performance.now() - (Number(offsetSec) || 0) * 1000;
     if (timerEl) {
       timerEl.style.display = 'inline-flex';
       timerEl.dataset.state = 'running';
       timerEl.title = 'Trwa ładowanie i analiza tekstu...';
-      timerEl.textContent = fmtSec(0);
+      timerEl.textContent = fmtSec(offsetSec);
     }
 
     analysisTimerInterval = setInterval(() => {
@@ -784,12 +864,9 @@
   const Session = globalThis.KonecznySession;
   const S = Session.STATES;
   let analysisState = S.IDLE;
-  let currentRun = null;      // { id, port, stopped, rejectStop, startedAt }
-  let runSeq = 0;
   let resultFinishedAt = null; // znacznik czasu ostatniego gotowego wyniku
   let resultKey = null;        // adres strony (bez #), której dotyczy wynik
   let stateKey = null;         // adres strony, której dotyczy bieżący stan (zatrzymano/błąd)
-  let lastStopElapsed = null;  // ile sekund trwała analiza przed Stop (do przerysowania po zmianie języka)
   const fabWrapEl = shadow.getElementById('koneczny-fab-wrap');
   const fabActionBtn = shadow.getElementById('koneczny-fab-action');
   const fabBadge = shadow.getElementById('koneczny-fab-badge');
@@ -847,7 +924,8 @@
 
   /** Inny adres (np. nawigacja w aplikacji SPA) = inna strona: stary wynik nie jest jej wynikiem. */
   function resetIfPageChanged() {
-    if (analysisState === S.RUNNING || analysisState === S.IDLE) return;
+    if (analysisState === S.RUNNING) return;
+    if (analysisState === S.IDLE && !rows) return;
     const key = analysisState === S.DONE ? resultKey : stateKey;
     if (Session.isSameDocumentKey(key, location.href)) return;
     console.log('[Koneczny] Zmienił się adres strony: zapisany wynik dotyczy poprzedniej strony, stan wyczyszczony.');
@@ -855,8 +933,14 @@
     resultFinishedAt = null;
     resultKey = null;
     stateKey = null;
+    rows = null;
+    pagePayload = null;
+    busySecs = 0;
+    userStopped = false;
+    wasBusy = false;
     content.innerHTML = '';
     setAnalysisState(S.IDLE);
+    loadSavedSources();
   }
 
   /** Pasek nad wynikiem: kiedy powstał + świadome „Analizuj ponownie”. */
@@ -867,10 +951,13 @@
     content.insertAdjacentHTML('afterbegin', `
       <div class="kz-bar kz-bar-done" data-result-bar>
         <span id="koneczny-result-info">${escapeHtml(Session.resultInfoText(resultFinishedAt, Date.now(), currentLanguage))}</span>
+        <button class="kz-btn kz-btn-quiet" id="koneczny-back-to-list" type="button">← ${t('Działy i źródła', 'Sections and sources')}</button>
         <button class="kz-btn kz-btn-run" id="koneczny-reanalyze-btn" type="button" title="${escapeHtml(t('Nowa analiza tej strony: wysyła nowe zapytania do Gemini i zużywa tokeny.', 'New analysis of this page: sends new Gemini requests and uses tokens.'))}">↻ ${t('Analizuj ponownie', 'Analyse again')} <small>${t('zużyje tokeny', 'uses tokens')}</small></button>
       </div>`);
     const btn = content.querySelector('#koneczny-reanalyze-btn');
     if (btn) btn.addEventListener('click', () => runAnalysis());
+    const back = content.querySelector('#koneczny-back-to-list');
+    if (back) back.addEventListener('click', () => backToList());
   }
 
   function updateResultInfo() {
@@ -886,51 +973,6 @@
     renderResults();
   }
 
-  function renderStoppedView(elapsedSec) {
-    lastStopElapsed = elapsedSec;
-    const secs = typeof elapsedSec === 'number' && !isNaN(elapsedSec) ? elapsedSec.toFixed(1) : '?';
-    const prev = hasSavedResult();
-    content.innerHTML = `
-      <div class="kz-state-card" data-state-view="stopped">
-        <h3>■ ${t('Analiza zatrzymana', 'Analysis stopped')}</h3>
-        <div>${t(
-          `Zatrzymano po ${secs} s. Połączenie z Gemini zostało zerwane i żadne kolejne zapytanie nie zostało wysłane.`,
-          `Stopped after ${secs} s. The Gemini connection was cut and no further request was sent.`)}</div>
-        <div style="margin-top: 6px; font-size: 12px; color: var(--kz-muted,#a1a1aa);">${t(
-          'Zapytania wysłane przed Stop Gemini mogło już policzyć; po Stop nie idzie żadne nowe.',
-          'Requests sent before Stop may already be billed by Gemini; nothing new is sent after Stop.')}</div>
-        <div class="kz-state-actions">
-          <button class="kz-btn kz-btn-run" id="koneczny-restart-btn" type="button" title="${escapeHtml(t('Wysyła nowe zapytania do Gemini i zużywa tokeny.', 'Sends new Gemini requests and uses tokens.'))}">↻ ${t('Uruchom ponownie', 'Run again')} <small>${t('zużyje tokeny', 'uses tokens')}</small></button>
-          ${prev ? `<button class="kz-btn kz-btn-quiet" id="koneczny-show-prev-btn" type="button">${t(`Pokaż poprzedni wynik z ${Session.formatClock(resultFinishedAt)}`, `Show previous result from ${Session.formatClock(resultFinishedAt)}`)} <small>${t('bez tokenów', 'no tokens')}</small></button>` : ''}
-        </div>
-      </div>`;
-    const r = content.querySelector('#koneczny-restart-btn');
-    if (r) r.addEventListener('click', () => runAnalysis());
-    const p = content.querySelector('#koneczny-show-prev-btn');
-    if (p) p.addEventListener('click', showPreviousResult);
-  }
-
-  /** Stop: zrywa port koneczny-analyze (service worker przerywa fetch do Gemini przez AbortController). */
-  function stopAnalysis() {
-    const run = currentRun;
-    if (analysisState !== S.RUNNING || !run) return;
-    run.stopped = true;
-    currentRun = null;
-    if (run.port) {
-      try { run.port.postMessage({ action: 'CANCEL' }); } catch (_) { /* port już zamknięty */ }
-      try { run.port.disconnect(); } catch (_) { /* port już zamknięty */ }
-    }
-    if (typeof run.rejectStop === 'function') run.rejectStop();
-    consoleEnd('stop');
-    clearInterval(window.konecznyLoadingInterval);
-    if (trigger) trigger.classList.remove('spinning');
-    const elapsed = stopHeaderTimer(false);
-    console.warn(`[Koneczny] Stop: analiza przerwana po ${elapsed}s, port koneczny-analyze rozłączony.`);
-    stateKey = Session.pageKey(location.href);
-    setAnalysisState(S.STOPPED);
-    renderStoppedView(elapsed);
-  }
-
   if (fabActionBtn) {
     fabActionBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
     fabActionBtn.addEventListener('click', (e) => {
@@ -939,8 +981,9 @@
       if (action === 'stop') {
         stopAnalysis();
       } else if (action === 'restart') {
+        // po Stop: reszta działów wraca do kolejki (gotowe działy zostają)
         panel.classList.add('open');
-        runAnalysis();
+        sectionAction('run-all', null);
       }
     });
   }
@@ -963,13 +1006,11 @@
         closePanel();
       } else {
         panel.classList.add('open');
-        if (action === 'open-and-run') {
-          runAnalysis();
-        } else {
-          // Zapisany wynik / stan zatrzymania / błąd: tylko pokazujemy, bez żadnego zapytania
-          console.log(`[Koneczny] Otwarto panel w stanie „${analysisState}”: bez nowego zapytania do Gemini.`);
-          updateResultInfo();
-        }
+        // Samo otwarcie nigdy nie wysyła zapytania: bez stanu widać działy i źródła (start w panelu),
+        // a zapisany wynik, analiza w toku, zatrzymanie i błąd zostają, jak były
+        if (!content.firstElementChild) renderList();
+        console.log(`[Koneczny] Otwarto panel w stanie „${analysisState}”: bez nowego zapytania do Gemini.`);
+        updateResultInfo();
       }
       refreshFabUi();
     });
@@ -1135,23 +1176,10 @@
   }
 
   // ── Analysis ──────────────────────────────────────────
-  /** 7 zapytań v3 (po jednym na wyznacznik), w tej samej kolejności co LlmV3.buildTasks w service workerze. */
-  function runTaskGroups() {
-    const list = (globalThis.STWIERDZENIA_V3 && globalThis.STWIERDZENIA_V3.stwierdzenia) || [];
-    const out = [];
-    for (const st of list) {
-      if (!st || !st.wyznacznik || !st.id) continue;
-      let g = out.find((x) => x.name === st.wyznacznik);
-      if (!g) out.push((g = { name: st.wyznacznik, task: `v3:${String(st.id).split('-')[0]}`, count: 0 }));
-      g.count += 1;
-    }
-    return out;
-  }
-
   /** Postęp z service workera: wiersz zapytania (czeka / w toku / gotowe / błąd), pasek i liczniki. */
   // ── Konsola zapytań (runda 5C): wiersz na każde wysłanie do Gemini + suma przeczytanego tekstu i tokenów ──
   const CHARS_PER_PAGE = 1800; // strona znormalizowana dla tekstu ze strony WWW
-  const con = { source: null, reqs: [], open: true };
+  const con = { source: null, reqs: [], xsrc: [], open: true };
   const nf = (n) => (n == null ? '—' : Number(n).toLocaleString('pl-PL'));
   /** Polska odmiana: 1 strona, 2–4 strony, 5+ stron (12–14 stron). */
   const plural = (n, one, few, many) => {
@@ -1174,6 +1202,7 @@
   function consoleReset() {
     con.source = null;
     con.reqs = [];
+    con.xsrc = [];
     const box = consoleEl('kz-console');
     if (box) box.hidden = false;
     consoleSetOpen(true);
@@ -1182,6 +1211,12 @@
   function consoleSource(info) {
     if (!info || typeof info !== 'object') return;
     con.source = info;
+    consoleRender();
+  }
+  /** Źródło dodane do działu: pobrane albo nie (licznik w linii konsoli). */
+  function consoleXSource(task, info) {
+    if (!info || typeof info !== 'object') return;
+    con.xsrc.push({ task, ...info });
     consoleRender();
   }
   function consoleRequest(task, rec) {
@@ -1223,6 +1258,11 @@
     if (s && s.kind === 'pdf') parts.push(`PDF ${pages ? nPages(pages) : t('stron: ?', 'pages: ?')} · ${(s.bytes / 1048576).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} MB`);
     else if (s) parts.push(`${t('tekst', 'text')} ${nf(s.chars)} ${t('znaków', 'chars')} ≈ ${nPages(pages)}`);
     if (pages) parts.push(`${t('przeczytane', 'read')} ${ok.length}× = ${nPages(ok.length * pages)}`);
+    if (con.xsrc.length) {
+      const good = con.xsrc.filter((x) => x.ok).length;
+      const bad = con.xsrc.length - good;
+      parts.push(`${t('źródła działów', 'section sources')}: ${good}${bad ? ` (${t('nie pobrano', 'failed')}: ${bad})` : ''}`);
+    }
     if (ok.length) parts.push(`↑ ${nf(sum('tokIn'))}${sum('cached') ? ` (${t('z cache', 'cached')} ${nf(sum('cached'))})` : ''} ↓ ${nf(sum('tokOut'))} tok.`);
     stats.innerHTML = parts.map(escapeHtml).join('<i>|</i>');
     rows.innerHTML = con.reqs.map((r) => {
@@ -1232,7 +1272,7 @@
       const took = r.status === 'pending' ? t('w toku', 'running') : fmtSec(r.ms / 1000);
       return `<div class="kz-con-row" data-req-status="${escapeHtml(code)}"><span>${tm}</span><span>${escapeHtml(r.task || '')}</span><span>${escapeHtml(r.model || '')}</span>`
         + `<span class="kz-con-code" data-ok="${okFlag}">${escapeHtml(code)}</span><span>${nf(r.tokIn)}</span><span>${nf(r.cached)}</span><span>${nf(r.tokOut)}</span><span>${escapeHtml(took)}</span></div>`;
-    }).join('');
+    }).join('') || `<div class="kz-con-empty">${escapeHtml(t('Jeszcze nic nie wysłano. „Start” przy dziale wyśle jedno zapytanie, „Analizuj wszystkie” wyśle 7.', 'Nothing sent yet. “Start” on a section sends one request, “Analyse all” sends 7.'))}</div>`;
     if (con.open) rows.scrollTop = rows.scrollHeight;
     if (note) {
       const how = !s ? '' : s.kind === 'pdf'
@@ -1242,88 +1282,598 @@
     }
   }
 
-  function updateRunProgress(task, state) {
-    if (!content) return;
-    const rows = Array.from(content.querySelectorAll('.kz-task'));
-    const row = rows.find((r) => r.dataset.task === task);
-    if (!row) return; // np. dopytanie o SD-02: nie ma własnego wiersza
-    row.dataset.state = state === 'start' ? 'run' : state;
-    const done = rows.filter((r) => r.dataset.state === 'done');
-    const countOf = (r) => parseInt((r.querySelector('small') || {}).textContent, 10) || 0;
-    const doneQ = done.reduce((n, r) => n + countOf(r), 0);
-    const totalQ = rows.reduce((n, r) => n + countOf(r), 0) || 1;
-    const g = content.querySelector('#kz-prog-groups');
-    if (g) g.textContent = t(`${done.length} z ${rows.length} wyznaczników`, `${done.length} of ${rows.length} determinants`);
-    const q = content.querySelector('#kz-prog-q');
-    if (q) q.textContent = `${doneQ} / ${totalQ} ${t('pytań', 'questions')}`;
-    const bar = content.querySelector('#kz-prog-bar');
-    if (bar) bar.style.width = `${Math.round((doneQ / totalQ) * 100)}%`;
-    const pb = content.querySelector('.kz-prog');
-    if (pb) pb.setAttribute('aria-valuenow', String(doneQ));
-    const running = rows.filter((r) => r.dataset.state === 'run').map((r) => r.querySelector('span:not(.ic)').textContent);
-    const sub = content.querySelector('#kz-run-sub');
-    if (sub && running.length) sub.textContent = `${t('Teraz', 'Now')}: ${running.join(', ')}`;
+  // ── Odpowiedzi gotowego wyznacznika do czytania w trakcie analizy (Paweł 2026-12-19, runda 4 A) ──
+  // Wiersz zapytania pokazuje „N z M z cytatem”; kliknięcie rozwija listę pod nim. Reszta widoku bez zmian.
+  const ODP_LABEL = { T: ['prawda', 'true'], P: ['częściowo', 'partly'], F: ['fałsz', 'false'] };
+  // ── Działy i źródła (Paweł 2026-12-19, makieta G) ──────────────────────
+  // Widok przed startem = widok w trakcie analizy: konsola na górze, po lewej szukana fraza i strona źródłowa
+  // (potem postęp, Stop), po prawej 7 działów. Każdy dział może mieć własne źródła (link do strony lub PDF,
+  // albo wklejony tekst) obok tej strony. Przycisk działu zmienia się w miejscu: Zapisz → Start / Do kolejki
+  // → W kolejce → Analizuje… → „N z M z cytatem ▸”. Najwyżej 2 działy naraz; reszta czeka w kolejce
+  // i da się ją dalej edytować. Po 7 gotowych działach panel sam przechodzi do wyniku.
+  // Stan (wiersze, odpowiedzi, wynik) żyje w pamięci karty do odświeżenia strony; źródła działów
+  // zapamiętujemy w chrome.storage.local dla adresu strony (konecznyZrodla), żeby nie wklejać ich drugi raz.
+  const Q = globalThis.KonecznySections;
+  const Z = globalThis.KonecznyZrodla;
+  const SRC_STORE = 'konecznyZrodla';
+  const SRC_STORE_MAX = 30; // tyle ostatnich stron pamięta źródła
+  let rows = null;            // wiersze działów (Q.createRows)
+  let phrase = '';            // szukana fraza (z tytułu strony), steruje sugestiami
+  let userStopped = false;    // Stop użytkownika (do kolejnego startu)
+  let lastError = null;       // komunikat ostatniego błędu działu
+  let busySecs = 0;           // czas pracy zapytań (sumowany między startami)
+  let lastSaid = '';          // zdanie profesora w lewej kolumnie
+  let savedSources = null;    // źródła tej strony z chrome.storage.local (wczytane przy starcie)
+  let pagePayload = null;     // tekst albo PDF tej strony (raz na sesję widoku)
+  const sectionRuns = new Map(); // prefiks → { port, stopped, settled }
+  const openAns = {};         // prefiks → rozwinięte odpowiedzi
+  const rowSig = {};          // prefiks → podpis ostatnio narysowanego wiersza (rysujemy tylko zmienione)
+
+  function statementsList() {
+    return (globalThis.STWIERDZENIA_V3 && globalThis.STWIERDZENIA_V3.stwierdzenia) || [];
   }
 
-  async function runAnalysis() {
-    // Nigdy dwie analizy naraz: drugie kliknięcie w trakcie nie wydaje drugi raz tokenów
-    if (!Session.transition(analysisState, 'start')) {
-      console.warn('[Koneczny] Analiza już trwa: pomijam drugie uruchomienie.');
-      return;
-    }
-    const run = { id: ++runSeq, port: null, stopped: false, rejectStop: null, startedAt: Date.now() };
-    const stopPromise = new Promise((_, reject) => {
-      run.rejectStop = () => {
-        const e = new Error('Analiza zatrzymana przez użytkownika.');
-        e.userAborted = true;
-        reject(e);
-      };
-    });
-    stopPromise.catch(() => {});
-    currentRun = run;
-    setAnalysisState(S.RUNNING);
-    consoleReset();
-    if (trigger) trigger.classList.add('spinning');
-    startHeaderTimer();
+  function loadSavedSources() {
+    try {
+      chrome.storage.local.get([SRC_STORE], (data) => {
+        const all = (data && data[SRC_STORE]) || {};
+        const mine = all[Session.pageKey(location.href)];
+        savedSources = mine && typeof mine === 'object' ? mine : null;
+        // panel otwarty przed wczytaniem: źródła dokładamy do działów, które jeszcze nic nie mają
+        if (rows && savedSources && savedSources.src) {
+          for (const r of rows) {
+            if (r.mode === 'edit' && !r.srcs.length && Array.isArray(savedSources.src[r.prefix])) {
+              savedSources.src[r.prefix].forEach((s) => Q.addSource(r, s));
+            }
+          }
+          if (savedSources.phrase) phrase = savedSources.phrase;
+          if (isListView()) renderList();
+        }
+      });
+    } catch (_) { /* brak storage (np. strona bez rozszerzenia) */ }
+  }
 
-    const runGroups = runTaskGroups();
-    const totalQ = runGroups.reduce((n, g) => n + g.count, 0) || 131;
-    content.innerHTML = `
-      <div class="loader kz-run" data-run-view>
-        <div class="kz-run-left">
-          <div class="kz-run-who">
+  function persistSources() {
+    if (!rows) return;
+    const key = Session.pageKey(location.href);
+    const snap = Q.sourcesSnapshot(rows);
+    try {
+      chrome.storage.local.get([SRC_STORE], (data) => {
+        const all = { ...((data && data[SRC_STORE]) || {}) };
+        if (Object.keys(snap).length || (phrase && phrase !== Z.phraseFromTitle(document.title))) all[key] = { phrase, src: snap, at: Date.now() };
+        else delete all[key];
+        const keys = Object.keys(all).sort((a, b) => (all[b].at || 0) - (all[a].at || 0));
+        for (const k of keys.slice(SRC_STORE_MAX)) delete all[k];
+        chrome.storage.local.set({ [SRC_STORE]: all });
+      });
+    } catch (_) { /* brak storage */ }
+  }
+
+  function ensureRows() {
+    if (rows) return rows;
+    rows = Q.createRows(statementsList(), savedSources && savedSources.src);
+    stateKey = Session.pageKey(location.href);
+    phrase = (savedSources && savedSources.phrase) || Z.phraseFromTitle(document.title);
+    for (const r of rows) if (r.srcs.length) r.mode = 'saved'; // zapamiętane źródła: gotowe do startu
+    return rows;
+  }
+
+  function rowOf(prefix) {
+    return rows && rows.find((r) => r.prefix === prefix);
+  }
+
+  function isListView() {
+    return Boolean(content && content.querySelector('[data-list-view]'));
+  }
+
+  function pageLabel() {
+    let host = location.hostname.replace(/^www\./, '');
+    if (location.protocol === 'file:') host = t('plik', 'file');
+    const title = (document.title || '').trim() || location.href;
+    return { title: title.slice(0, 90), host };
+  }
+
+  /** Tekst albo PDF tej strony, jak dotąd (extractCleanText), liczony raz na sesję widoku. */
+  function getPagePayload() {
+    if (pagePayload) return pagePayload;
+    const pageData = extractCleanText();
+    if (pageData && pageData.pdf_url) {
+      pagePayload = { pdf_url: pageData.pdf_url, url: location.href, title: document.title };
+    } else {
+      if (!pageData || pageData.length < 50) throw new Error(t('Niewystarczająca ilość tekstu na stronie.', 'Not enough text on the page.'));
+      pagePayload = { text: pageData, url: location.href, title: document.title };
+    }
+    return pagePayload;
+  }
+
+  // ── Rysowanie listy ──
+  const LOCK_SVG = '<svg class="kz-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  const ROW_STATE = { edit: 'wait', saved: 'ready', queued: 'ready', run: 'run', done: 'done', error: 'error' };
+
+  function answersHtml(r) {
+    const list = statementsList().filter((s) => String(s.id).split('-')[0] === r.prefix);
+    const got = list.map((s) => ({ s, a: (r.answers || {})[s.id] })).filter((x) => x.a && x.a.odp && x.a.odp !== '?');
+    const many = r.srcs.length > 0;
+    const quote = (c, p, a) => `<q class="kz-serif">${escapeHtml(c)}</q>${p && p !== '—' ? ` <span class="kz-ans-pg">s. ${escapeHtml(p)}</span>` : ''}`
+      + (many && a.zrodlo ? ` <span class="kz-ans-src">· ${escapeHtml(a.zrodlo === 'ta strona' ? t('ta strona', 'this page') : a.zrodlo)}</span>` : '')
+      + (a.zweryfikowany === false ? ` <span class="kz-ans-src" title="${escapeHtml(t('Cytat z PDF: nie sprawdzony z tekstem w przeglądarce (S-01).', 'Quote from a PDF: not checked against text in the browser (S-01).'))}">· PDF</span>` : '');
+    const items = got.length
+      ? got.map(({ s, a }) => `<div class="kz-ans-item" data-odp="${escapeHtml(a.odp)}"><div class="kz-ans-top"><span class="kz-ans-chip" data-odp="${escapeHtml(a.odp)}">${escapeHtml(t(...ODP_LABEL[a.odp]))}</span><span class="kz-ans-id">${escapeHtml(s.id)}</span><span class="kz-ans-st">${escapeHtml(s.stwierdzenie || '')}</span></div>`
+        + `<div class="kz-ans-q">${quote(a.cytat || '', a.strona, a)}${a.odp === 'P' && a.cytat_przeciw ? `<br><span class="kz-ans-vs">${t('przeciw', 'against')}:</span> ${quote(a.cytat_przeciw, a.strona_przeciw, a)}` : ''}</div></div>`).join('')
+      : `<div class="kz-ans-empty">${t(`Źródła nie odpowiadają na żadne z ${list.length} pytań tego działu.`, `The sources answer none of the ${list.length} questions here.`)}</div>`;
+    const rest = list.length - got.length;
+    return `${items}${got.length && rest ? `<div class="kz-ans-empty">${t(`${rest} pytań bez odpowiedzi w źródłach.`, `${rest} questions unanswered by the sources.`)}</div>` : ''}`;
+  }
+
+  function rowHtml(r) {
+    const b = Q.buttonFor(rows, r, currentLanguage);
+    const editing = r.mode === 'edit';
+    const failed = new Map(((r.srcReport || []).filter((x) => !x.ok)).map((x) => [x.label, x.error]));
+    const chips = [`<span class="kz-chip">${t('ta strona', 'this page')}</span>`]
+      .concat(r.srcs.map((s, i) => {
+        const err = failed.get(s.label);
+        const title = err ? t(`Nie udało się pobrać: ${err}`, `Could not fetch: ${err}`) : (s.url || t('wklejony tekst', 'pasted text'));
+        return `<span class="kz-chip kz-chip-src"${err ? ' data-failed="true"' : ''} title="${escapeHtml(title)}">${escapeHtml(s.label)}${editing ? `<button type="button" class="kz-chip-x" data-act="rm-src" data-sec="${r.prefix}" data-i="${i}" aria-label="${escapeHtml(t(`Usuń źródło ${s.label}`, `Remove source ${s.label}`))}">×</button>` : ''}</span>`;
+      })).join('');
+    const canEdit = r.mode === 'saved' || r.mode === 'queued' || (r.mode === 'error');
+    const sugs = editing ? Z.suggestionsFor(phrase, r.prefix).filter((g) => !r.srcs.some((s) => s.url === g.url && s.label === g.label)) : [];
+    const sugHtml = editing ? (Z.hasSuggestions(phrase)
+      ? (sugs.length ? `<div class="kz-sugs">${sugs.map((g) => `<button type="button" class="kz-sug" data-act="add-sug" data-sec="${r.prefix}" data-url="${escapeHtml(g.url)}" data-label="${escapeHtml(g.label)}" title="${escapeHtml(t(`Odpowiada na pytania ${g.q}. ${g.url}`, `Answers questions ${g.q}. ${g.url}`))}"><span>+</span>${escapeHtml(g.label)}</button>`).join('')}</div>` : '')
+      : `<div class="kz-sec-hint">${escapeHtml(t(`Brak gotowych sugestii dla frazy „${phrase}”. Wklej link albo tekst źródła.`, `No ready suggestions for “${phrase}”. Paste a link or the source text.`))}</div>`) : '';
+    const open = r.mode === 'done' && Boolean(openAns[r.prefix]);
+    return `<div class="kz-sec" data-sec="${r.prefix}" data-mode="${r.mode}">
+      <div class="kz-task" data-task="${escapeHtml(r.task)}" data-count="${r.count}" data-state="${ROW_STATE[r.mode]}">
+        <span class="ic" aria-hidden="true"></span><span class="kz-sec-name">${escapeHtml(Q.displayName(r, currentLanguage))}</span>
+        <small class="kz-sec-status" data-mode="${r.mode}">${escapeHtml(Q.statusFor(rows, r, currentLanguage))}</small>
+        <button type="button" class="kz-sec-btn" data-kind="${b.kind}" data-act="${b.action || ''}" data-sec="${r.prefix}"${b.disabled ? ' disabled' : ''}${b.action === 'toggle' ? ` aria-expanded="${open}" aria-controls="kz-ans-${r.prefix}"` : ''}>${escapeHtml(b.label)}${b.action === 'toggle' ? ` <span aria-hidden="true">${open ? '▾' : '▸'}</span>` : ''}</button>
+      </div>
+      <div class="kz-sec-body">
+        <div class="kz-chips">${editing ? '' : LOCK_SVG}${chips}${canEdit ? `<button type="button" class="kz-link" data-act="edit" data-sec="${r.prefix}">${t('Edytuj', 'Edit')}</button>` : ''}</div>
+        ${editing ? `<input class="kz-src-input" type="text" data-sec="${r.prefix}" aria-label="${escapeHtml(t(`Źródło do działu ${Q.displayName(r, 'pl')}`, `Source for ${Q.displayName(r, 'en')}`))}" placeholder="${escapeHtml(t('Wklej link (strona lub PDF) albo tekst i naciśnij Enter', 'Paste a link (page or PDF) or text and press Enter'))}" value="${escapeHtml(r.input || '')}">` : ''}
+        ${editing && r.inputError ? `<div class="kz-sec-err" role="alert">${escapeHtml(r.inputError)}</div>` : ''}
+        ${sugHtml}
+        ${r.mode === 'error' && r.error ? `<div class="kz-sec-err">${escapeHtml(r.error)}</div>` : ''}
+        ${r.mode === 'done' ? `<div class="kz-ans" id="kz-ans-${r.prefix}" data-ans-for="${escapeHtml(r.task)}"${open ? '' : ' hidden'}>${open ? answersHtml(r) : ''}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function rowSignature(r) {
+    return JSON.stringify([r.mode, Q.queuePlace(rows, r), r.answered, r.srcs.map((s) => s.label), openAns[r.prefix] || false, r.error, r.inputError || '', currentLanguage, r.mode === 'saved' ? Q.isBusy(rows) : 0, r.mode === 'edit' ? phrase : '', (r.srcReport || []).length]);
+  }
+
+  function progressNumbers() {
+    const done = Q.doneRows(rows);
+    const doneQ = done.reduce((n, r) => n + r.count, 0);
+    const totalQ = rows.reduce((n, r) => n + r.count, 0) || 131;
+    return { done: done.length, doneQ, totalQ };
+  }
+
+  function leftHtml() {
+    const busy = Q.isBusy(rows);
+    const all = Q.allDone(rows);
+    const started = rows.some((r) => r.mode !== 'edit' && r.mode !== 'saved') || busySecs > 0;
+    const { done, doneQ, totalQ } = progressNumbers();
+    const pending = Q.pendingRows(rows).length;
+    const pg = pageLabel();
+    const errored = !busy && rows.some((r) => r.mode === 'error');
+    const prev = !busy && !all && hasSavedResult();
+    let head;
+    if (!started) {
+      head = `<div class="kz-before">
+          <span class="kz-eyebrow">${t('Przed startem', 'Before start')}</span>
+          <label class="kz-fld"><span>${t('Co badasz (szukana fraza)', 'What you study (search phrase)')}</span>
+            <input id="kz-phrase" class="kz-phrase kz-serif" type="text" value="${escapeHtml(phrase)}">
+            <small>${t('Z tytułu strony. Pod tę frazę dobieram sugestie źródeł po prawej.', 'From the page title. Source suggestions on the right follow this phrase.')}</small></label>
+          <div class="kz-fld"><span>${t('Strona źródłowa', 'Source page')}</span>
+            <div class="kz-page-card"><b>${escapeHtml(pg.title)}</b><small>${escapeHtml(pg.host)} · ${t('czytają ją wszystkie działy', 'read by every section')}</small></div></div>
+        </div>`;
+    } else {
+      const label = all ? t('Analiza zakończona', 'Analysis finished')
+        : busy ? t('Profesor bada tekst', 'The professor reads the text')
+          : errored ? t('Błąd zapytania', 'Request error')
+            : userStopped ? t('Zatrzymano', 'Stopped') : t('Czeka na kolejne działy', 'Waiting for more sections');
+      const said = all ? t('Wszystkie działy przeczytane.', 'All sections read.')
+        : busy ? (lastSaid || t('Profesor bada strukturę cywilizacyjną…', 'The professor studies the civilizational structure…'))
+          : errored ? t('Część działów nie dostała odpowiedzi.', 'Some sections got no answer.')
+            : userStopped ? t('Zatrzymano. Gotowe działy zostają.', 'Stopped. Finished sections stay.')
+              : t(`Gotowe działy: ${done} z ${rows.length}. Dodaj źródła do reszty.`, `Finished: ${done} of ${rows.length}. Add sources to the rest.`);
+      head = `<div class="kz-run-who">
             <img src="${konecznyImg}" alt="${t('Profesor Feliks Koneczny', 'Professor Feliks Koneczny')}">
-            <div>
-              <span class="kz-eyebrow">${t('Profesor bada tekst', 'The professor reads the text')}</span>
-              <span class="kz-run-timer" id="kz-run-timer">${fmtSec(0)}</span>
-            </div>
+            <div><span class="kz-eyebrow" id="kz-left-label">${label}</span>
+              <span class="kz-run-timer" id="kz-run-timer">${fmtSec(busy && analysisStartTime ? (performance.now() - analysisStartTime) / 1000 : busySecs)}</span></div>
           </div>
           <div>
-            <div id="loader-label-text" class="kz-serif kz-run-said" aria-live="off">${t('Profesor bada strukturę cywilizacyjną…', 'The professor studies the civilizational structure…')}</div>
-            <div class="kz-run-sub" id="kz-run-sub">${t('Zapytania do Gemini, po jednym na wyznacznik', 'Gemini requests, one per determinant')}</div>
-          </div>
-          <div>
-            <div class="kz-prog-txt"><span id="kz-prog-groups">${t(`0 z ${runGroups.length || 7} wyznaczników`, `0 of ${runGroups.length || 7} determinants`)}</span><span id="kz-prog-q">0 / ${totalQ} ${t('pytań', 'questions')}</span></div>
-            <div class="kz-prog" role="progressbar" aria-label="${t('Postęp analizy', 'Analysis progress')}" aria-valuemin="0" aria-valuemax="${totalQ}" aria-valuenow="0"><i id="kz-prog-bar"></i></div>
-          </div>
-          <div class="kz-run-stop" data-run-bar>
-            <span>${t('Zapytania do Gemini zużywają tokeny. Stop zrywa połączenie i nie wysyła kolejnych.', 'Gemini requests use tokens. Stop cuts the connection and sends no more.')}</span>
-            <button class="kz-btn kz-btn-stop" id="koneczny-stop-btn" type="button"><i aria-hidden="true"></i>${t('Stop', 'Stop')}</button>
-          </div>
+            <div id="loader-label-text" class="kz-serif kz-run-said" aria-live="off">${escapeHtml(said)}</div>
+            <div class="kz-run-sub" id="kz-run-sub">${escapeHtml(busy ? `${t('Teraz', 'Now')}: ${rows.filter((r) => r.mode === 'run').map((r) => Q.displayName(r, currentLanguage)).join(', ')}` : t('Jedno zapytanie do Gemini na dział', 'One Gemini request per section'))}</div>
+          </div>`;
+    }
+    const hint = all ? t('Każdy dział ma odpowiedzi ze swoich źródeł.', 'Every section has answers from its sources.')
+      : busy ? t('Gotowy dział rozwiniesz zielonym przyciskiem, zanim skończą się inne. Pozostałe działy możesz dalej edytować i dodawać do kolejki.', 'Open a finished section with its green button while others run. You can still edit the rest and add them to the queue.')
+        : t('Zapisz źródła przy działach i kliknij „Start” albo puść wszystkie naraz. Działy bez własnego źródła czytają tylko stronę źródłową.', 'Save sources per section and press “Start”, or run them all at once. Sections without their own source read only the source page.');
+    const errBox = errored ? `<div class="kz-left-err" data-state-view="error">
+        <b>${isQuota(lastError) ? t('Przekroczono limit API Gemini (429)', 'Gemini API quota exceeded (429)') : t('Błąd analizy', 'Analysis error')}</b>
+        <div class="kz-left-err-msg">${escapeHtml(lastError || '')}</div>
+        <small>${isQuota(lastError) ? t('Poczekaj 30–60 s i spróbuj ponownie.', 'Wait 30–60 s and try again.') : t('Sprawdź klucz Gemini API w ustawieniach wtyczki i połączenie z internetem.', 'Check the Gemini API key in the extension settings and your connection.')}</small>
+        <button id="retry-analysis-btn" class="kz-btn kz-btn-run" type="button" data-act="retry">${t('Spróbuj ponownie', 'Try again')} <small>${t('zużyje tokeny', 'uses tokens')}</small></button>
+      </div>` : '';
+    return `${head}
+        <div>
+          <div class="kz-prog-txt"><span id="kz-prog-groups">${t(`${done} z ${rows.length} działów`, `${done} of ${rows.length} sections`)}</span><span id="kz-prog-q">${doneQ} / ${totalQ} ${t('pytań', 'questions')}</span></div>
+          <div class="kz-prog" role="progressbar" aria-label="${t('Postęp analizy', 'Analysis progress')}" aria-valuemin="0" aria-valuemax="${totalQ}" aria-valuenow="${doneQ}"><i id="kz-prog-bar" style="width:${Math.round((doneQ / totalQ) * 100)}%"></i></div>
         </div>
-        <div class="kz-run-right">
-          <span class="kz-lab">${t('Zapytania do Gemini', 'Gemini requests')}</span>
-          ${runGroups.map((g) => `<div class="kz-task" data-task="${escapeHtml(g.task)}" data-state="wait"><span class="ic" aria-hidden="true"></span><span>${escapeHtml(g.name)}</span><small>${g.count} ${t('pytań', 'questions')}</small></div>`).join('')}
+        ${errBox}
+        <span class="kz-left-hint">${hint}</span>
+        ${!all && pending > 0 ? `<button type="button" class="kz-btn-all" id="koneczny-run-all" data-act="run-all" title="${escapeHtml(t('Wysyła zapytania do Gemini i zużywa tokeny.', 'Sends Gemini requests and uses tokens.'))}">${busy ? t(`Dodaj pozostałe do kolejki (${pending})`, `Queue the rest (${pending})`) : t(`Analizuj wszystkie (${pending})`, `Analyse all (${pending})`)}</button>` : ''}
+        ${busy ? `<div class="kz-run-stop" data-run-bar>
+            <span>${t('Zapytania do Gemini zużywają tokeny. Stop zrywa połączenie i nie wysyła kolejnych.', 'Gemini requests use tokens. Stop cuts the connection and sends no more.')}</span>
+            <button class="kz-btn kz-btn-stop" id="koneczny-stop-btn" type="button" data-act="stop"><i aria-hidden="true"></i>${t('Stop', 'Stop')}</button>
+          </div>` : ''}
+        ${all ? `<button type="button" class="kz-btn-all" id="koneczny-show-result" data-act="show-result">${t('Pokaż wynik', 'Show result')}</button>` : ''}
+        ${prev ? `<button class="kz-btn kz-btn-quiet" id="koneczny-show-prev-btn" type="button" data-act="show-prev">${t(`Pokaż poprzedni wynik z ${Session.formatClock(resultFinishedAt)}`, `Show previous result from ${Session.formatClock(resultFinishedAt)}`)} <small>${t('bez tokenów', 'no tokens')}</small></button>` : ''}`;
+  }
+
+  function isQuota(msg) {
+    const s = String(msg || '');
+    return s.includes('429') || s.includes('Quota') || s.includes('RESOURCE_EXHAUSTED') || s.includes('limit zapytań');
+  }
+
+  /** Lewa kolumna po Stop = karta „zatrzymano” (data-state-view jak dawny widok zatrzymania). */
+  function markLeftState(left) {
+    if (!left) return;
+    if (userStopped && !Q.isBusy(rows) && !Q.allDone(rows)) left.dataset.stateView = 'stopped';
+    else delete left.dataset.stateView;
+  }
+
+  /** Cały widok działów (pierwsze otwarcie, zmiana języka, powrót z wyniku). */
+  function renderList() {
+    ensureRows();
+    // konsola na górze już przed startem (Paweł 2026-12-19): pusta, dopóki nic nie wysłano
+    const box = consoleEl('kz-console');
+    if (box && box.hidden) { box.hidden = false; consoleSetOpen(!Q.doneRows(rows).length || Q.isBusy(rows)); consoleRender(); }
+    for (const k of Object.keys(rowSig)) delete rowSig[k];
+    content.innerHTML = `
+      <div class="loader kz-run kz-list" data-run-view data-list-view>
+        <div class="kz-run-left" id="kz-left">${leftHtml()}</div>
+        <div class="kz-run-right" id="kz-rows">
+          <span class="kz-lab">${t('Działy · źródło: ta strona, chyba że dodasz własne', 'Sections · source: this page unless you add your own')}</span>
+          ${rows.map((r) => { rowSig[r.prefix] = rowSignature(r); return rowHtml(r); }).join('')}
         </div>
         <div class="kz-run-foot">
           <span class="kz-lab" id="loader-gadget-header">${t('Hasło na kubek', 'Mug slogan')}</span>
           <span class="kz-serif" id="loader-gadget-text">„Etyka przed ustawą — kawę piję z prawa prywatnego.”</span>
         </div>
-      </div>
-    `;
-    const panelStopBtn = content.querySelector('#koneczny-stop-btn');
-    if (panelStopBtn) panelStopBtn.addEventListener('click', stopAnalysis);
+      </div>`;
+    markLeftState(content.querySelector('#kz-left'));
+  }
 
+  /** Po każdej zmianie: przerysuj lewą kolumnę i tylko te wiersze, które się zmieniły (pole w edytowanym dziale zostaje). */
+  function refreshList() {
+    if (!isListView()) return;
+    const left = content.querySelector('#kz-left');
+    if (left) { left.innerHTML = leftHtml(); markLeftState(left); }
+    for (const r of rows) {
+      const sig = rowSignature(r);
+      if (rowSig[r.prefix] === sig) continue;
+      rowSig[r.prefix] = sig;
+      const el = content.querySelector(`.kz-sec[data-sec="${r.prefix}"]`);
+      if (el) el.outerHTML = rowHtml(r);
+    }
+  }
+
+  // ── Akcje (jedna obsługa kliknięć dla całego widoku działów) ──
+  function addFromInput(r) {
+    const raw = (r.input || '').trim();
+    if (!raw) return true;
+    const p = Z.parseSourceInput(raw);
+    if (p.error) {
+      r.inputError = t('Wklej link (http…) do strony albo PDF, albo cały tekst źródła (od 200 znaków). Sama nazwa nie wystarczy: model czyta tylko podany tekst.',
+        'Paste a link (http…) to a page or PDF, or the full source text (200+ characters). A name alone is not enough: the model only reads the given text.');
+      return false;
+    }
+    Q.addSource(r, p.source);
+    r.input = '';
+    r.inputError = '';
+    return true;
+  }
+
+  function sectionAction(act, el) {
+    const r = el && el.dataset.sec ? rowOf(el.dataset.sec) : null;
+    switch (act) {
+      case 'save':
+        if (!r || !addFromInput(r)) break;
+        Q.save(r);
+        persistSources();
+        break;
+      case 'enqueue':
+        if (!r) break;
+        userStopped = false;
+        Q.enqueue(rows, r);
+        pump();
+        return;
+      case 'edit':
+        if (r) Q.edit(r);
+        break;
+      case 'toggle':
+        if (!r) break;
+        openAns[r.prefix] = !openAns[r.prefix];
+        break;
+      case 'add-sug':
+        if (!r) break;
+        Q.addSource(r, { label: el.dataset.label, url: el.dataset.url });
+        persistSources();
+        break;
+      case 'rm-src':
+        if (!r) break;
+        Q.removeSource(r, Number(el.dataset.i));
+        persistSources();
+        break;
+      case 'run-all':
+        for (const x of rows) if (x.mode === 'edit' && x.input && x.input.trim()) addFromInput(x);
+        userStopped = false;
+        Q.enqueueAll(rows);
+        persistSources();
+        pump();
+        return;
+      case 'retry':
+        userStopped = false;
+        Q.enqueueAll(rows);
+        pump();
+        return;
+      case 'stop':
+        stopAnalysis();
+        return;
+      case 'show-result':
+        renderResults();
+        return;
+      case 'show-prev':
+        showPreviousResult();
+        return;
+      default:
+        return;
+    }
+    refreshList();
+    if (act === 'edit' && r) {
+      const inp = content.querySelector(`.kz-src-input[data-sec="${r.prefix}"]`);
+      if (inp) inp.focus();
+    }
+  }
+
+  if (content) {
+    content.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act]');
+      if (!el || !content.contains(el) || !el.closest('[data-list-view]')) return;
+      if (el.disabled) return;
+      sectionAction(el.dataset.act, el);
+    });
+    content.addEventListener('input', (e) => {
+      const el = e.target;
+      if (el.classList && el.classList.contains('kz-src-input')) {
+        const r = rowOf(el.dataset.sec);
+        if (r) { r.input = el.value; if (r.inputError) { r.inputError = ''; } }
+      }
+    });
+    content.addEventListener('change', (e) => {
+      if (e.target && e.target.id === 'kz-phrase') {
+        phrase = e.target.value.trim();
+        persistSources();
+        refreshList();
+      }
+    });
+    content.addEventListener('keydown', (e) => {
+      const el = e.target;
+      if (e.key !== 'Enter' || !el.classList || !el.classList.contains('kz-src-input')) return;
+      e.preventDefault();
+      const r = rowOf(el.dataset.sec);
+      if (!r) return;
+      r.input = el.value;
+      if (addFromInput(r)) persistSources();
+      rowSig[r.prefix] = '';
+      refreshList();
+      const inp = content.querySelector(`.kz-src-input[data-sec="${r.prefix}"]`);
+      if (inp) inp.focus();
+    });
+  }
+
+  loadSavedSources();
+
+  // ── Kolejka: uruchamianie działów, Stop, koniec ──
+  let wasBusy = false;
+
+  /** Uruchom z kolejki tyle działów, ile się mieści (najwyżej 2 naraz), i uzgodnij stan głowy, licznika i konsoli. */
+  function pump() {
+    ensureRows();
+    for (const r of Q.toLaunch(rows)) {
+      Q.markRun(r);
+      launchSection(r);
+    }
+    const busy = Q.isBusy(rows);
+    if (busy && !wasBusy) {
+      // pierwszy start albo wznowienie: konsola od zera tylko przy całkiem nowej analizie
+      if (!Q.doneRows(rows).length && busySecs === 0) consoleReset();
+      else { const box = consoleEl('kz-console'); if (box) box.hidden = false; consoleSetOpen(true); }
+      startHeaderTimer(busySecs);
+      startLoaderTicker();
+      if (trigger) trigger.classList.add('spinning');
+    } else if (!busy && wasBusy) {
+      const sec = stopHeaderTimer(Q.allDone(rows));
+      if (typeof sec === 'number' && !isNaN(sec)) busySecs = sec;
+      clearInterval(window.konecznyLoadingInterval);
+      if (trigger) trigger.classList.remove('spinning');
+    }
+    wasBusy = busy;
+    if (Q.allDone(rows) && !busy) {
+      finishAll();
+      return;
+    }
+    const st = Q.sessionState(rows, { stopped: userStopped });
+    if (st !== S.IDLE || analysisState !== S.DONE) {
+      if (st === S.STOPPED || st === S.ERROR || st === S.RUNNING) stateKey = Session.pageKey(location.href);
+      if (analysisState !== st) setAnalysisState(st);
+    }
+    if (!isListView() && (busy || st === S.ERROR || st === S.STOPPED)) renderList();
+    else refreshList();
+  }
+
+  async function launchSection(r) {
+    const run = { port: null, stopped: false, settled: false };
+    sectionRuns.set(r.prefix, run);
+    const fail = (msg) => {
+      if (run.stopped || run.settled) return;
+      run.settled = true;
+      sectionRuns.delete(r.prefix);
+      lastError = msg;
+      Q.markError(r, msg);
+      // błąd Gemini (klucz, limit) dotyczy zwykle wszystkich działów: kolejka staje, żeby nie palić zapytań;
+      // działy już w toku kończą się normalnie, a „Spróbuj ponownie” puszcza resztę
+      for (const x of rows) if (x.mode === 'queued') { x.mode = 'saved'; x.pos = 0; }
+      console.error(`[Koneczny] Dział ${r.prefix}: ${msg}`);
+      pump();
+    };
+    let payload;
+    try {
+      payload = getPagePayload();
+    } catch (e) {
+      fail(e.message || String(e));
+      return;
+    }
+    const config = await getStorageData();
+    if (run.stopped) return;
+    const extVer = chrome.runtime?.getManifest?.()?.version || '?';
+    let port;
+    try {
+      port = chrome.runtime.connect({ name: 'koneczny-analyze' });
+    } catch (e) {
+      fail(e.message || String(e));
+      return;
+    }
+    run.port = port;
+    console.log(`[Koneczny v${extVer}] Start działu ${r.prefix}: ${r.srcs.length} własnych źródeł`);
+    port.onMessage.addListener((msg) => {
+      if (!msg || msg.type === 'KEEPALIVE' || run.stopped) return;
+      if (msg.type === 'LOG') {
+        const fn = msg.level === 'error' ? console.error : msg.level === 'warn' ? console.warn : console.log;
+        fn(`[Koneczny SW] ${msg.message}`);
+        return;
+      }
+      if (msg.type === 'PROGRESS') {
+        if (msg.state === 'request') consoleRequest(msg.task, msg.info);
+        else if (msg.state === 'source') consoleSource(msg.info);
+        else if (msg.state === 'xsource') consoleXSource(msg.task, msg.info);
+        return;
+      }
+      if (msg.type === 'RESULT') {
+        run.settled = true;
+        sectionRuns.delete(r.prefix);
+        try { port.disconnect(); } catch (_) { /* już zamknięty */ }
+        if (msg.ok && msg.data) {
+          Q.markDone(r, msg.data);
+          pump();
+        } else if (msg.aborted) {
+          // Stop po stronie service workera: wiersz wraca do „gotowy do startu”
+          r.mode = 'saved';
+          pump();
+        } else {
+          run.settled = false;
+          fail(msg.error || t('Błąd analizy działu.', 'Section analysis error.'));
+        }
+      }
+    });
+    port.onDisconnect.addListener(() => {
+      if (run.settled || run.stopped) return;
+      fail(chrome.runtime.lastError?.message || t('Połączenie z Service Workerem wtyczki zostało przerwane.', 'The connection to the extension service worker was lost.'));
+    });
+    port.postMessage({ action: 'ANALYZE_SECTION', prefix: r.prefix, sources: r.srcs.map((s) => ({ ...s })), payload, apiKey: config.apiKey || '' });
+  }
+
+  /** Stop: zrywa porty wszystkich działów w toku (service worker przerywa fetch do Gemini), kolejka wraca do „gotowy”. */
+  function stopAnalysis() {
+    if (!rows || !Q.isBusy(rows)) return;
+    for (const [, run] of sectionRuns) {
+      run.stopped = true;
+      if (run.port) {
+        try { run.port.postMessage({ action: 'CANCEL' }); } catch (_) { /* port już zamknięty */ }
+        try { run.port.disconnect(); } catch (_) { /* port już zamknięty */ }
+      }
+    }
+    sectionRuns.clear();
+    Q.stopAll(rows);
+    userStopped = true;
+    consoleEnd('stop');
+    console.warn('[Koneczny] Stop: zapytania działów przerwane, port koneczny-analyze rozłączony; gotowe działy zostają.');
+    pump();
+  }
+
+  /** 7 gotowych działów → werdykt (klasyfikator v3 w service workerze) → dashboard. */
+  function finishAll() {
+    const sections = rows.map((r) => r.data || { plain: {}, downgraded: [], notes: [] });
+    const answers = {};
+    const downgraded = [];
+    for (const s of sections) { Object.assign(answers, s.answers || {}); downgraded.push(...(s.downgraded || [])); }
+    const show = (result) => {
+      const pd = pagePayload || {};
+      window.konecznyResults = {
+        v3: { result, answers, downgraded },
+        source_url: location.href,
+        title: document.title,
+        analyzed_via: 'chrome-direct',
+        analysis_duration_seconds: busySecs,
+        source_text: pd.text || (pd.pdf_url ? `Dokument PDF: ${pd.pdf_url}` : ''),
+        zrodla_dzialow: rows.map((r) => ({ dzial: r.prefix, nazwa: Q.displayName(r, 'pl'), pytan: r.count, odpowiedzi: r.answered, zrodla: ['ta strona', ...r.srcs.map((s) => s.url || s.label)], bledy_zrodel: (r.srcReport || []).filter((x) => !x.ok) })),
+      };
+      resultFinishedAt = Date.now();
+      resultKey = Session.pageKey(location.href);
+      userStopped = false;
+      setAnalysisState(S.DONE);
+      consoleEnd('done');
+      console.log(`[Koneczny] Wynik zapisany w pamięci karty do odświeżenia strony (${Session.formatClock(resultFinishedAt)}).`);
+      renderResults();
+    };
+    try {
+      chrome.runtime.sendMessage({ action: 'CLASSIFY_V3', sections }, (resp) => {
+        if (chrome.runtime.lastError || !resp || !resp.ok) {
+          lastError = (resp && resp.error) || chrome.runtime.lastError?.message || 'Klasyfikator v3 nie odpowiedział.';
+          setAnalysisState(S.ERROR);
+          content.innerHTML = `<div data-state-view="error" class="kz-state-card"><h3>${t('Brak wyniku analizy', 'No analysis result')}</h3><div>${escapeHtml(lastError)}</div></div>`;
+          return;
+        }
+        show(resp.result);
+      });
+    } catch (e) {
+      lastError = e.message || String(e);
+      setAnalysisState(S.ERROR);
+    }
+  }
+
+  /** „Analizuj ponownie”: wszystkie działy jeszcze raz z tymi samymi źródłami (poprzedni wynik zostaje do Stop). */
+  function runAnalysis() {
+    ensureRows();
+    if (Q.isBusy(rows)) {
+      console.warn('[Koneczny] Analiza już trwa: pomijam drugie uruchomienie.');
+      return;
+    }
+    for (const r of rows) { r.mode = 'saved'; r.answers = null; r.data = null; r.answered = 0; r.srcReport = null; r.error = null; r.pos = 0; }
+    for (const k of Object.keys(openAns)) delete openAns[k];
+    busySecs = 0;
+    userStopped = false;
+    pagePayload = null;
+    Q.enqueueAll(rows);
+    renderList();
+    pump();
+  }
+
+  /** Dashboard: „← Działy i źródła” i „Odpowiedzi ▸” wracają do listy (z rozwiniętym działem). */
+  function backToList(prefix = null) {
+    ensureRows();
+    if (prefix) openAns[prefix] = true;
+    renderList();
+    if (prefix) {
+      const el = content.querySelector(`.kz-sec[data-sec="${prefix}"]`);
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function startLoaderTicker() {
     const statements = [
       "Szereguję dwoistości prawa...",
       "Przypisuję sakralność...",
@@ -1554,6 +2104,7 @@
       "\"Prymat Prawa Naturalnego i Słuszności!\""
     ];
 
+
     function shuffle(array) {
       for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1594,6 +2145,7 @@
           sequenceTarget = Math.floor(Math.random() * 2) + 2;
         }
         label.textContent = text;
+        lastSaid = text;
       }
 
       if (gadgetHeader && gadgetText) {
@@ -1610,146 +2162,6 @@
       }
     }, 2800);
 
-    try {
-      const config = await getStorageData();
-      if (run.stopped) return;
-      const apiKey = config.apiKey || '';
-      const pageData = extractCleanText();
-      let reqBody;
-      if (pageData && pageData.pdf_url) {
-        reqBody = { pdf_url: pageData.pdf_url, url: window.location.href, title: document.title };
-      } else {
-        if (!pageData || pageData.length < 50) {
-          throw new Error('Niewystarczająca ilość tekstu na stronie.');
-        }
-        reqBody = { text: pageData, url: window.location.href, title: document.title };
-      }
-
-      const extVer = chrome.runtime?.getManifest?.()?.version || '?';
-      console.log(
-        `[Koneczny v${extVer}] Start analizy:`,
-        {
-          isPdf: Boolean(reqBody.pdf_url),
-          textLen: reqBody.text ? reqBody.text.length : 0,
-          hasApiKey: Boolean(apiKey),
-        }
-      );
-
-      let newData;
-      const bgPromise = new Promise((resolve, reject) => {
-        let settled = false;
-        const port = chrome.runtime.connect({ name: 'koneczny-analyze' });
-        run.port = port;
-        console.log(`[Koneczny v${extVer}] Połączono z Service Workerem (Port: koneczny-analyze)`);
-
-        port.onMessage.addListener((msg) => {
-          if (!msg || msg.type === 'KEEPALIVE') return;
-          if (msg.type === 'LOG') {
-            const fn = msg.level === 'error' ? console.error : msg.level === 'warn' ? console.warn : console.log;
-            fn(`[Koneczny SW] ${msg.message}`);
-            return;
-          }
-          if (msg.type === 'PROGRESS') {
-            if (run.stopped) return;
-            if (msg.state === 'request') consoleRequest(msg.task, msg.info);
-            else if (msg.state === 'source') consoleSource(msg.info);
-            else updateRunProgress(msg.task, msg.state);
-            return;
-          }
-          if (msg.type === 'RESULT') {
-            settled = true;
-            try { port.disconnect(); } catch {}
-            resolve(msg);
-          }
-        });
-
-        port.onDisconnect.addListener(() => {
-          if (!settled) {
-            const errMsg = chrome.runtime.lastError?.message || 'Połączenie z Service Workerem wtyczki zostało przerwane.';
-            console.error(`[Koneczny v${extVer}] Port rozłączony przed odpowiedzią:`, errMsg);
-            reject(new Error(errMsg));
-          }
-        });
-
-        port.postMessage({ action: 'ANALYZE_TEXT', payload: reqBody, apiKey });
-      });
-      bgPromise.catch(() => {});
-      // Stop odrzuca stopPromise natychmiast (nie czekamy na service worker)
-      const bgResult = await Promise.race([bgPromise, stopPromise]);
-      if (run.stopped) return;
-      currentRun = null;
-
-      if (!bgResult || !bgResult.ok) {
-        console.error(`[Koneczny v${extVer}] Błąd analizy z Service Workera:`, bgResult?.error);
-        const e = new Error(bgResult?.error || 'Błąd analizy bezpośredniej w Chrome.');
-        if (bgResult && bgResult.aborted) e.userAborted = true;
-        throw e;
-      }
-      newData = bgResult.data;
-      console.log(`[Koneczny v${extVer}] Odebrano wynik analizy:`, {
-        key: newData?.v3?.result?.key,
-        status: newData?.v3?.result?.status,
-        analyzed_via: newData?.analyzed_via,
-      });
-      clearInterval(window.konecznyLoadingInterval);
-      const durationSec = stopHeaderTimer(true);
-      if (durationSec !== null && !isNaN(durationSec) && newData) {
-        newData.analysis_duration_seconds = durationSec;
-      }
-      const rawTextExtracted = (typeof pageData === 'string' ? pageData : (pageData && pageData.pdf_url ? `Dokument PDF: ${pageData.pdf_url}` : ''));
-      window.konecznyResults = { ...newData, source_text: rawTextExtracted };
-      if (run.stopped) return;
-      currentRun = null;
-      resultFinishedAt = Date.now();
-      resultKey = Session.pageKey(location.href);
-      setAnalysisState(S.DONE);
-      consoleEnd('done');
-      console.log(`[Koneczny] Wynik zapisany w pamięci karty do odświeżenia strony (${Session.formatClock(resultFinishedAt)}).`);
-      renderResults();
-
-    } catch (err) {
-      if (run.stopped) return; // Stop już pokazał swój widok
-      currentRun = null;
-      consoleEnd(err && err.userAborted ? 'stop' : 'error');
-      stateKey = Session.pageKey(location.href);
-      setAnalysisState(err && err.userAborted ? S.STOPPED : S.ERROR);
-      if (trigger) trigger.classList.remove('spinning');
-      if (err && err.userAborted) {
-        clearInterval(window.konecznyLoadingInterval);
-        renderStoppedView(stopHeaderTimer(false));
-        return;
-      }
-      clearInterval(window.konecznyLoadingInterval);
-      stopHeaderTimer(false);
-
-      const errText = err.message || '';
-      const isQuotaError = errText.includes('429') || errText.includes('Quota') || errText.includes('RESOURCE_EXHAUSTED') || errText.includes('limit');
-
-      content.innerHTML = `
-        <div data-state-view="error" class="kz-state-card" style="border-color: #7f1d1d;">
-          <h3 style="color: #fca5a5;">${isQuotaError ? 'Przekroczono limit API Gemini (Quota 429)' : 'Błąd analizy danych'}</h3>
-          <div style="font-size: 13px; color: #fecaca; line-height: 1.5; margin-bottom: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow-y: auto; background: var(--kz-bg,#0b0b0c); border: 1px solid #3f1d1d; padding: 8px 10px; border-radius: 6px;">${escapeHtml(errText)}</div>
-          <div style="font-size: 12.5px; color: #d4d4d8; line-height: 1.45;">
-            <strong style="color: #fff;">Powód braku danych:</strong> ${isQuotaError ? 'Klucz Gemini API osiągnął darmowy limit zapytań (RPM/RPD). Poczekaj około 30–60 sekund na odnowienie puli i spróbuj ponownie.' : 'Sprawdź klucz Gemini API w ustawieniach wtyczki (ikona na pasku Chrome) i połączenie z internetem.'}
-          </div>
-          <button id="retry-analysis-btn" class="kz-btn kz-btn-run" type="button" style="margin-top: 14px; display: flex; width: 100%; box-sizing: border-box; justify-content: center;">
-            Spróbuj ponownie (nowe zapytania do Gemini, zużyje tokeny)
-          </button>
-        </div>
-      `;
-
-      const retryBtn = content.querySelector('#retry-analysis-btn');
-      if (retryBtn) {
-        retryBtn.addEventListener('click', () => {
-          content.innerHTML = '<div style="padding:20px; text-align:center; color:var(--kz-muted,#a1a1aa);">Ponowne uruchamianie analizy...</div>';
-          runAnalysis();
-        });
-      }
-      if (hasSavedResult()) {
-        retryBtn?.insertAdjacentHTML('afterend', `<button class="kz-btn kz-btn-quiet" id="koneczny-show-prev-btn" type="button" style="margin-top: 8px; width: 100%; justify-content: center;">${t(`Pokaż poprzedni wynik z ${Session.formatClock(resultFinishedAt)}`, `Show previous result from ${Session.formatClock(resultFinishedAt)}`)} <small>${t('bez tokenów', 'no tokens')}</small></button>`);
-        content.querySelector('#koneczny-show-prev-btn')?.addEventListener('click', showPreviousResult);
-      }
-    }
   }
 
 
@@ -1791,6 +2203,19 @@
         </section>`;
   }
 
+  /** Kolumna źródeł w wyniku: dział, odpowiedzi z cytatem, z jakich źródeł, „Odpowiedzi ▸” (Paweł 2026-12-19, makieta G). */
+  function sourcesTableHtml(data) {
+    const list = data && Array.isArray(data.zrodla_dzialow) ? data.zrodla_dzialow : null;
+    if (!list || !list.length) return '';
+    const name = (d) => (rows && rowOf(d.dzial) ? Q.displayName(rowOf(d.dzial), currentLanguage) : d.nazwa);
+    const srcText = (d) => d.zrodla.map((z) => (z === 'ta strona' ? t('ta strona', 'this page') : (rows && rowOf(d.dzial) && (rowOf(d.dzial).srcs.find((s) => s.url === z) || {}).label) || z)).join(' · ');
+    return `<div class="kz-srctab" data-sources-table>
+        <div class="kz-srctab-row kz-srctab-head"><span>${t('Dział', 'Section')}</span><span>${t('Odpowiedzi', 'Answers')}</span><span>${t('Źródła', 'Sources')}</span><span></span></div>
+        ${list.map((d) => `<div class="kz-srctab-row" data-sec="${escapeHtml(d.dzial)}"><span class="kz-srctab-name">${escapeHtml(name(d))}</span><span class="kz-srctab-n">${d.odpowiedzi} / ${d.pytan}</span><span class="kz-srctab-src">${escapeHtml(srcText(d))}${(d.bledy_zrodel || []).length ? ` <em>(${t('nie pobrano', 'not fetched')}: ${escapeHtml(d.bledy_zrodel.map((x) => x.label).join(', '))})</em>` : ''}</span>`
+          + `${rows ? `<button type="button" class="kz-sec-btn" data-kind="link" data-open-sec="${escapeHtml(d.dzial)}">${t('Odpowiedzi', 'Answers')} ▸</button>` : '<span></span>'}</div>`).join('')}
+      </div>`;
+  }
+
   function renderResultsBody() {
     if (trigger) trigger.classList.remove('spinning');
     const data = window.konecznyResults;
@@ -1816,6 +2241,7 @@
       <div class="koneczny-dashboard">
         ${verdictSectionHtml(res, statements.length || 131)}
       </div>
+      ${sourcesTableHtml(data)}
       <div class="koneczny-v3-view"></div>
       <div class="footer-section" style="padding: 15px 20px 25px 20px; text-align: center; border-top: 1px solid var(--kz-line,#2a2a2e); margin-top: 8px;">
         <button class="download-btn download-action-btn" type="button">
@@ -1832,6 +2258,10 @@
     } catch (e) {
       console.warn('[Koneczny] widok v3 nie powstał:', e);
     }
+
+    content.querySelectorAll('[data-open-sec]').forEach((btn) => {
+      btn.addEventListener('click', () => backToList(btn.dataset.openSec));
+    });
 
     content.querySelectorAll('.download-action-btn').forEach(btn => {
       btn.addEventListener('click', () => downloadResultsJson(data));
