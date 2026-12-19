@@ -1,8 +1,9 @@
 # Algorytm Konecznego
 Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949). Teoria cywilizacji Feliksa Konecznego w formie aplikacji i wtyczki do przeglądarki która podda analizie dowolnie wybrany tekst. Wyświetli ocenę metody cywilizacyjnej.
 
-![Analiza Algorytmem Konecznego v3.0.0 - dashboard na artykule Wikipedii „United States”: przewagi cywilizacji w działach i ścieżka diagramu przepływu](extension/dashboard-v3.0.0.png)
-![Analiza Algorytmem Konecznego v3.0.0 - dashboard na PDF Konstytucji RP: przewagi cywilizacji w działach i odpowiedzi tekstu](extension/dashboard2-v3.0.0.png)
+![Analiza Algorytmem Konecznego v3.0.0 - wynik na artykule Wikipedii „Polska”: przewagi cywilizacji w działach, ścieżka diagramu przepływu i odpowiedzi tekstu](docs/zrzuty/czarno-zolty/wynik.png)
+![Analiza Algorytmem Konecznego v3.0.0 - analiza w toku: postęp 7 wyznaczników i zapytania do Gemini](docs/zrzuty/czarno-zolty/analiza-w-toku.png)
+![Analiza Algorytmem Konecznego v3.0.0 - wynik na PDF „Dzieje Polski za Piastów” (413 stron): mieszanka z przewagą cywilizacji turańskiej, przewagi w działach i ścieżka diagramu](docs/zrzuty/czarno-zolty/wynik-dzieje-polski-pdf.png)
 
 ## Start
 

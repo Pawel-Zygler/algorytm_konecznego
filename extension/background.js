@@ -31,7 +31,9 @@ async function runV3(text, isPdf, pdfPart, apiKey, log, signal = null, onProgres
   if (ver.plain['SD-01'] === 'P' && (ver.plain['SD-02'] || '?') === '?') {
     log('info', '[v3] SD-01 = P bez przewagi sił: dopytuję o SD-02 (S-08)');
     try {
-      const extra = await runTasksWithConcurrency([L.buildFollowUpTask(text, isPdf, 'SD-02')], apiKey, 1, pdfPart, log, signal);
+      // do konsoli w panelu idą tylko wiersze zapytań (lista 7 wyznaczników zostaje bez zmian)
+      const onlyRequests = typeof onProgress === 'function' ? (task, state, info) => { if (state === 'request') onProgress(task, state, info); } : null;
+      const extra = await runTasksWithConcurrency([L.buildFollowUpTask(text, isPdf, 'SD-02')], apiKey, 1, pdfPart, log, signal, onlyRequests);
       const more = L.verify(extra, text, { isPdf });
       if (more.answers['SD-02']) {
         ver.answers['SD-02'] = more.answers['SD-02'];
@@ -76,7 +78,10 @@ async function handleAnalyzeText(payload, apiKey, onLog = null, signal = null, o
   }
 
   log('info', `Start analizy v3: typ=${isPdf ? 'PDF' : 'HTML'}`);
-  const pdfPart = isPdf ? await fetchPdfAsPart(pdfUrl, apiKey, log, signal) : null;
+  // Statystyka źródła dla konsoli w panelu: ile tekstu czyta każde zapytanie
+  const emitSource = (info) => { if (typeof onProgress === 'function') { try { onProgress('source', 'source', info); } catch { /* panel zamknięty */ } } };
+  if (!isPdf) emitSource({ kind: 'html', chars: text.length });
+  const pdfPart = isPdf ? await fetchPdfAsPart(pdfUrl, apiKey, log, signal, emitSource) : null;
   const v3 = await runV3(text || '', isPdf, pdfPart, apiKey, log, signal, onProgress);
   if (signal && signal.aborted) throw makeAbortError();
 
@@ -151,10 +156,10 @@ if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onConnect)
       };
 
       // Postęp 7 zapytań (po jednym na wyznacznik) dla listy w panelu
-      const emitProgress = (task, state) => {
+      const emitProgress = (task, state, info) => {
         if (disconnected) return;
         try {
-          port.postMessage({ type: 'PROGRESS', task, state });
+          port.postMessage(info ? { type: 'PROGRESS', task, state, info } : { type: 'PROGRESS', task, state });
         } catch {
           // Ignore if port already closed
         }

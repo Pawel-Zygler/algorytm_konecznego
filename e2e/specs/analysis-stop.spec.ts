@@ -93,11 +93,23 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     await expect.poll(() => page.locator('.kz-task[data-state="run"]').count()).toBe(net.sent.length);
     await expect(page.locator('.kz-task[data-state="done"]')).toHaveCount(0);
     await expect(page.locator('#kz-prog-q')).toHaveText('0 / 131 pytań');
+    // zmiana zdania profesora (krótkie / długie) nie przesuwa paska postępu ani przycisku Stop (Paweł 2026-12-19)
+    const stopY = async () => (await page.locator('#koneczny-stop-btn').boundingBox())!.y;
+    const label = page.locator('#loader-label-text');
+    await page.waitForTimeout(400); // panel kończy animację otwarcia (transform)
+    await label.evaluate((el: Element) => { el.textContent = 'Diagnozuję historyzm...'; });
+    const yShort = await stopY();
+    await label.evaluate((el: Element) => { el.textContent = 'Sprawdzam, czy prawo traktowane jest jako odkrywane czy wymyślane, a do tego jeszcze bardzo długie zdanie...'; });
+    expect(await stopY()).toBe(yShort);
     await page.waitForTimeout(300);
     await shot(page, '2-analiza-w-toku');
     await expect(page.locator('[data-run-bar]')).toHaveScreenshot('pasek-analiza-w-toku.png',
       { maxDiffPixelRatio: 0.01, animations: 'disabled', caret: 'hide' });
     const inFlight = net.sent.length;
+    // konsola zapytań (runda 5C): wiersz „w toku” na każde wysłane zapytanie
+    await expect(page.locator('#kz-console')).toBeVisible();
+    await expect(page.locator('.kz-con-rows .kz-con-row[data-req-status="…"]')).toHaveCount(inFlight);
+    await expect(page.locator('#kz-con-stats')).toContainText(new RegExp(`^${inFlight} zapyta(nie|nia|ń)`));
 
     net.log.push({ event: 'KLIK STOP' });
     await pill(page).click();
@@ -105,6 +117,9 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     await expect(head(page)).toHaveAttribute('data-state', 'stopped');
     // każde wiszące zapytanie zostało zerwane przez AbortController w SW
     await expect.poll(() => net.failed.length, { timeout: 5000 }).toBe(inFlight);
+    // negatywny: po Stop w konsoli nie zostaje nic „w toku”
+    await expect(page.locator('.kz-con-rows .kz-con-row[data-req-status="stop"]')).toHaveCount(inFlight);
+    await expect(page.locator('.kz-con-rows .kz-con-row[data-req-status="…"]')).toHaveCount(0);
     expect(net.failed.every((f) => /ABORTED|aborted|cancel/i.test(f.error))).toBe(true);
     // puszczamy zawór: nic nowego nie wychodzi (SW nie wysyła kolejnych zadań)
     net.release();
@@ -174,6 +189,34 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     await expect(head(page)).toHaveAttribute('data-state', 'done', { timeout: 30000 });
     expect(net.sent.length).toBeGreaterThan(after);
     saveNetLog('siec-ponowne-otwarcie', net);
+  });
+
+  test('konsola zapytań: wiersz na każde wysłanie, suma tokenów i przeczytanych stron, po wyniku zwinięta do jednej linii (Paweł 2026-12-19)', async ({ context, page }) => {
+    const net = await prepare(context, page);
+    await runToDone(page);
+    const n = net.sent.length;
+    await expect(page.locator('.kz-con-rows .kz-con-row')).toHaveCount(n);
+    await expect(page.locator('.kz-con-rows .kz-con-row[data-req-status="200"]')).toHaveCount(n);
+    const txt = (await page.locator('#kz-con-stats').textContent()) || '';
+    const pages = Number((txt.match(/≈ (\d+) str/) || [])[1]);
+    const pl = (k: number, one: string, few: string, many: string) => (k === 1 ? one : [2, 3, 4].includes(k % 10) && ![12, 13, 14].includes(k % 100) ? few : many);
+    expect(pages).toBeGreaterThan(0);
+    const fmt = (x: number) => x.toLocaleString('pl-PL');
+    expect(txt).toContain(`${n} ${pl(n, 'zapytanie', 'zapytania', 'zapytań')}`);
+    expect(txt).toContain(`przeczytane ${n}× = ${fmt(n * pages)} ${pl(n * pages, 'strona', 'strony', 'stron')}`);
+    expect(txt).toContain(`↑ ${fmt(n * 1000)} (z cache ${fmt(n * 600)}) ↓ ${fmt(n * 50)} tok.`);
+    // po wyniku: tylko linia z sumą; klik rozwija tabelę
+    await expect(page.locator('#kz-con-body')).toBeHidden();
+    await page.locator('#kz-con-toggle').click();
+    await expect(page.locator('#kz-con-body')).toBeVisible();
+    await expect(page.locator('#kz-con-toggle')).toHaveAttribute('aria-expanded', 'true');
+    // negatywny: rozwinięta konsola nie poszerza panelu (brak przewijania w bok)
+    const over = await page.evaluate(() => {
+      const p = document.getElementById('koneczny-extension-root')!.shadowRoot!.getElementById('koneczny-panel')!;
+      return p.scrollWidth - p.clientWidth;
+    });
+    expect(over).toBe(0);
+    await shot(page, '8-konsola-po-wyniku');
   });
 
   test('Stop w trakcie „Analizuj ponownie”: poprzedni wynik da się pokazać jednym kliknięciem bez zapytań', async ({ context, page }) => {

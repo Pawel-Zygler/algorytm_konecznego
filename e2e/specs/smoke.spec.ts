@@ -106,4 +106,30 @@ test.describe('Smoke: wtyczka i dashboard v3', () => {
     await expect(page.locator('[data-state-view="error"]')).toContainText('Brak wyniku analizy');
     await expect(page.locator('.koneczny-dashboard')).toHaveCount(0);
   });
+  test('Krok 6: przycisk Motyw przełącza czarno-żółty ↔ niebieski i pamięta wybór po odświeżeniu (Paweł 2026-12-19)', async ({ page }) => {
+    await openWithResult(page, 'pis');
+    await expect(page.locator('.koneczny-verdict')).toBeVisible({ timeout: 15000 });
+    const host = page.locator('#koneczny-extension-root');
+    const save = page.locator('#koneczny-download-header');
+    const dash = page.locator('.koneczny-dashboard').first();
+    const bg = (l: any) => l.evaluate((el: Element) => getComputedStyle(el).backgroundColor);
+    // domyślnie czarno-żółty
+    await expect(host).not.toHaveAttribute('data-theme', /.*/);
+    expect(await bg(save)).toBe('rgb(251, 191, 36)');
+    expect(await bg(dash)).toBe('rgb(21, 21, 23)');
+    await page.locator('#koneczny-theme-header').click();
+    await expect(host).toHaveAttribute('data-theme', 'blue');
+    expect(await bg(save)).toBe('rgb(96, 165, 250)');
+    expect(await bg(dash)).toBe('rgb(15, 26, 46)');
+    // negatywny: kolory znaczeniowe nie zależą od motywu — „Mieszanka” (jak odpowiedź P) zostaje żółta
+    const mix = page.locator('.koneczny-verdict span', { hasText: /^Mieszanka$/ }).first();
+    expect(await mix.evaluate((el: Element) => getComputedStyle(el).color)).toBe('rgb(252, 211, 77)');
+    // po odświeżeniu strony wybór zostaje
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#koneczny-trigger')).toBeVisible({ timeout: 15000 });
+    await expect(host).toHaveAttribute('data-theme', 'blue');
+    await page.locator('#koneczny-trigger').click();
+    await page.locator('#koneczny-theme-header').click();
+    await expect(host).not.toHaveAttribute('data-theme', /.*/);
+  });
 });
