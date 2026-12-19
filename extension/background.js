@@ -18,13 +18,13 @@ globalThis.KonecznySettings.cleanup(globalThis.chrome && chrome.storage && chrom
  * 131 pytań do tekstu (7 zadań po wyznaczniku) → weryfikacja cytatów (S-01) → klasyfikator v3.
  * Zwraca { result, answers, downgraded }.
  */
-async function runV3(text, isPdf, pdfPart, apiKey, log, signal = null) {
+async function runV3(text, isPdf, pdfPart, apiKey, log, signal = null, onProgress = null) {
   const L = globalThis.LlmV3;
   const V3 = globalThis.KonecznyModelV3;
   const notes = [];
   const tasks = L.buildTasks(text, isPdf);
   log('info', `[v3] Pytania do tekstu: ${tasks.length} porcji, 131 stwierdzeń`);
-  const raw = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log, signal);
+  const raw = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log, signal, onProgress);
   const ver = L.verify(raw, text, { isPdf });
 
   // S-08: siły mieszane bez wskazanej przewagi → dopytaj o SD-02
@@ -59,7 +59,7 @@ async function runV3(text, isPdf, pdfPart, apiKey, log, signal = null) {
   return { result, answers: ver.answers, downgraded: ver.downgraded };
 }
 
-async function handleAnalyzeText(payload, apiKey, onLog = null, signal = null) {
+async function handleAnalyzeText(payload, apiKey, onLog = null, signal = null, onProgress = null) {
   const log = (level, message) => {
     const prefix = '[Koneczny SW]';
     if (level === 'error') console.error(prefix, message);
@@ -77,7 +77,7 @@ async function handleAnalyzeText(payload, apiKey, onLog = null, signal = null) {
 
   log('info', `Start analizy v3: typ=${isPdf ? 'PDF' : 'HTML'}`);
   const pdfPart = isPdf ? await fetchPdfAsPart(pdfUrl, apiKey, log, signal) : null;
-  const v3 = await runV3(text || '', isPdf, pdfPart, apiKey, log, signal);
+  const v3 = await runV3(text || '', isPdf, pdfPart, apiKey, log, signal, onProgress);
   if (signal && signal.aborted) throw makeAbortError();
 
   return {
@@ -93,9 +93,11 @@ async function handleAnalyzeText(payload, apiKey, onLog = null, signal = null) {
  * (ustawiane w service workerze z Playwrighta, e2e/fixtures/extension.fixture.ts).
  * Strona ani content script nie mają dostępu do zmiennych globalnych service workera.
  */
-function analyzeEntry(payload, apiKey, log, signal) {
+function analyzeEntry(payload, apiKey, log, signal, onProgress) {
   const stub = globalThis.__konecznyE2eAnalyze;
-  return typeof stub === 'function' ? stub(payload, apiKey, log, signal) : handleAnalyzeText(payload, apiKey, log, signal);
+  return typeof stub === 'function'
+    ? stub(payload, apiKey, log, signal, onProgress)
+    : handleAnalyzeText(payload, apiKey, log, signal, onProgress);
 }
 
 if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onConnect) {
@@ -148,7 +150,17 @@ if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onConnect)
         }
       };
 
-      analyzeEntry(message.payload, message.apiKey, emitLog, controller.signal)
+      // Postęp 7 zapytań (po jednym na wyznacznik) dla listy w panelu
+      const emitProgress = (task, state) => {
+        if (disconnected) return;
+        try {
+          port.postMessage({ type: 'PROGRESS', task, state });
+        } catch {
+          // Ignore if port already closed
+        }
+      };
+
+      analyzeEntry(message.payload, message.apiKey, emitLog, controller.signal, emitProgress)
         .then((data) => {
           if (!disconnected) {
             port.postMessage({ type: 'RESULT', ok: true, data });

@@ -87,6 +87,12 @@ test.describe('E2E: Stop analizy i wynik zachowany do odświeżenia', () => {
     await expect(pill(page)).toHaveAttribute('data-action', 'stop');
     await expect(page.locator('#koneczny-stop-btn')).toBeVisible();
     await expect.poll(() => net.sent.length).toBeGreaterThan(0);
+    // panel pokazuje 7 zapytań (po jednym na wyznacznik); wysłane są „w toku”, żadne nie jest gotowe
+    const tasks = page.locator('.kz-task');
+    await expect(tasks).toHaveCount(7);
+    await expect.poll(() => page.locator('.kz-task[data-state="run"]').count()).toBe(net.sent.length);
+    await expect(page.locator('.kz-task[data-state="done"]')).toHaveCount(0);
+    await expect(page.locator('#kz-prog-q')).toHaveText('0 / 131 pytań');
     await page.waitForTimeout(300);
     await shot(page, '2-analiza-w-toku');
     await expect(page.locator('[data-run-bar]')).toHaveScreenshot('pasek-analiza-w-toku.png',

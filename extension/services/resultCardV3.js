@@ -74,7 +74,7 @@
     T: { fg: '#86efac', bg: '#14321f', cell: '#4ade80', label: 'T · prawda' },
     P: { fg: '#fcd34d', bg: '#3a2a14', cell: '#fbbf24', label: 'P · częściowo' },
     F: { fg: '#fca5a5', bg: '#3b1b24', cell: '#f87171', label: 'F · fałsz' },
-    '?': { fg: '#9aa6bf', bg: '#222c47', cell: '#2f3a5c', label: '? · brak danych' },
+    '?': { fg: '#a1a1aa', bg: '#1d1d20', cell: '#3f3f46', label: '? · brak danych' },
   };
 
   function esc(value) {
@@ -268,12 +268,12 @@
   // ───────────────────────────── HTML ─────────────────────────────
 
   const S = {
-    panel: 'background:#151d33;border:1px solid #2a3554;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;',
-    h: 'font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#9aa6bf;font-weight:700;display:flex;align-items:center;gap:8px;',
-    muted: 'font-size:12px;color:#9aa6bf;line-height:1.45;',
+    panel: 'background:#151517;border:1px solid #2a2a2e;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;',
+    h: 'font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#a1a1aa;font-weight:700;display:flex;align-items:center;gap:8px;',
+    muted: 'font-size:12px;color:#a1a1aa;line-height:1.45;',
     chip: 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;',
-    btn: 'min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #3a4670;background:#1c2645;color:#e6e9f2;font:inherit;font-size:13px;cursor:pointer;',
-    quote: 'background:#0f1629;border-radius:8px;padding:10px;font-size:13px;line-height:1.4;color:#e6e9f2;',
+    btn: 'min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #3f3f46;background:#1d1d20;color:#f4f4f5;font:inherit;font-size:13px;cursor:pointer;',
+    quote: 'background:#0b0b0c;border-radius:8px;padding:10px;font-size:13px;line-height:1.4;color:#f4f4f5;',
   };
 
   function chip(odp) {
@@ -283,7 +283,7 @@
 
   function quoteHtml(cytat, strona) {
     if (!cytat) return '';
-    return `„${esc(cytat)}”${strona ? ` <span style="color:#8e9ab3">(s. ${esc(strona)})</span>` : ''}`;
+    return `„${esc(cytat)}”${strona ? ` <span style="color:#a1a1aa">(s. ${esc(strona)})</span>` : ''}`;
   }
 
   function verdictHtml(result) {
@@ -291,13 +291,13 @@
     const status = result && result.status;
     let main;
     if (key === 'mixed') main = `<span style="${S.chip}background:#3a2a14;color:#fcd34d;font-size:14px;">Mieszanka</span>`;
-    else if (key === 'undetermined' || !CIV_PL[key]) main = `<span style="${S.chip}background:#222c47;color:#c3cad8;font-size:14px;">Nieokreślone</span>`;
-    else main = `<span style="${S.chip}background:#23295a;color:#c7c8ff;font-size:14px;">${esc(CIV_PL[key])}</span>`;
+    else if (key === 'undetermined' || !CIV_PL[key]) main = `<span style="${S.chip}background:#1d1d20;color:#d4d4d8;font-size:14px;">Nieokreślone</span>`;
+    else main = `<span style="${S.chip}background:#3a2f0c;color:#fde68a;font-size:14px;">${esc(CIV_PL[key])}</span>`;
     const dom = key === 'mixed' && result.dominant && CIV_PL[result.dominant]
-      ? `<span data-v3-dominant="${esc(result.dominant)}" style="font-size:14px;color:#c7c8ff;font-weight:600;">z przewagą cywilizacji ${esc(CIV_GEN[result.dominant] || CIV_PL[result.dominant])}</span>` : '';
-    const st = status && key !== 'mixed' && key !== 'undetermined' && CIV_PL[key] ? `<span style="font-size:12px;color:#9aa6bf;">· ${esc(STATUS_PL[status] || status)}</span>` : '';
+      ? `<span data-v3-dominant="${esc(result.dominant)}" style="font-size:14px;color:#fde68a;font-weight:600;">z przewagą cywilizacji ${esc(CIV_GEN[result.dominant] || CIV_PL[result.dominant])}</span>` : '';
+    const st = status && key !== 'mixed' && key !== 'undetermined' && CIV_PL[key] ? `<span style="font-size:12px;color:#a1a1aa;">· ${esc(STATUS_PL[status] || status)}</span>` : '';
     const foreign = key === 'mixed' && Array.isArray(result.foreign) && result.foreign.length
-      ? `<span style="font-size:12px;color:#9aa6bf;">· obce składniki: ${result.foreign.map(c => esc(CIV_PL[c] || c)).join(', ')}</span>` : '';
+      ? `<span style="font-size:12px;color:#a1a1aa;">· obce składniki: ${result.foreign.map(c => esc(CIV_PL[c] || c)).join(', ')}</span>` : '';
     return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${main}${dom}${st}${foreign}</div>`;
   }
 
@@ -305,18 +305,18 @@
     const cand = result && (result.candidate || (CIV_PL[result.key] ? result.key : null));
     const CELL = {
       broken: { t: '✕', bg: '#3b1b24', fg: '#fca5a5', title: 'weto złamane' },
-      unknown: { t: '?', bg: '#222c47', fg: '#9aa6bf', title: 'weto bez odpowiedzi' },
+      unknown: { t: '?', bg: '#1d1d20', fg: '#a1a1aa', title: 'weto bez odpowiedzi' },
       ok: { t: '✓', bg: '#14321f', fg: '#86efac', title: 'weta spełnione' },
-      none: { t: '·', bg: '#1a2340', fg: '#c3cad8', title: 'bez weta' },
+      none: { t: '·', bg: '#1d1d20', fg: '#d4d4d8', title: 'bez weta' },
     };
-    const head = CIVS.map(c => `<div style="text-align:center;font-size:11px;font-weight:700;padding:4px 0;border-radius:6px;color:${c === cand ? '#c7c8ff' : '#9aa6bf'};background:${c === cand ? '#23295a' : 'transparent'};" title="${esc(CIV_PL[c])}">${esc(CIV_SHORT[c])}</div>`).join('');
-    const rows = matrix.map(r => `<div style="font-size:12px;color:#c3cad8;padding:6px 0;">${esc(r.name)}</div>` + r.cells.map(c => {
+    const head = CIVS.map(c => `<div style="text-align:center;font-size:11px;font-weight:700;padding:4px 0;border-radius:6px;color:${c === cand ? '#fde68a' : '#a1a1aa'};background:${c === cand ? '#3a2f0c' : 'transparent'};" title="${esc(CIV_PL[c])}">${esc(CIV_SHORT[c])}</div>`).join('');
+    const rows = matrix.map(r => `<div style="font-size:12px;color:#d4d4d8;padding:6px 0;">${esc(r.name)}</div>` + r.cells.map(c => {
       const st = CELL[c.state];
       const ids = c.brokenIds.length ? c.brokenIds : c.vetoIds;
       return `<div class="v3-matrix-cell" data-civ="${esc(c.civ)}" data-group="${esc(r.prefix)}" data-state="${c.state}" title="${esc(`${CIV_PL[c.civ]} · ${r.name}: ${st.title}${ids.length ? ' (' + ids.join(', ') + ')' : ''}`)}" style="height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:${st.bg};color:${st.fg};${c.civ === cand && c.state === 'broken' ? 'outline:2px solid #fca5a5;' : ''}">${st.t}</div>`;
     }).join('')).join('');
     return `<div class="v3-matrix" style="display:grid;grid-template-columns:118px repeat(7,minmax(0,1fr));gap:4px;"><div></div>${head}${rows}</div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#9aa6bf;"><span><b style="color:#fca5a5">✕</b> weto złamane</span><span><b style="color:#86efac">✓</b> spełnione</span><span><b style="color:#9aa6bf">?</b> brak danych</span><span><b style="color:#c3cad8">·</b> bez weta</span></div>`;
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#a1a1aa;"><span><b style="color:#fca5a5">✕</b> weto złamane</span><span><b style="color:#86efac">✓</b> spełnione</span><span><b style="color:#a1a1aa">?</b> brak danych</span><span><b style="color:#d4d4d8">·</b> bez weta</span></div>`;
   }
 
   function vetoListHtml(result, byId, answers) {
@@ -327,11 +327,11 @@
       const a = answerOf(answers, v.id);
       const origin = RULE_ORIGIN[v.id] ? ` <span class="v3-rule-origin" style="${S.chip}background:#2a2350;color:#d8b4fe;font-size:11px;">${esc(RULE_ORIGIN[v.id])}</span>` : '';
       const quotes = [a.cytat ? `<div>za: ${quoteHtml(a.cytat, a.strona)}</div>` : '', a.cytat_przeciw ? `<div>przeciw: ${quoteHtml(a.cytat_przeciw, a.strona_przeciw)}</div>` : ''].join('');
-      return `<div class="v3-veto" data-id="${esc(v.id)}" data-civ="${esc(v.civ)}" style="background:#0f1629;border:1px solid #5b2a35;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4;">
+      return `<div class="v3-veto" data-id="${esc(v.id)}" data-civ="${esc(v.civ)}" style="background:#0b0b0c;border:1px solid #5b2a35;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4;">
         <div><b style="color:#fca5a5">${esc(v.id)}</b> · ${esc(CIV_PL[v.civ] || v.civ)} · odpowiedź ${esc(v.answer || a.odp)}${origin}</div>
-        <div style="color:#e6e9f2">${esc(s.stwierdzenie || '')}</div>
-        ${quotes ? `<div style="color:#c3cad8">${quotes}</div>` : ''}
-        <div style="font-size:11px;color:#a5a7ff">${esc(s.zrodlo || '')}</div>
+        <div style="color:#f4f4f5">${esc(s.stwierdzenie || '')}</div>
+        ${quotes ? `<div style="color:#d4d4d8">${quotes}</div>` : ''}
+        <div style="font-size:11px;color:#fcd34d">${esc(s.zrodlo || '')}</div>
       </div>`;
     }).join('') + `</div>`;
   }
@@ -340,29 +340,29 @@
     const COH = {
       coherent: { t: `spójne${tp.common.length ? ' · ' + tp.common.map(c => CIV_PL[c]).join(', ') : ''}`, fg: '#86efac' },
       contradictory: { t: 'sprzeczne: prawa wskazują różne metody', fg: '#fca5a5' },
-      no_data: { t: 'za mało odpowiedzi do porównania', fg: '#9aa6bf' },
+      no_data: { t: 'za mało odpowiedzi do porównania', fg: '#a1a1aa' },
     }[tp.coherence];
     const pillars = tp.pillars.map(p => {
       const civ = p.civs === null ? 'brak danych'
         : (p.civs.length === 0 ? 'żadna kolumna' : (p.civs.length >= CIVS.length ? 'każda cywilizacja' : p.civs.map(c => CIV_PL[c]).join(', ')));
-      const color = p.civs && p.civs.length && p.civs.length < CIVS.length ? '#c7c8ff' : '#9aa6bf';
-      return `<div class="v3-pillar" data-pillar="${p.key}" style="background:#0f1629;border:1px solid ${p.answered ? '#3a3f86' : '#2a3554'};border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;">
-        <div style="font-size:12px;color:#9aa6bf;font-weight:600;">${esc(p.name)}</div>
+      const color = p.civs && p.civs.length && p.civs.length < CIVS.length ? '#fde68a' : '#a1a1aa';
+      return `<div class="v3-pillar" data-pillar="${p.key}" style="background:#0b0b0c;border:1px solid ${p.answered ? '#5c4a12' : '#2a2a2e'};border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+        <div style="font-size:12px;color:#a1a1aa;font-weight:600;">${esc(p.name)}</div>
         <div style="font-size:14px;font-weight:700;color:${color};">${esc(civ)}</div>
-        <div style="font-size:11px;color:#8e9ab3;">odpowiedzi: ${p.answered} z ${p.questions.length}</div>
+        <div style="font-size:11px;color:#a1a1aa;">odpowiedzi: ${p.answered} z ${p.questions.length}</div>
       </div>`;
     }).join('');
-    const bars = tp.pillars.map(p => `<div style="height:6px;border-radius:3px;background:${p.answered ? '#7c7ff5' : '#2a3554'};"></div>`).join('');
+    const bars = tp.pillars.map(p => `<div style="height:6px;border-radius:3px;background:${p.answered ? '#fbbf24' : '#2a2a2e'};"></div>`).join('');
     const rows = tp.pillars.flatMap(p => p.questions.map(q => ({ p, q }))).concat(tp.whole.map(q => ({ p: { name: 'Całość' }, q })))
-      .map(({ p, q }) => `<div class="v3-tp-q" data-id="${esc(q.id)}" style="display:grid;grid-template-columns:86px 1fr auto;gap:8px;align-items:start;padding:6px 0;border-bottom:1px solid #222c47;">
-        <span style="font-size:11px;color:#9aa6bf;">${esc(p.name)}</span>
-        <span style="font-size:12px;line-height:1.35;color:#e6e9f2;">${esc(q.text)} <span style="color:#7dd3fc;font-size:11px;">${esc(q.id)}</span>${q.cytat ? `<br><span style="color:#9aa6bf">${quoteHtml(q.cytat, q.strona)}</span>` : ''}</span>
+      .map(({ p, q }) => `<div class="v3-tp-q" data-id="${esc(q.id)}" style="display:grid;grid-template-columns:86px 1fr auto;gap:8px;align-items:start;padding:6px 0;border-bottom:1px solid #1d1d20;">
+        <span style="font-size:11px;color:#a1a1aa;">${esc(p.name)}</span>
+        <span style="font-size:12px;line-height:1.35;color:#f4f4f5;">${esc(q.text)} <span style="color:#fcd34d;font-size:11px;">${esc(q.id)}</span>${q.cytat ? `<br><span style="color:#a1a1aa">${quoteHtml(q.cytat, q.strona)}</span>` : ''}</span>
         ${chip(q.odp)}
       </div>`).join('');
     return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">${pillars}</div>
-      <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;"><span style="color:#c3cad8;font-weight:600;">Spójność trójprawa</span><span class="v3-tp-coherence" data-coherence="${tp.coherence}" style="color:${COH.fg};font-weight:600;text-align:right;">${esc(COH.t)}</span></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;"><span style="color:#d4d4d8;font-weight:600;">Spójność trójprawa</span><span class="v3-tp-coherence" data-coherence="${tp.coherence}" style="color:${COH.fg};font-weight:600;text-align:right;">${esc(COH.t)}</span></div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;">${bars}</div>
-      <details class="v3-tp-details"><summary style="cursor:pointer;font-size:12px;color:#a5a7ff;min-height:28px;">Pytania szczegółowe (${tp.pillars.reduce((n, p) => n + p.questions.length, 0) + tp.whole.length})</summary>${rows}</details>`;
+      <details class="v3-tp-details"><summary style="cursor:pointer;font-size:12px;color:#fcd34d;min-height:28px;">Pytania szczegółowe (${tp.pillars.reduce((n, p) => n + p.questions.length, 0) + tp.whole.length})</summary>${rows}</details>`;
   }
 
   function quincunxHtml(qx) {
@@ -376,16 +376,16 @@
       const a = byPos[i];
       if (!a) { cells += '<div aria-hidden="true"></div>'; continue; }
       const several = a.method === 'several';
-      const border = several ? '2px solid #f87171' : (a.cultivation === 'no_data' ? '1px dashed #3a4670' : '1px solid #2a3554');
+      const border = several ? '2px solid #f87171' : (a.cultivation === 'no_data' ? '1px dashed #3f3f46' : '1px solid #2a2a2e');
       const ev = several && a.evidence[0]
-        ? `<div style="font-size:11px;color:#c3cad8;line-height:1.35;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;">${quoteHtml(a.evidence[0].cytat, a.evidence[0].strona)}<br>vs ${quoteHtml(a.evidence[0].cytat_przeciw, a.evidence[0].strona_przeciw)}</div>` : '';
-      cells += `<div class="v3-area" data-area="${a.key}" data-method="${a.method}" data-cultivation="${a.cultivation}" style="min-height:84px;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;justify-content:center;background:${several ? '#2a1620' : '#0f1629'};border:${border};${a.key === 'dobro' ? 'box-shadow:0 0 0 1px #3a3f86 inset;' : ''}">
-        <div style="font-size:14px;font-weight:700;color:${several ? '#fca5a5' : '#e6e9f2'};">${esc(a.name)}</div>
-        <div style="font-size:11px;color:#c3cad8;">${esc(METHOD[a.method])}</div>
-        <div style="font-size:11px;color:#9aa6bf;">${esc(CULT[a.cultivation])}</div>${ev}
+        ? `<div style="font-size:11px;color:#d4d4d8;line-height:1.35;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;">${quoteHtml(a.evidence[0].cytat, a.evidence[0].strona)}<br>vs ${quoteHtml(a.evidence[0].cytat_przeciw, a.evidence[0].strona_przeciw)}</div>` : '';
+      cells += `<div class="v3-area" data-area="${a.key}" data-method="${a.method}" data-cultivation="${a.cultivation}" style="min-height:84px;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;justify-content:center;background:${several ? '#2a1620' : '#0b0b0c'};border:${border};${a.key === 'dobro' ? 'box-shadow:0 0 0 1px #5c4a12 inset;' : ''}">
+        <div style="font-size:14px;font-weight:700;color:${several ? '#fca5a5' : '#f4f4f5'};">${esc(a.name)}</div>
+        <div style="font-size:11px;color:#d4d4d8;">${esc(METHOD[a.method])}</div>
+        <div style="font-size:11px;color:#a1a1aa;">${esc(CULT[a.cultivation])}</div>${ev}
       </div>`;
     }
-    const verdict = { yes: ['współmierne (QX-13)', '#86efac'], no: ['niewspółmierne: kilka metod naraz', '#fca5a5'], no_data: ['współmierność: brak danych', '#9aa6bf'] }[qx.commensurate];
+    const verdict = { yes: ['współmierne (QX-13)', '#86efac'], no: ['niewspółmierne: kilka metod naraz', '#fca5a5'], no_data: ['współmierność: brak danych', '#a1a1aa'] }[qx.commensurate];
     return `<div class="v3-quincunx" data-commensurate="${qx.commensurate}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">${cells}</div>
       <div style="font-size:12px;font-weight:600;color:${verdict[1]};">${esc(verdict[0])}${qx.neglected ? ' · któryś dział pominięty (QX-01)' : ''}</div>
       <div style="${S.muted}">Czerwona ramka: dwie metody w dziale (OLH s. 50). Przerywana: tekst o dziale milczy. Sama różnica poziomów działów nie jest karana (PD s. 163); pominięty dział czyni cywilizację „niepełną” (MET s. 4).</div>`;
@@ -397,7 +397,7 @@
     const rail = items.map((q, i) => {
       const st = ANSWER_STYLE[q.answer] || ANSWER_STYLE['?'];
       const label = q.ids[0].replace('-', '');
-      return `<button type="button" class="v3-kq-dot" data-idx="${i}" aria-label="${esc(q.ids.join(', '))}: ${esc(st.label)}" aria-pressed="${i === idx}" style="min-width:0;height:30px;border-radius:6px;border:none;cursor:pointer;font:inherit;font-size:9px;font-weight:700;background:${st.bg};color:${st.fg};outline:${i === idx ? '2px solid #e6e9f2' : (q.broken ? '2px solid #f87171' : 'none')};">${esc(label)}</button>`;
+      return `<button type="button" class="v3-kq-dot" data-idx="${i}" aria-label="${esc(q.ids.join(', '))}: ${esc(st.label)}" aria-pressed="${i === idx}" style="min-width:0;height:30px;border-radius:6px;border:none;cursor:pointer;font:inherit;font-size:9px;font-weight:700;background:${st.bg};color:${st.fg};outline:${i === idx ? '2px solid #f4f4f5' : (q.broken ? '2px solid #f87171' : 'none')};">${esc(label)}</button>`;
     }).join('');
     const KIND = { node: 'węzeł diagramu (rys. 1)', broken: 'weto złamane', unchecked: 'weto bez odpowiedzi', veto: 'weto kandydata' };
     const origin = it.origin ? ` <span class="v3-rule-origin" style="${S.chip}background:#2a2350;color:#d8b4fe;font-size:11px;">${esc(it.origin)}</span>` : '';
@@ -407,23 +407,23 @@
     const next = idx < items.length - 1 ? items[idx + 1].ids[0] : null;
     return `<div style="display:grid;grid-template-columns:repeat(${Math.min(items.length, 14)},minmax(0,1fr));gap:4px;">${rail}</div>
       <div class="v3-kq-current" data-id="${esc(it.ids[0])}" style="display:flex;flex-direction:column;gap:6px;">
-        <div style="font-size:12px;color:#7dd3fc;font-weight:700;">${esc(it.ids.join(', '))} · ${esc(KIND[it.kind] || '')}${origin}</div>
-        <div style="font-size:16px;line-height:1.35;font-weight:600;color:#e6e9f2;">${esc(it.question)}</div>
+        <div style="font-size:12px;color:#fcd34d;font-weight:700;">${esc(it.ids.join(', '))} · ${esc(KIND[it.kind] || '')}${origin}</div>
+        <div style="font-size:16px;line-height:1.35;font-weight:600;color:#f4f4f5;">${esc(it.question)}</div>
         <div>${chip(it.answer)}</div>
       </div>
       ${za || przeciw ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">${za}${przeciw}</div>` : `<div style="${S.muted}">Brak cytatu z tekstu.</div>`}
-      <div style="${S.muted}">Wzorzec: ${esc(it.statement)} <span style="color:#a5a7ff">${esc(it.source)}</span></div>
+      <div style="${S.muted}">Wzorzec: ${esc(it.statement)} <span style="color:#fcd34d">${esc(it.source)}</span></div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="v3-kq-prev" ${prev ? '' : 'disabled'} style="${S.btn}${prev ? '' : 'opacity:0.4;cursor:default;'}">← ${esc(prev || '')}</button>
-        <button type="button" class="v3-kq-next" ${next ? '' : 'disabled'} style="${S.btn}background:#5b5ee8;border-color:#5b5ee8;${next ? '' : 'opacity:0.4;cursor:default;'}">${esc(next || '')} →</button>
+        <button type="button" class="v3-kq-next" ${next ? '' : 'disabled'} style="${S.btn}background:#a16207;border-color:#a16207;${next ? '' : 'opacity:0.4;cursor:default;'}">${esc(next || '')} →</button>
       </div>`;
   }
 
   function gridHtml(grid) {
     const rows = grid.map(r => `<div style="display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;">
-        <div style="font-size:12px;color:#c3cad8;">${esc(r.name)}</div>
+        <div style="font-size:12px;color:#d4d4d8;">${esc(r.name)}</div>
         <div style="display:flex;gap:3px;flex-wrap:wrap;">${r.cells.map(c => `<button type="button" class="v3-cell" data-id="${esc(c.id)}" data-answer="${c.odp}" aria-label="${esc(c.id)}: ${esc(ANSWER_STYLE[c.odp].label)}" style="width:20px;height:20px;padding:0;border:none;border-radius:4px;cursor:pointer;background:${ANSWER_STYLE[c.odp].cell};"></button>`).join('')}</div>
-        <div style="font-size:11px;color:#8e9ab3;text-align:right;">${r.answered} / ${r.cells.length}</div>
+        <div style="font-size:11px;color:#a1a1aa;text-align:right;">${r.answered} / ${r.cells.length}</div>
       </div>`).join('');
     return `<div style="display:flex;flex-direction:column;gap:6px;">${rows}</div>`;
   }
@@ -433,12 +433,12 @@
     const origin = RULE_ORIGIN[s.id] ? ` <span class="v3-rule-origin" style="${S.chip}background:#2a2350;color:#d8b4fe;font-size:11px;">${esc(RULE_ORIGIN[s.id])}</span>` : '';
     const vetoes = CIVS.filter(c => s.veto && s.veto[c]).map(c => CIV_PL[c]);
     return `<div class="v3-cell-detail-body" data-id="${esc(s.id)}" style="display:flex;flex-direction:column;gap:6px;">
-      <div style="font-size:14px;line-height:1.4;color:#e6e9f2;"><b style="color:#7dd3fc">${esc(s.id)}</b> ${esc(s.stwierdzenie)}${origin}</div>
+      <div style="font-size:14px;line-height:1.4;color:#f4f4f5;"><b style="color:#fcd34d">${esc(s.id)}</b> ${esc(s.stwierdzenie)}${origin}</div>
       <div>${chip(a.odp)}</div>
       ${a.cytat ? `<div style="${S.quote}">za: ${quoteHtml(a.cytat, a.strona)}</div>` : `<div style="${S.muted}">Tekst o tym milczy (brak cytatu).</div>`}
       ${a.cytat_przeciw ? `<div style="${S.quote}">przeciw: ${quoteHtml(a.cytat_przeciw, a.strona_przeciw)}</div>` : ''}
       ${vetoes.length ? `<div style="${S.muted}">Weto dla: ${esc(vetoes.join(', '))}</div>` : ''}
-      <div style="font-size:11px;color:#a5a7ff;">${esc(s.zrodlo || '')}</div>
+      <div style="font-size:11px;color:#fcd34d;">${esc(s.zrodlo || '')}</div>
     </div>`;
   }
 
@@ -451,7 +451,7 @@
   }
 
   function infoButton() {
-    return `<button type="button" class="v3-diagram-btn" aria-label="Diagram przepływu (UML): jak powstaje werdykt" title="Diagram przepływu (UML)" style="width:24px;height:24px;border-radius:50%;border:1px solid #3a4670;background:transparent;color:#c3cad8;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">i</button>`;
+    return `<button type="button" class="v3-diagram-btn" aria-label="Diagram przepływu (UML): jak powstaje werdykt" title="Diagram przepływu (UML)" style="width:24px;height:24px;border-radius:50%;border:1px solid #3f3f46;background:transparent;color:#d4d4d8;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">i</button>`;
   }
 
   function diagramModalHtml(opts) {
@@ -491,7 +491,7 @@
     const dataStatus = STATUSES.has(res.status) ? res.status : 'undetermined';
 
     container.innerHTML = `
-      <div data-v3-result data-key="${dataKey}" data-status="${dataStatus}" style="font-family:Inter,system-ui,sans-serif;color:#e6e9f2;display:flex;flex-direction:column;gap:14px;">
+      <div data-v3-result data-key="${dataKey}" data-status="${dataStatus}" style="font-family:Inter,system-ui,sans-serif;color:#f4f4f5;display:flex;flex-direction:column;gap:14px;">
         <div class="v3-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start;">
           <section class="v3-section" data-section="1B" aria-label="Werdykt i weta" style="${S.panel}">
             <div style="${S.h}">1 · Werdykt i weta ${infoButton()}</div>
@@ -516,11 +516,11 @@
         <section class="v3-section" data-section="5B" aria-label="Odpowiedzi na 131 stwierdzeń" style="${S.panel}">
           <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;">
             <div style="${S.h}">5 · Odpowiedzi na ${stmts.length || 131} stwierdzeń Macierzy</div>
-            <div style="display:flex;gap:12px;font-size:11px;"><span style="color:#86efac">■ T</span><span style="color:#fcd34d">■ P</span><span style="color:#fca5a5">■ F</span><span style="color:#9aa6bf">■ ? brak danych</span></div>
+            <div style="display:flex;gap:12px;font-size:11px;"><span style="color:#86efac">■ T</span><span style="color:#fcd34d">■ P</span><span style="color:#fca5a5">■ F</span><span style="color:#a1a1aa">■ ? brak danych</span></div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;">
             ${gridHtml(grid)}
-            <div class="v3-cell-detail" aria-live="polite" style="background:#0f1629;border:1px solid #3a4670;border-radius:10px;padding:12px;">${cellDetailHtml(null)}</div>
+            <div class="v3-cell-detail" aria-live="polite" style="background:#0b0b0c;border:1px solid #3f3f46;border-radius:10px;padding:12px;">${cellDetailHtml(null)}</div>
           </div>
         </section>
       </div>`;
@@ -547,7 +547,7 @@
     container.querySelectorAll('.v3-cell').forEach(btn => {
       btn.addEventListener('click', () => {
         container.querySelectorAll('.v3-cell').forEach(b => { b.style.outline = 'none'; b.setAttribute('aria-pressed', 'false'); });
-        btn.style.outline = '2px solid #e6e9f2';
+        btn.style.outline = '2px solid #f4f4f5';
         btn.setAttribute('aria-pressed', 'true');
         const id = btn.dataset.id;
         detail.innerHTML = cellDetailHtml(byId[id], answerOf(ans, id));

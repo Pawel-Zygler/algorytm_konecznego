@@ -144,7 +144,7 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.3);
     }
     .fab-badge[hidden] { display: none; }
-    .fab-badge[data-badge="running"] { background: #2563eb; }
+    .fab-badge[data-badge="running"] { background: #fbbf24; color: #111; }
     .fab-badge[data-badge="done"] { background: #059669; }
     .fab-badge[data-badge="stopped"] { background: #52525b; }
     .fab-badge[data-badge="error"] { background: #dc2626; }
@@ -171,8 +171,8 @@
     .fab-action[hidden] { display: none; }
     .fab-action[data-action="stop"] { background: #dc2626; }
     .fab-action[data-action="stop"]:hover { background: #b91c1c; }
-    .fab-action[data-action="restart"] { background: #1d4ed8; }
-    .fab-action[data-action="restart"]:hover { background: #1e40af; }
+    .fab-action[data-action="restart"] { background: #fbbf24; color: #111; }
+    .fab-action[data-action="restart"]:hover { background: #fcd34d; }
     .fab-action .fab-action-note { font-size: 10.5px; font-weight: 600; opacity: .9; }
     .fab-action:focus-visible, .kz-btn:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
 
@@ -189,40 +189,81 @@
       font-size: 12.5px;
       line-height: 1.4;
     }
-    .kz-bar-running { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
-    .kz-bar-done { background: #ecfdf5; border: 1px solid #a7f3d0; color: #064e3b; }
+    .kz-bar-running, .kz-bar-done { background: #151517; border: 1px solid #2a2a2e; color: #d4d4d8; }
     .kz-btn {
       border: none;
       border-radius: 8px;
       padding: 8px 14px;
+      min-height: 36px;
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
-      color: #fff;
+      color: #111;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      font-family: inherit;
     }
-    .kz-btn small { font-size: 10.5px; font-weight: 600; opacity: .9; }
-    .kz-btn-stop { background: #dc2626; }
-    .kz-btn-stop:hover { background: #b91c1c; }
-    .kz-btn-run { background: #1d4ed8; }
-    .kz-btn-run:hover { background: #1e40af; }
-    .kz-btn-quiet { background: #fff; color: #1e293b; border: 1.5px solid #cbd5e1; }
-    .kz-btn-quiet:hover { background: #f1f5f9; }
+    .kz-btn small { font-size: 10.5px; font-weight: 600; opacity: .8; }
+    .kz-btn-stop { background: transparent; border: 1px solid #f87171; color: #fca5a5; border-radius: 999px; padding: 8px 16px; }
+    .kz-btn-stop:hover { background: rgba(248,113,113,.12); }
+    .kz-btn-stop i { width: 9px; height: 9px; background: #f87171; border-radius: 2px; display: inline-block; }
+    .kz-btn-run { background: #fbbf24; color: #111; }
+    .kz-btn-run:hover { background: #fcd34d; }
+    .kz-btn-quiet { background: transparent; color: #f4f4f5; border: 1px solid #3f3f46; }
+    .kz-btn-quiet:hover { background: #1d1d20; }
     .kz-state-card {
       margin: 15px;
       padding: 18px;
       border-radius: 12px;
-      background: #f4f4f5;
-      border: 1px solid #d4d4d8;
-      color: #27272a;
+      background: #151517;
+      border: 1px solid #2a2a2e;
+      color: #d4d4d8;
       font-size: 13px;
       line-height: 1.5;
     }
-    .kz-state-card h3 { margin: 0 0 8px; font-size: 15px; color: #18181b; }
+    .kz-state-card h3 { margin: 0 0 8px; font-size: 15px; color: #fff; }
     .kz-state-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+    /* ── Analiza w toku: postęp 7 zapytań (po jednym na wyznacznik) ── */
+    .kz-run { display: grid; grid-template-columns: 340px minmax(0, 1fr); border: 1px solid #2a2a2e; border-radius: 12px; overflow: hidden; background: #0b0b0c; }
+    .kz-run-left { padding: 26px 26px 22px; border-right: 1px solid #2a2a2e; display: flex; flex-direction: column; gap: 18px; }
+    .kz-run-who { display: flex; align-items: center; gap: 14px; }
+    .kz-run-who img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; filter: grayscale(100%) contrast(120%) brightness(.9); display: block; }
+    .kz-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #fbbf24; }
+    .kz-lab { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #a1a1aa; }
+    .kz-run-timer { display: block; font: 500 26px ui-monospace, SFMono-Regular, Menlo, monospace; color: #f4f4f5; margin-top: 3px; }
+    .kz-serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+    .kz-run-said { font-size: 25px; line-height: 1.2; color: #fff; min-height: 60px; }
+    .kz-run-sub { font-size: 12.5px; color: #a1a1aa; margin-top: 8px; }
+    .kz-prog-txt { display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa; margin-bottom: 8px; }
+    .kz-prog { height: 3px; background: #2a2a2e; border-radius: 2px; overflow: hidden; }
+    .kz-prog i { display: block; height: 100%; width: 0; background: #fbbf24; transition: width .3s ease; }
+    .kz-run-stop { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0; }
+    .kz-run-stop span { font-size: 12px; line-height: 1.4; color: #a1a1aa; flex: 1; }
+    .kz-run-right { padding: 18px 22px; display: flex; flex-direction: column; gap: 2px; }
+    .kz-run-right .kz-lab { padding-bottom: 10px; }
+    .kz-task { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: #f4f4f5; }
+    .kz-task small { margin-left: auto; font-size: 12px; color: #a1a1aa; }
+    .kz-task .ic { width: 18px; height: 18px; flex-shrink: 0; display: grid; place-items: center; }
+    .kz-task[data-state="wait"] { color: #a1a1aa; }
+    .kz-task[data-state="wait"] .ic::before { content: ""; width: 12px; height: 12px; border: 2px solid #52525b; border-radius: 50%; box-sizing: border-box; }
+    .kz-task[data-state="run"] { background: #1d1d20; font-weight: 600; }
+    .kz-task[data-state="run"] .ic::before { content: ""; width: 14px; height: 14px; border: 2.5px solid #3f3a2a; border-top-color: #fbbf24; border-radius: 50%; box-sizing: border-box; animation: spin-slow .9s linear infinite; }
+    .kz-task[data-state="done"] .ic::before { content: "✓"; color: #a3e635; font-weight: 800; font-size: 15px; }
+    .kz-task[data-state="error"] { color: #fca5a5; }
+    .kz-task[data-state="error"] .ic::before { content: "!"; color: #f87171; font-weight: 900; font-size: 15px; }
+    .kz-run-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-top: 1px solid #2a2a2e; background: #101012; }
+    .kz-run-foot .kz-serif { font-size: 16px; font-style: italic; color: #d4d4d8; }
+    @media (max-width: 860px) {
+      .kz-run { grid-template-columns: minmax(0, 1fr); }
+      .kz-run-left { border-right: none; border-bottom: 1px solid #2a2a2e; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .kz-task[data-state="run"] .ic::before, .fab.spinning img { animation: none; }
+      .kz-prog i { transition: none; }
+    }
 
     /* ── Panel ── */
     .panel {
@@ -232,10 +273,11 @@
       width: 897px;
       max-width: calc(100vw - 48px);
       max-height: calc(100vh - 104px);
-      background: #ffffff;
-      border: 1px solid #e4e4e7;
+      background: #0b0b0c;
+      color: #f4f4f5;
+      border: 1px solid #2a2a2e;
       border-radius: 16px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35), 0 4px 12px rgba(0,0,0,0.2);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -275,10 +317,9 @@
     }
     .panel.fullscreen .header {
       border-radius: 0 !important;
-      padding: 14px 36px !important;
-      background: #fafafa;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      border-bottom: 1px solid #e4e4e7;
+      padding: 12px 36px !important;
+      background: #0b0b0c;
+      border-bottom: 1px solid #2a2a2e;
     }
     .panel.fullscreen .content {
       padding: 24px 36px 48px 36px !important;
@@ -297,51 +338,50 @@
     }
     /* ── Header ── */
     .header {
-      padding: 14px 18px;
-      border-bottom: 1px solid #f4f4f5;
+      padding: 10px 12px 10px 18px;
+      border-bottom: 1px solid #2a2a2e;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #fafafa;
+      gap: 12px;
+      background: #0b0b0c;
       border-radius: 16px 16px 0 0;
     }
-    .header-left { display:flex;align-items:center;gap:10px; }
-    .logo-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
+    .header-left { display:flex;align-items:center;gap:10px;min-width:0; }
+    .logo-badge { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+    .logo-badge img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(100%); }
+    .header-title { font-size: 14px; font-weight: 600; color: #f4f4f5; letter-spacing: -0.01em; }
+    .header-subtitle { font-size: 11px; color: #a1a1aa; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hd-meta { font-size: 12px; color: #a1a1aa; }
+    .hd-timer { display: none; align-items: center; font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #a1a1aa; }
+    .hd-timer[data-state="running"] { color: #fbbf24; }
+    .hd-timer[data-state="stopped"] { color: #fca5a5; }
+    .hd-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .hd-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 10px;
+      border: 1px solid transparent; border-radius: 8px;
+      background: transparent; color: #d4d4d8;
+      font: 600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif;
+      cursor: pointer; white-space: nowrap;
     }
-    .logo-badge img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .header-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #18181b;
-      letter-spacing: -0.01em;
-    }
-    .header-subtitle {
-      font-size: 11px;
-      color: #71717a;
-      margin-top: 1px;
-    }
+    .hd-btn:hover { background: #1d1d20; color: #fff; }
+    .hd-btn:focus-visible, .close-btn:focus-visible, .download-btn:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+    .hd-save { background: #fbbf24; color: #111; }
+    .hd-save:hover { background: #fcd34d; color: #111; }
+    .hd-save:disabled { background: transparent; color: #52525b; border-color: #2a2a2e; cursor: default; }
     .close-btn {
-      width: 28px; height: 28px;
-      border-radius: 6px;
+      width: 34px; height: 34px;
+      border-radius: 8px;
       background: transparent;
       border: none;
       cursor: pointer;
-      color: #71717a;
+      color: #a1a1aa;
       display: flex;align-items:center;justify-content:center;
       transition: background .15s, color .15s;
     }
-    .close-btn:hover { background:#f4f4f5; color:#18181b; }
-    .close-btn svg { width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round; }
+    .close-btn:hover { background:#1d1d20; color:#fff; }
+    .close-btn svg { width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round; }
 
     /* ── Scrollable Content ── */
     .content {
@@ -355,7 +395,7 @@
     }
     .content::-webkit-scrollbar { width: 4px; }
     .content::-webkit-scrollbar-track { background: transparent; }
-    .content::-webkit-scrollbar-thumb { background: #e4e4e7; border-radius: 2px; }
+    .content::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 2px; }
 
     .fab.spinning img {
       animation: fab-rotate 2s linear infinite;
@@ -365,87 +405,28 @@
       to { transform: rotate(360deg); }
     }
 
-    /* ── Aura portretu profesora w czasie analizy ── */
-    @keyframes pulse-aura {
-      0% { transform: scale(0.98); opacity: 0.7; filter: drop-shadow(0 0 16px rgba(34,197,94,0.6)); }
-      100% { transform: scale(1.14); opacity: 1; filter: drop-shadow(0 0 32px rgba(163,230,53,0.9)); }
-    }
     @keyframes spin-slow {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
-    .loader-aura {
-      background: radial-gradient(circle, rgba(34, 197, 94, 0.85) 0%, rgba(163, 230, 53, 0.5) 48%, transparent 72%);
-      box-shadow: 0 0 32px rgba(34, 197, 94, 0.7), 0 0 12px rgba(163, 230, 53, 0.8);
-      animation: pulse-aura 1.4s infinite alternate ease-in-out;
-    }
-    .loader-ring {
-      border: 2px dashed rgba(34, 197, 94, 0.85);
-      animation: spin-slow 8s linear infinite;
-    }
-
-    /* ── Ładowanie ── */
-    .loader {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 0;
-      gap: 14px;
-    }
 
     .download-btn {
-      background: rgba(16, 185, 129, 0.15);
-      color: #10b981;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 5px 11px;
-      border-radius: 6px;
-      font-size: 11.5px;
+      background: transparent;
+      color: #fbbf24;
+      border: 1px solid #fbbf24;
+      padding: 8px 18px;
+      min-height: 36px;
+      border-radius: 8px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      transition: all 0.2s ease;
+      gap: 6px;
       font-family: inherit;
     }
-    .download-btn:hover {
-      background: rgba(16, 185, 129, 0.28);
-      border-color: #10b981;
-      color: #34d399;
-    }
-    .save-results-btn:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-    .save-results-btn:active {
-      transform: translateY(0);
-    }
-    .fullscreen-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-      color: #ffffff;
-      border: none;
-      padding: 4px 11px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(99,102,241,0.35);
-      transition: all 0.2s ease;
-      user-select: none;
-    }
-    .fullscreen-btn:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-      box-shadow: 0 3px 9px rgba(99,102,241,0.45);
-    }
-    .fullscreen-btn:active {
-      transform: translateY(0);
-    }
-
+    .download-btn:hover { background: rgba(251,191,36,.1); }
+    .koneczny-dashboard { margin: 0; padding: 18px 20px; background: #151517; border: 1px solid #2a2a2e; border-radius: 12px; }
   `;
 
   let lastAnalysisResultData = null;
@@ -472,30 +453,30 @@
           <div class="logo-badge">
             <img src="${konecznyImg}" alt="Feliks Koneczny">
           </div>
-          <div>
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div style="min-width: 0;">
+            <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
               <div class="header-title">Analiza Algorytmem Konecznego</div>
-              <span style="font-size: 11px; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 4px; font-weight: 600;">v${chrome.runtime?.getManifest?.()?.version || '3.0.0'}</span>
-              <span id="koneczny-header-timer" style="display: none; align-items: center; gap: 4px; font-size: 11px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: 0.01em;" title="Czas ładowania dashboardu">⏱️ 0.0s</span>
-              <button class="save-results-btn" id="koneczny-download-header" title="Zapisz pełny raport z wynikami analizy w formacie JSON" style="display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; border: none; padding: 4px 11px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(16,185,129,0.35); transition: all 0.2s ease;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                Zapisz wyniki
-              </button>
-              <button class="fullscreen-btn" id="koneczny-fullscreen-header" title="Przełącz tryb pełnoekranowy (Fullscreen)">
-                <svg id="fullscreen-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-                <span id="fullscreen-text">Pełny ekran</span>
-              </button>
-              <button class="lang-toggle-btn" id="koneczny-lang-header" title="Switch language to English (UK) / Przełącz na wersję angielską" style="display: inline-flex; align-items: center; gap: 5px; background: #ffffff; color: #1e293b; border: 1.5px solid #cbd5e1; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 800; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); transition: all 0.2s ease;">
-                <span id="lang-btn-flag" style="font-size: 14px; line-height: 1;">🇬🇧</span>
-                <span id="lang-btn-text">EN</span>
-              </button>
+              <span class="hd-meta">v${chrome.runtime?.getManifest?.()?.version || '3.0.0'}</span>
+              <span id="koneczny-header-timer" class="hd-timer" title="Czas analizy">0.0 s</span>
             </div>
-            <div class="header-subtitle" style="font-size: 10px; color: #71717a; margin-top: 2px; line-height: 1.25;" title="Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949)">Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949)</div>
+            <div class="header-subtitle" title="Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949)">Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949)</div>
           </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <button class="close-btn" id="koneczny-close" title="Zamknij panel">
-            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <div class="hd-actions">
+          <button class="hd-btn hd-save save-results-btn" id="koneczny-download-header" type="button" title="Zapisz pełny raport z wynikami analizy w formacie JSON" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+            Zapisz wyniki
+          </button>
+          <button class="hd-btn fullscreen-btn" id="koneczny-fullscreen-header" type="button" title="Przełącz tryb pełnoekranowy (Fullscreen)">
+            <svg id="fullscreen-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span id="fullscreen-text">Pełny ekran</span>
+          </button>
+          <button class="hd-btn lang-toggle-btn" id="koneczny-lang-header" type="button" title="Switch language to English (UK) / Przełącz na wersję angielską">
+            <span id="lang-btn-flag" style="font-size: 14px; line-height: 1;">🇬🇧</span>
+            <span id="lang-btn-text">EN</span>
+          </button>
+          <button class="close-btn" id="koneczny-close" type="button" title="Zamknij panel" aria-label="Zamknij panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
       </div>
@@ -609,6 +590,15 @@
   }
 
   let analysisTimerInterval = null;
+  /** Czas w sekundach do nagłówka i panelu analizy: „21,1 s” po polsku, „21.1 s” po angielsku. */
+  function fmtSec(sec) {
+    const v = (Number(sec) || 0).toFixed(1);
+    return `${currentLanguage === 'en' ? v : v.replace('.', ',')} s`;
+  }
+  /** Przycisk „Zapisz wyniki” działa tylko, gdy jest co zapisać. */
+  function refreshSaveBtn() {
+    if (downloadBtn) downloadBtn.disabled = isAnalysisRunning || !lastAnalysisResultData;
+  }
   let analysisStartTime = null;
 
   function startHeaderTimer() {
@@ -620,20 +610,18 @@
     analysisStartTime = performance.now();
     if (timerEl) {
       timerEl.style.display = 'inline-flex';
-      timerEl.style.background = '#eff6ff';
-      timerEl.style.borderColor = '#bfdbfe';
-      timerEl.style.color = '#1d4ed8';
+      timerEl.dataset.state = 'running';
       timerEl.title = 'Trwa ładowanie i analiza tekstu...';
-      timerEl.textContent = '⏱️ 0.0s';
+      timerEl.textContent = fmtSec(0);
     }
 
     analysisTimerInterval = setInterval(() => {
       if (!analysisStartTime) return;
-      const elapsed = ((performance.now() - analysisStartTime) / 1000).toFixed(1);
+      const elapsed = (performance.now() - analysisStartTime) / 1000;
       const el = shadow.getElementById('koneczny-header-timer');
-      if (el) {
-        el.textContent = `⏱️ ${elapsed}s`;
-      }
+      if (el) el.textContent = fmtSec(elapsed);
+      const big = content && content.querySelector('#kz-run-timer');
+      if (big) big.textContent = fmtSec(elapsed);
     }, 100);
   }
 
@@ -645,21 +633,10 @@
     const timerEl = shadow.getElementById('koneczny-header-timer');
     if (!timerEl || !analysisStartTime) return null;
     const elapsed = ((performance.now() - analysisStartTime) / 1000).toFixed(1);
-    if (success) {
-      timerEl.style.display = 'inline-flex';
-      timerEl.style.background = '#ecfdf5';
-      timerEl.style.borderColor = '#a7f3d0';
-      timerEl.style.color = '#047857';
-      timerEl.title = `Czas załadowania i analizy: ${elapsed}s`;
-      timerEl.textContent = `⏱️ ${elapsed}s`;
-    } else {
-      timerEl.style.display = 'inline-flex';
-      timerEl.style.background = '#fef2f2';
-      timerEl.style.borderColor = '#fecaca';
-      timerEl.style.color = '#b91c1c';
-      timerEl.title = `Analiza przerwana po: ${elapsed}s`;
-      timerEl.textContent = `⏱️ ${elapsed}s`;
-    }
+    timerEl.style.display = 'inline-flex';
+    timerEl.dataset.state = success ? 'done' : 'stopped';
+    timerEl.title = success ? `Czas załadowania i analizy: ${elapsed}s` : `Analiza przerwana po: ${elapsed}s`;
+    timerEl.textContent = fmtSec(parseFloat(elapsed));
     return parseFloat(elapsed);
   }
 
@@ -779,6 +756,7 @@
     analysisState = next;
     isAnalysisRunning = next === S.RUNNING;
     refreshFabUi();
+    refreshSaveBtn();
   }
 
   function closePanel() {
@@ -843,7 +821,7 @@
         <div>${t(
           `Zatrzymano po ${secs} s. Połączenie z Gemini zostało zerwane i żadne kolejne zapytanie nie zostało wysłane.`,
           `Stopped after ${secs} s. The Gemini connection was cut and no further request was sent.`)}</div>
-        <div style="margin-top: 6px; font-size: 11.5px; color: #52525b;">${t(
+        <div style="margin-top: 6px; font-size: 12px; color: #a1a1aa;">${t(
           'Zapytania wysłane przed Stop Gemini mogło już policzyć; po Stop nie idzie żadne nowe.',
           'Requests sent before Stop may already be billed by Gemini; nothing new is sent after Stop.')}</div>
         <div class="kz-state-actions">
@@ -1081,6 +1059,43 @@
   }
 
   // ── Analysis ──────────────────────────────────────────
+  /** 7 zapytań v3 (po jednym na wyznacznik), w tej samej kolejności co LlmV3.buildTasks w service workerze. */
+  function runTaskGroups() {
+    const list = (globalThis.STWIERDZENIA_V3 && globalThis.STWIERDZENIA_V3.stwierdzenia) || [];
+    const out = [];
+    for (const st of list) {
+      if (!st || !st.wyznacznik || !st.id) continue;
+      let g = out.find((x) => x.name === st.wyznacznik);
+      if (!g) out.push((g = { name: st.wyznacznik, task: `v3:${String(st.id).split('-')[0]}`, count: 0 }));
+      g.count += 1;
+    }
+    return out;
+  }
+
+  /** Postęp z service workera: wiersz zapytania (czeka / w toku / gotowe / błąd), pasek i liczniki. */
+  function updateRunProgress(task, state) {
+    if (!content) return;
+    const rows = Array.from(content.querySelectorAll('.kz-task'));
+    const row = rows.find((r) => r.dataset.task === task);
+    if (!row) return; // np. dopytanie o SD-02: nie ma własnego wiersza
+    row.dataset.state = state === 'start' ? 'run' : state;
+    const done = rows.filter((r) => r.dataset.state === 'done');
+    const countOf = (r) => parseInt((r.querySelector('small') || {}).textContent, 10) || 0;
+    const doneQ = done.reduce((n, r) => n + countOf(r), 0);
+    const totalQ = rows.reduce((n, r) => n + countOf(r), 0) || 1;
+    const g = content.querySelector('#kz-prog-groups');
+    if (g) g.textContent = t(`${done.length} z ${rows.length} wyznaczników`, `${done.length} of ${rows.length} determinants`);
+    const q = content.querySelector('#kz-prog-q');
+    if (q) q.textContent = `${doneQ} / ${totalQ} ${t('pytań', 'questions')}`;
+    const bar = content.querySelector('#kz-prog-bar');
+    if (bar) bar.style.width = `${Math.round((doneQ / totalQ) * 100)}%`;
+    const pb = content.querySelector('.kz-prog');
+    if (pb) pb.setAttribute('aria-valuenow', String(doneQ));
+    const running = rows.filter((r) => r.dataset.state === 'run').map((r) => r.querySelector('span:not(.ic)').textContent);
+    const sub = content.querySelector('#kz-run-sub');
+    if (sub && running.length) sub.textContent = `${t('Teraz', 'Now')}: ${running.join(', ')}`;
+  }
+
   async function runAnalysis() {
     // Nigdy dwie analizy naraz: drugie kliknięcie w trakcie nie wydaje drugi raz tokenów
     if (!Session.transition(analysisState, 'start')) {
@@ -1101,56 +1116,41 @@
     if (trigger) trigger.classList.add('spinning');
     startHeaderTimer();
 
+    const runGroups = runTaskGroups();
+    const totalQ = runGroups.reduce((n, g) => n + g.count, 0) || 131;
     content.innerHTML = `
-      <div class="loader" style="padding: 30px 15px; text-align: center;">
-        <div style="display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 897px; margin: 0 auto;">
-          <!-- Bubble Left: Historiosophical statements (Wymiar zunifikowany: flex-1, h-32) -->
-          <div style="flex: 1; min-width: 190px; height: 110px; background: #252e42; color: #ffffff; padding: 12px 14px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); border: 1px solid rgba(139, 92, 246, 0.4); display: flex; flex-direction: column; justify-content: space-between; text-align: right;">
-            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #818cf8;">
-              <span>📜</span>
-              <span>PROFESOR BADA TEKST</span>
-            </div>
-            <div id="loader-label-text" style="font-size: 12px; font-weight: 700; color: #f1f5f9; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">Profesor bada strukturę cywilizacyjną...</div>
-            <div style="font-size: 10px; color: #94a3b8; font-weight: 500;">
-              Ewaluacja relacji rodzina vs państwo
+      <div class="loader kz-run" data-run-view>
+        <div class="kz-run-left">
+          <div class="kz-run-who">
+            <img src="${konecznyImg}" alt="${t('Profesor Feliks Koneczny', 'Professor Feliks Koneczny')}">
+            <div>
+              <span class="kz-eyebrow">${t('Profesor bada tekst', 'The professor reads the text')}</span>
+              <span class="kz-run-timer" id="kz-run-timer">${fmtSec(0)}</span>
             </div>
           </div>
-
-          <!-- Centralny Portret Profesora z Aurą (Wymiar zunifikowany: 116px x 116px) -->
-          <div style="position: relative; z-index: 10; flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 116px; height: 116px; margin: 0 6px;">
-            <!-- 1. Tło aury -->
-            <div class="loader-aura" style="position: absolute; inset: 0; border-radius: 50%;"></div>
-
-            <!-- 2. Zewnętrzne pierścienie dynamiczne z przerywanymi liniami -->
-            <div class="loader-ring" style="position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;"></div>
-
-            <!-- 3. Główny portret -->
-            <div style="position: relative; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; border: 2.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 16px 32px rgba(0,0,0,0.6); background: #0f172a; z-index: 10;">
-              <img src="${konecznyImg}" alt="Profesor Feliks Koneczny" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(125%); display: block;">
-            </div>
-
-
+          <div>
+            <div id="loader-label-text" class="kz-serif kz-run-said" aria-live="off">${t('Profesor bada strukturę cywilizacyjną…', 'The professor studies the civilizational structure…')}</div>
+            <div class="kz-run-sub" id="kz-run-sub">${t('Zapytania do Gemini, po jednym na wyznacznik', 'Gemini requests, one per determinant')}</div>
           </div>
-
-          <!-- Prawy Moduł: HASŁO / GADŻET (Wymiar zunifikowany: flex-1, h-32) -->
-          <div style="flex: 1; min-width: 190px; height: 110px; background: #252e42; color: #ffffff; padding: 12px 14px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); border: 1px solid rgba(16, 185, 129, 0.4); display: flex; flex-direction: column; justify-content: space-between; text-align: left;">
-            <div style="display: flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fbbf24;">
-              <span id="loader-gadget-icon">☕</span>
-              <span id="loader-gadget-header">HASŁO NA KUBEK</span>
-            </div>
-            <div id="loader-gadget-text" style="font-size: 12px; font-weight: 700; color: #f1f5f9; line-height: 1.35; font-style: italic; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">"Etyka przed ustawą — kawę piję z prawa prywatnego."</div>
-            <div style="font-size: 10px; color: #94a3b8; font-weight: 500;">
-              Klucz do tożsamości cywilizacyjnej
-            </div>
+          <div>
+            <div class="kz-prog-txt"><span id="kz-prog-groups">${t(`0 z ${runGroups.length || 7} wyznaczników`, `0 of ${runGroups.length || 7} determinants`)}</span><span id="kz-prog-q">0 / ${totalQ} ${t('pytań', 'questions')}</span></div>
+            <div class="kz-prog" role="progressbar" aria-label="${t('Postęp analizy', 'Analysis progress')}" aria-valuemin="0" aria-valuemax="${totalQ}" aria-valuenow="0"><i id="kz-prog-bar"></i></div>
           </div>
+          <div class="kz-run-stop" data-run-bar>
+            <span>${t('Zapytania do Gemini zużywają tokeny. Stop zrywa połączenie i nie wysyła kolejnych.', 'Gemini requests use tokens. Stop cuts the connection and sends no more.')}</span>
+            <button class="kz-btn kz-btn-stop" id="koneczny-stop-btn" type="button"><i aria-hidden="true"></i>${t('Stop', 'Stop')}</button>
+          </div>
+        </div>
+        <div class="kz-run-right">
+          <span class="kz-lab">${t('Zapytania do Gemini', 'Gemini requests')}</span>
+          ${runGroups.map((g) => `<div class="kz-task" data-task="${escapeHtml(g.task)}" data-state="wait"><span class="ic" aria-hidden="true"></span><span>${escapeHtml(g.name)}</span><small>${g.count} ${t('pytań', 'questions')}</small></div>`).join('')}
+        </div>
+        <div class="kz-run-foot">
+          <span class="kz-lab" id="loader-gadget-header">${t('Hasło na kubek', 'Mug slogan')}</span>
+          <span class="kz-serif" id="loader-gadget-text">„Etyka przed ustawą — kawę piję z prawa prywatnego.”</span>
         </div>
       </div>
     `;
-    content.insertAdjacentHTML('afterbegin', `
-      <div class="kz-bar kz-bar-running" data-run-bar>
-        <span>${t('Analiza w toku: trwają zapytania do Gemini (zużywają tokeny). Stop zrywa połączenie i nie wysyła kolejnych.', 'Analysis running: Gemini requests in progress (using tokens). Stop cuts the connection and sends no more.')}</span>
-        <button class="kz-btn kz-btn-stop" id="koneczny-stop-btn" type="button">■ ${t('Stop', 'Stop')}</button>
-      </div>`);
     const panelStopBtn = content.querySelector('#koneczny-stop-btn');
     if (panelStopBtn) panelStopBtn.addEventListener('click', stopAnalysis);
 
@@ -1428,13 +1428,11 @@
 
       if (gadgetHeader && gadgetText) {
         if (gadgetCycle === 0) {
-          gadgetHeader.textContent = "☕ HASŁO NA KUBEK";
-          gadgetHeader.style.color = "#34d399";
+          gadgetHeader.textContent = t('Hasło na kubek', 'Mug slogan');
           gadgetText.textContent = mugSlogans[mIdx % mugSlogans.length];
           mIdx++;
         } else {
-          gadgetHeader.textContent = "👕 HASŁO NA KOSZULKĘ";
-          gadgetHeader.style.color = "#60a5fa";
+          gadgetHeader.textContent = t('Hasło na koszulkę', 'T-shirt slogan');
           gadgetText.textContent = tshirtSlogans[tIdx % tshirtSlogans.length];
           tIdx++;
         }
@@ -1479,6 +1477,10 @@
           if (msg.type === 'LOG') {
             const fn = msg.level === 'error' ? console.error : msg.level === 'warn' ? console.warn : console.log;
             fn(`[Koneczny SW] ${msg.message}`);
+            return;
+          }
+          if (msg.type === 'PROGRESS') {
+            if (!run.stopped) updateRunProgress(msg.task, msg.state);
             return;
           }
           if (msg.type === 'RESULT') {
@@ -1549,17 +1551,13 @@
       const isQuotaError = errText.includes('429') || errText.includes('Quota') || errText.includes('RESOURCE_EXHAUSTED') || errText.includes('limit');
 
       content.innerHTML = `
-        <div data-state-view="error" style="padding: 16px; background: #fef2f2; border: 1px solid #ef4444; border-radius: 10px; margin: 15px; text-align: left; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);">
-          <div style="font-weight: 700; color: #b91c1c; font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
-            ${isQuotaError ? 'Przekroczono limit API Gemini (Quota 429)' : 'Błąd analizy danych'}
+        <div data-state-view="error" class="kz-state-card" style="border-color: #7f1d1d;">
+          <h3 style="color: #fca5a5;">${isQuotaError ? 'Przekroczono limit API Gemini (Quota 429)' : 'Błąd analizy danych'}</h3>
+          <div style="font-size: 13px; color: #fecaca; line-height: 1.5; margin-bottom: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow-y: auto; background: #0b0b0c; border: 1px solid #3f1d1d; padding: 8px 10px; border-radius: 6px;">${escapeHtml(errText)}</div>
+          <div style="font-size: 12.5px; color: #d4d4d8; line-height: 1.45;">
+            <strong style="color: #fff;">Powód braku danych:</strong> ${isQuotaError ? 'Klucz Gemini API osiągnął darmowy limit zapytań (RPM/RPD). Poczekaj około 30–60 sekund na odnowienie puli i spróbuj ponownie.' : 'Sprawdź klucz Gemini API w ustawieniach wtyczki (ikona na pasku Chrome) i połączenie z internetem.'}
           </div>
-          <div style="font-size: 13px; color: #7f1d1d; line-height: 1.5; margin-bottom: 12px; font-family: monospace; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow-y: auto; background: #fff; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 6px;">
-            ${escapeHtml(errText)}
-          </div>
-          <div style="font-size: 12px; color: #991b1b; border-top: 1px dashed rgba(239,68,68,0.3); padding-top: 10px; line-height: 1.4;">
-            <strong>Powód braku danych:</strong> ${isQuotaError ? 'Klucz Gemini API osiągnął darmowy limit zapytań (RPM/RPD). Poczekaj około 30–60 sekund na odnowienie puli i spróbuj ponownie.' : 'Sprawdź klucz Gemini API w ustawieniach wtyczki (ikona na pasku Chrome) i połączenie z internetem.'}
-          </div>
-          <button id="retry-analysis-btn" style="margin-top: 14px; display: block; box-sizing: border-box; width: 100%; padding: 10px; background: #ef4444; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">
+          <button id="retry-analysis-btn" class="kz-btn kz-btn-run" type="button" style="margin-top: 14px; display: flex; width: 100%; box-sizing: border-box; justify-content: center;">
             Spróbuj ponownie (nowe zapytania do Gemini, zużyje tokeny)
           </button>
         </div>
@@ -1596,21 +1594,21 @@
     const notes = Array.isArray(res.notes) ? res.notes : [];
     const answered = typeof res.answered === 'number' ? res.answered : 0;
     const brokenHtml = broken.length ? `
-          <div class="koneczny-verdict-vetoes" style="margin-top: 8px; font-size: 11.5px; color: #cbd5e1; line-height: 1.5;">
+          <div class="koneczny-verdict-vetoes" style="margin-top: 8px; font-size: 11.5px; color: #d4d4d8; line-height: 1.5;">
             <span style="font-weight: 700; color: #fca5a5;">${t('Złamane weta:', 'Broken vetoes:')}</span>
             ${broken.map(v => `<span class="koneczny-verdict-veto" data-id="${escapeHtml(v.id)}" data-civ="${escapeHtml(v.civ)}" style="display: inline-block; margin: 0 6px 2px 0; padding: 1px 7px; border: 1px solid #5b2a35; border-radius: 6px; background: #1f1219;"><b style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">${escapeHtml(v.id)}</b> · ${escapeHtml(CIV[v.civ] || v.civ)}${v.answer ? ` · ${t('odpowiedź', 'answer')} ${escapeHtml(v.answer)}` : ''}</span>`).join('')}
           </div>` : '';
     const notesHtml = notes.length ? `
-          <ul class="koneczny-verdict-notes" style="margin: 8px 0 0 0; padding-left: 18px; font-size: 11.5px; color: #94a3b8; line-height: 1.45;">
+          <ul class="koneczny-verdict-notes" style="margin: 8px 0 0 0; padding-left: 18px; font-size: 12px; color: #a1a1aa; line-height: 1.45;">
             ${notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}
           </ul>` : '';
     return `
         <section class="koneczny-verdict" aria-label="${t('Cywilizacja', 'Civilization')}" data-key="${escapeHtml(res.key || 'undetermined')}" data-status="${escapeHtml(res.status || 'undetermined')}">
           <div style="display: grid; grid-template-columns: minmax(90px, 140px) minmax(0, 1fr); gap: 10px; align-items: center;">
-            <div style="font-size: 11.5px; color: #94a3b8;">${t('Cywilizacja', 'Civilization')}</div>
+            <div class="kz-eyebrow">${t('Cywilizacja', 'Civilization')}</div>
             <div class="koneczny-verdict-main">${RC ? RC.verdictHtml(res) : escapeHtml(res.key || '')}</div>
           </div>
-          <div style="margin-top: 6px; font-size: 11px; color: #94a3b8;">${t(
+          <div style="margin-top: 8px; font-size: 12px; color: #a1a1aa;">${t(
             `Odpowiedzi z cytatem: ${answered} z ${total}. Status to ocena jakościowa, nie liczba (PD s. 119).`,
             `Answers with a quote: ${answered} of ${total}. The status is a qualitative assessment, not a number (PD p. 119).`)}</div>
           ${brokenHtml}
@@ -1625,11 +1623,9 @@
     const timerEl = shadow.getElementById('koneczny-header-timer');
     if (timerEl && data && typeof data.analysis_duration_seconds === 'number') {
       timerEl.style.display = 'inline-flex';
-      timerEl.style.background = '#ecfdf5';
-      timerEl.style.borderColor = '#a7f3d0';
-      timerEl.style.color = '#047857';
+      timerEl.dataset.state = 'done';
       timerEl.title = `Czas załadowania i analizy: ${data.analysis_duration_seconds.toFixed(1)}s`;
-      timerEl.textContent = `⏱️ ${data.analysis_duration_seconds.toFixed(1)}s`;
+      timerEl.textContent = fmtSec(data.analysis_duration_seconds);
     }
 
     const res = data && data.v3 && data.v3.result;
@@ -1638,18 +1634,19 @@
       return;
     }
     lastAnalysisResultData = data;
+    refreshSaveBtn();
     const statements = (globalThis.STWIERDZENIA_V3 && globalThis.STWIERDZENIA_V3.stwierdzenia) || [];
 
     content.innerHTML = `
-      <div class="koneczny-dashboard" style="margin: 12px 16px 12px 16px; padding: 14px 14px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);">
+      <div class="koneczny-dashboard">
         ${verdictSectionHtml(res, statements.length || 131)}
       </div>
-      <div class="koneczny-v3-view" style="margin: 0 16px 16px 16px;"></div>
-      <div class="footer-section" style="padding: 15px 20px 25px 20px; text-align: center; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 20px;">
-        <button class="download-btn download-action-btn" style="padding: 8px 18px; font-size: 12.5px;">
+      <div class="koneczny-v3-view"></div>
+      <div class="footer-section" style="padding: 15px 20px 25px 20px; text-align: center; border-top: 1px solid #2a2a2e; margin-top: 8px;">
+        <button class="download-btn download-action-btn" type="button">
           ${t('Pobierz Raport Wyników (JSON)', 'Download Analysis Report (JSON)')}
         </button>
-        <div style="margin-top: 14px; font-size: 11px; color: #94a3b8; line-height: 1.4; max-width: 600px; margin-left: auto; margin-right: auto;">
+        <div style="margin-top: 14px; font-size: 11px; color: #a1a1aa; line-height: 1.4; max-width: 600px; margin-left: auto; margin-right: auto;">
           ${t('Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949).', 'Research and educational tool based on the comparative historiosophical method of Prof. Feliks Koneczny (1862–1949).')}
         </div>
       </div>
