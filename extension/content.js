@@ -2279,11 +2279,6 @@
       const config = await getStorageData();
       if (run.stopped) return;
       window.konecznyConfig = config;
-      let backendUrl = config.backendUrl || 'http://localhost:8005';
-      if (backendUrl.includes(':8000')) {
-        backendUrl = backendUrl.replace(':8000', ':8005');
-        chrome.storage.local.set({ backendUrl });
-      }
       const apiKey = config.apiKey || '';
 
       const pageData = extractCleanText();
@@ -2303,14 +2298,10 @@
         if (selectedIndices && mode === 'full') reqBody.target_indices = selectedIndices;
       }
 
-      const executionMode = config.executionMode;
-      const useDirectMode = executionMode === 'direct' || (!executionMode && Boolean(apiKey));
       const extVer = chrome.runtime?.getManifest?.()?.version || '?';
       console.log(
         `[Koneczny v${extVer}] Start analizy:`,
         {
-          executionMode: executionMode || 'auto',
-          useDirectMode,
           analysisMode: mode,
           isPdf: Boolean(reqBody.pdf_url),
           textLen: reqBody.text ? reqBody.text.length : 0,
@@ -2319,76 +2310,54 @@
       );
 
       let newData;
-      if (useDirectMode) {
-        const bgPromise = new Promise((resolve, reject) => {
-          let settled = false;
-          const port = chrome.runtime.connect({ name: 'koneczny-analyze' });
-          run.port = port;
-          console.log(`[Koneczny v${extVer}] Połączono z Service Workerem (Port: koneczny-analyze)`);
+      const bgPromise = new Promise((resolve, reject) => {
+        let settled = false;
+        const port = chrome.runtime.connect({ name: 'koneczny-analyze' });
+        run.port = port;
+        console.log(`[Koneczny v${extVer}] Połączono z Service Workerem (Port: koneczny-analyze)`);
 
-          port.onMessage.addListener((msg) => {
-            if (!msg || msg.type === 'KEEPALIVE') return;
-            if (msg.type === 'LOG') {
-              const fn = msg.level === 'error' ? console.error : msg.level === 'warn' ? console.warn : console.log;
-              fn(`[Koneczny SW] ${msg.message}`);
-              return;
-            }
-            if (msg.type === 'RESULT') {
-              settled = true;
-              try { port.disconnect(); } catch {}
-              resolve(msg);
-            }
-          });
-
-          port.onDisconnect.addListener(() => {
-            if (!settled) {
-              const errMsg = chrome.runtime.lastError?.message || 'Połączenie z Service Workerem wtyczki zostało przerwane.';
-              console.error(`[Koneczny v${extVer}] Port rozłączony przed odpowiedzią:`, errMsg);
-              reject(new Error(errMsg));
-            }
-          });
-
-          port.postMessage({ action: 'ANALYZE_TEXT', payload: reqBody, apiKey });
-        });
-        bgPromise.catch(() => {});
-        // Stop odrzuca stopPromise natychmiast (nie czekamy na service worker)
-        const bgResult = await Promise.race([bgPromise, stopPromise]);
-        if (run.stopped) return;
-        currentRun = null;
-
-        if (!bgResult || !bgResult.ok) {
-          console.error(`[Koneczny v${extVer}] Błąd analizy z Service Workera:`, bgResult?.error);
-          const e = new Error(bgResult?.error || 'Błąd analizy bezpośredniej w Chrome.');
-          if (bgResult && bgResult.aborted) e.userAborted = true;
-          throw e;
-        }
-        newData = bgResult.data;
-        console.log(`[Koneczny v${extVer}] Odebrano wynik analizy:`, {
-          primary_civilization: newData?.primary_civilization,
-          quincunx_coherence_score: newData?.quincunx_coherence_score,
-          analyzed_via: newData?.analyzed_via,
-        });
-      } else {
-        let response;
-        try {
-          response = await fetch(`${backendUrl}/api/analyze`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Gemini-API-Key': apiKey },
-            body: JSON.stringify(reqBody)
-          });
-        } catch (netErr) {
-          if (!apiKey) {
-            throw new Error('Brak połączenia z lokalnym backendem. Uruchom serwer lub wpisz klucz Gemini API w ustawieniach wtyczki (tryb bezpośredni w Chrome).');
+        port.onMessage.addListener((msg) => {
+          if (!msg || msg.type === 'KEEPALIVE') return;
+          if (msg.type === 'LOG') {
+            const fn = msg.level === 'error' ? console.error : msg.level === 'warn' ? console.warn : console.log;
+            fn(`[Koneczny SW] ${msg.message}`);
+            return;
           }
-          throw netErr;
-        }
+          if (msg.type === 'RESULT') {
+            settled = true;
+            try { port.disconnect(); } catch {}
+            resolve(msg);
+          }
+        });
 
-        if (!response.ok) {
-          const err = await response.json().catch(() => ({}));
-          throw new Error(err.detail || `Błąd serwera: ${response.status}`);
-        }
-        newData = await response.json();
+        port.onDisconnect.addListener(() => {
+          if (!settled) {
+            const errMsg = chrome.runtime.lastError?.message || 'Połączenie z Service Workerem wtyczki zostało przerwane.';
+            console.error(`[Koneczny v${extVer}] Port rozłączony przed odpowiedzią:`, errMsg);
+            reject(new Error(errMsg));
+          }
+        });
+
+        port.postMessage({ action: 'ANALYZE_TEXT', payload: reqBody, apiKey });
+      });
+      bgPromise.catch(() => {});
+      // Stop odrzuca stopPromise natychmiast (nie czekamy na service worker)
+      const bgResult = await Promise.race([bgPromise, stopPromise]);
+      if (run.stopped) return;
+      currentRun = null;
+
+      if (!bgResult || !bgResult.ok) {
+        console.error(`[Koneczny v${extVer}] Błąd analizy z Service Workera:`, bgResult?.error);
+        const e = new Error(bgResult?.error || 'Błąd analizy bezpośredniej w Chrome.');
+        if (bgResult && bgResult.aborted) e.userAborted = true;
+        throw e;
       }
+      newData = bgResult.data;
+      console.log(`[Koneczny v${extVer}] Odebrano wynik analizy:`, {
+        primary_civilization: newData?.primary_civilization,
+        quincunx_coherence_score: newData?.quincunx_coherence_score,
+        analyzed_via: newData?.analyzed_via,
+      });
 
       clearInterval(window.konecznyLoadingInterval);
       const durationSec = stopHeaderTimer(true);
@@ -6162,13 +6131,8 @@ ${useV3View ? '' : rcCivHtml}          <div class="rc-table dashboard-categories
 
   function getStorageData() {
     return new Promise(resolve => {
-      chrome.storage.local.get(['backendUrl', 'apiKey', 'selectedIndices', 'analysisMode', 'modelVersion'], data => {
-        let backendUrl = data ? data.backendUrl || 'http://localhost:8005' : 'http://localhost:8005';
-        if (backendUrl.includes(':8000')) {
-          backendUrl = backendUrl.replace(':8000', ':8005');
-          chrome.storage.local.set({ backendUrl });
-        }
-        resolve({ ...data, backendUrl });
+      chrome.storage.local.get(['apiKey', 'selectedIndices', 'analysisMode', 'modelVersion'], data => {
+        resolve({ ...(data || {}) });
       });
     });
   }

@@ -5,7 +5,6 @@ import subprocess
 import tempfile
 
 import pytest
-from dotenv import load_dotenv
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXT_DIR = os.path.join(REPO_ROOT, "extension")
@@ -15,7 +14,11 @@ SEJM_DRUK_3003_PDF_URL = (
 
 
 def _load_gemini_api_key() -> str:
-    load_dotenv(os.path.join(REPO_ROOT, "backend", ".env"))
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(REPO_ROOT, ".env"))
+    except ImportError:
+        pass
     return (os.environ.get("GEMINI_API_KEY") or "").strip()
 
 
@@ -24,7 +27,7 @@ def test_sejm_druk_3003_pdf_live_direct_extension():
     """Live integration test downloading Sejm Druk 3003 PDF and analyzing it via standalone extension JS."""
     api_key = _load_gemini_api_key()
     if not api_key:
-        pytest.skip("Brak GEMINI_API_KEY w środowisku lub backend/.env")
+        pytest.skip("Brak GEMINI_API_KEY w środowisku lub w .env")
 
     tmp_dir = tempfile.mkdtemp(prefix="koneczny_live_pdf_")
     try:

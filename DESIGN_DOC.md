@@ -11,25 +11,22 @@
 
 ## 2. Architektura Wysokiego Poziomu (High-Level Architecture)
 
-System składa się z trzech ściśle zintegrowanych warstw:
-1. **Warstwa Klienta (Extension / Frontend Overlay)** – Rozszerzenie przeglądarki Chrome działające w izolowanym Shadow DOM, generujące interaktywny dashboard i wizualizacje.
-2. **Warstwa Logiki i Serwera (FastAPI Backend Engine)** – Asynchroniczny silnik w Pythonie parsujący tekst, orchestrator zapytań LLM, walidator schematów Pydantic oraz moduł wyliczania metryk Konecznego.
-3. **Warstwa Modelu Językowego i Pamięci (LLM & Data Tier)** – Integracja z Gemini API / Ollama / mockami deterministycznymi oraz baza ClickHouse / SQLite dla statystyk i pamiątek dziejowych.
+Całość działa w przeglądarce, bez serwera:
+1. **Warstwa Klienta (Content Script / Frontend Overlay)** – Rozszerzenie przeglądarki Chrome działające w izolowanym Shadow DOM, generujące interaktywny dashboard i wizualizacje.
+2. **Warstwa Logiki (Service Worker wtyczki)** – `extension/background.js`: budowa promptów, zapytania do Gemini API, silnik metryk Konecznego v2 (`konecznyEngine.js`, `konecznyModel.js`) i klasyfikator v3 (`konecznyModelV3.js`, `llmV3.js`).
+3. **Warstwa Modelu Językowego i Pamięci** – Gemini API z kluczem użytkownika; historia analiz w `chrome.storage.local` (`historyStorage.js`).
 
 ```mermaid
 graph TD
     User([Użytkownik / Przeglądarka]) -->|Zaznaczenie tekstu / Cała strona| Ext[Chrome Extension Content Script]
     Ext -->|Shadow DOM Isolation| UI[Panel Nakładki UI]
-    
-    Ext -->|POST /analyze JSON payload| Backend[FastAPI Backend Engine :8005]
-    
-    subgraph Backend Engine
-        Parser[Text Extractor & Sanitizer] --> Chunk[Chunker & Prompt Builder]
-        Chunk --> Orchestrator[LLM Multi-Prompt Orchestrator]
-        Orchestrator --> LLM[Google Gemini API / Ollama Local]
-        LLM --> Validator[JSON Schema & Pydantic Validator]
-        Validator --> Metrics[Koneczny Historiosophy Math Engine]
-        Metrics --> Cache[(ClickHouse / SQLite Cache)]
+
+    Ext -->|Port koneczny-analyze: ANALYZE_TEXT| SW[Service Worker wtyczki]
+
+    subgraph Service Worker
+        Prompts[Prompt Builder] --> Gemini[Google Gemini API]
+        Gemini --> Metrics[Silnik metryk Konecznego v2 + klasyfikator v3]
+        Metrics --> History[(chrome.storage.local: historia)]
     end
 
     Metrics -->|Pełny raport JSON| Ext
@@ -61,7 +58,7 @@ flowchart LR
 #### 1. 🦗 Wersja Mantis (Drapieżna Modliszka Decyzyjna — Reguła Pareto 80/20)
 *Mantis* to ultra-precyzyjny silnik klasyfikacji o najwyższej efektywności zasobowej. Zamiast analizować wszystkie indeksy naraz, wykorzystuje Zasadę Pareto: **20% kluczowych indeksów rozstrzyga ponad 80% przypadków**, redukując zapytania LLM o ~75% i eliminując ryzyko przekroczenia limitów tokenów/minutę (RPM).
 
-**Klasyfikacja 2.0 (wszystkie tryby): klucz Konecznego.** Od wersji 2.0 cywilizację rozstrzyga nie próg pojedynczego indeksu, lecz odpowiedzi modelu na 13 pytań o fakty (z cytatem z tekstu), ułożone tak jak tabela Konecznego (*O wielości cywilizacji*, Kraków 1935, s. 234). Jedno źródło reguł: `shared/koneczny_model.json` (wtyczka: `extension/services/konecznyModel.js`, backend: `backend/koneczny_model.py`; zgodność sprawdza wspólny zestaw przypadków `tests/fixtures/koneczny_model_cases.json`). Gdy tekst nie odpowiada na pytanie, krok bierze odpowiedź z indeksów (oznaczoną „z indeksów”), a gdy i tego brak — „brak danych”.
+**Klasyfikacja 2.0 (wszystkie tryby): klucz Konecznego.** Od wersji 2.0 cywilizację rozstrzyga nie próg pojedynczego indeksu, lecz odpowiedzi modelu na 13 pytań o fakty (z cytatem z tekstu), ułożone tak jak tabela Konecznego (*O wielości cywilizacji*, Kraków 1935, s. 234). Jedno źródło reguł: `shared/koneczny_model.json` (osadzone w `extension/services/konecznyModel.js`; przypadki testowe: `tests/fixtures/koneczny_model_cases.json`). Gdy tekst nie odpowiada na pytanie, krok bierze odpowiedź z indeksów (oznaczoną „z indeksów”), a gdy i tego brak — „brak danych”.
 
 1. **Krok 1: czy religia obejmuje całe prawo?** Sakralne są tylko dwie cywilizacje (s. 208): **żydowska** (prawo całej wspólnoty) i **bramińska** (kasty). Bez rozstrzygnięcia wariantu → „Sakralna (wariant nierozstrzygnięty)”. Próg indeksu sakralności dla odpowiedzi z indeksów: 0.45 ± 0.02.
 2. **Krok 2: supremacja sił duchowych czy fizycznych?** Siły duchowe → **łacińska**, pod warunkami koniecznymi: emancypacja rodziny, odrębne prawo publiczne, prawo publiczne pod etyką.

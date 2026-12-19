@@ -20,7 +20,7 @@ test.describe('Smoke Suite: Inicjalizacja Wtyczki i Dashboardu na Wikipedii', ()
   });
 
   test('Krok 2: Uruchomienie analizy, otwarcie panelu bocznego i weryfikacja 5 zakładek metodologicznych', async ({ page }) => {
-    // 1. Mockowanie strony Wikipedii i odpowiedzi backendu (/api/analyze) dla 100% stabilności offline
+    // 1. Mockowanie strony Wikipedii i wyniku analizy (service worker wtyczki) dla 100% stabilności offline
     await mockHtmlFixture(page, 'https://pl.wikipedia.org/wiki/Polska', 'mock_polska.html');
     await mockAnalyzeFixture(page, 'mock_polska_result.json');
 
@@ -235,17 +235,8 @@ test.describe('Smoke Suite: Inicjalizacja Wtyczki i Dashboardu na Wikipedii', ()
   test('Krok 5: Przełączenie języka w trakcie ładowania analizy nie przerywa loader\'a i nie wstawia pustego dashboardu', async ({ page }) => {
     await mockHtmlFixture(page, 'https://pl.wikipedia.org/wiki/Polska', 'mock_polska.html');
 
-    // Opóźniona odpowiedź backendu (1.5 sekundy), aby sprawdzić zachowanie przycisku EN w trakcie ładowania
-    await page.route('**/api/analyze', async (route) => {
-      await new Promise(r => setTimeout(r, 1200));
-      const mockResultPath = require('path').resolve(__dirname, '../fixtures/mock_polska_result.json');
-      const mockResult = JSON.parse(require('fs').readFileSync(mockResultPath, 'utf-8'));
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(mockResult),
-      });
-    });
+    // Opóźniona odpowiedź analizy (1,2 s), aby sprawdzić zachowanie przycisku EN w trakcie ładowania
+    await mockAnalyzeFixture(page, 'mock_polska_result.json', 1200);
 
     await page.goto('https://pl.wikipedia.org/wiki/Polska', {
       waitUntil: 'domcontentloaded',

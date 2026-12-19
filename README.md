@@ -38,7 +38,7 @@ Wtyczka działa w przeglądarce i łączy się z modelem Gemini.
 
 ### Quick Start (4 simple steps)
 
-The extension runs directly in your browser (Direct Chrome Mode) and connects to the Gemini model — no need to run a local Python backend!
+The extension runs directly in your browser (Direct Chrome Mode) and connects to the Gemini model.
 
 #### 1. Create a Google AI account and get a free API key
 1. Go to [Google AI Studio](https://aistudio.google.com/app/apikey).
@@ -53,7 +53,7 @@ The extension runs directly in your browser (Direct Chrome Mode) and connects to
 
 #### 3. Paste the API key into the extension options
 1. Click the **Koneczny Civilization Analyzer** icon in your browser toolbar (next to the address bar).
-2. Paste your API key into the **Gemini API Key** field and click **Save Configuration**. *(Default mode is Direct Chrome Mode — ready to go!)*
+2. Paste your API key into the **Gemini API Key** field and click **Save Configuration**.
 
 #### 4. Find any text and click the Professor's portrait
 1. Open any article or page in your browser, for example on Wikipedia:
@@ -67,21 +67,6 @@ The extension runs directly in your browser (Direct Chrome Mode) and connects to
 </details>
 
 ---
-
-<details>
-<summary><b>Opcjonalnie: Uruchomienie z lokalnym backendem (Python / FastAPI)</b></summary>
-
-Jeśli wolisz korzystać z lokalnego serwera backendowego:
-```bash
-1. git clone https://github.com/Pawel-Zygler/algorytm_konecznego.git
-2. cd algorytm_konecznego
-3. pip install -r backend/requirements.txt
-4. cp backend/.env.template backend/.env  # wpisz GEMINI_API_KEY z Google AI Studio
-5. make start                            # serwer: http://127.0.0.1:8005 (stop: make stop)
-```
-W popupie wtyczki przełącz tryb na **Lokalny Backend (Python)**.
-
-</details>
 
 <details>
 <summary><b>5 Kroków Historiozoficznych (Indeksy)</b></summary>

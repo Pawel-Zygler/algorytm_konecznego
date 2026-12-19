@@ -6,9 +6,9 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Unit** (podstawa) | `tests/pw/unit/*.unit.spec.ts` | dużo, milisekundy | czyste funkcje (`extension/services/*.js`) i reguły kodu (np. „stare przyciski info nie wracają”) | `npm run test:unit` |
 | **Integration** (środek) | `tests/pw/integration/*.int.spec.ts` | średnio | moduł + DOM + CSS w prawdziwym Chromium, bez wtyczki (hover, focus, pozycjonowanie, gradient) | `npm run test:integration` |
-| **E2E** (szczyt) | `e2e/specs/*.spec.ts` | mało | wtyczka załadowana w Chromium, zamockowane `/api/analyze` | `npm run test:smoke`, `npm run test:e2e:why` |
+| **E2E** (szczyt) | `e2e/specs/*.spec.ts` | mało | wtyczka załadowana w Chromium, wynik analizy podstawiony w service workerze (`mockAnalyzeFixture`) | `npm run test:smoke`, `npm run test:e2e:why` |
 
-Całość od dołu: `npm run test:pyramid` (lub `make test-pyramid`). Testy w Pythonie (`pytest tests/unit`) dalej pokrywają backend.
+Całość od dołu: `npm run test:pyramid` (lub `make test-pyramid`). Testy w Pythonie (`pytest tests/unit`) sprawdzają moduły wtyczki uruchamiane w Node i kontrakt zakładek.
 
 ### Zasady
 1. **Każda funkcja ma nowy test** — logikę wydzielamy do czystego modułu w `extension/services/` i pokrywamy testem unit; zachowanie w DOM testem integration; jeden scenariusz użytkownika testem e2e.

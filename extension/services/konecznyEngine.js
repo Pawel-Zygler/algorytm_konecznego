@@ -1,5 +1,5 @@
 /**
- * Silnik Algorytmu Konecznego 2.0 (wtyczka, tryb bez backendu). Lustro `backend/analyzer.py`.
+ * Silnik Algorytmu Konecznego 2.0 (wtyczka, tryb bezpośredni w Chrome).
  * Liczy wyniki indeksów (z odwróceniem wskaźników o przeciwnym kierunku), generalia, Quincunx,
  * a klasyfikację wykonuje model z `konecznyModel.js` (klucz Konecznego, O wielości cywilizacji, s. 234).
  */
@@ -64,7 +64,7 @@ function roundTo(val, decimals) {
  * Calculates all Koneczny indices, Step 2 Spirit Supremacy, Step 3 Generalia,
  * Step 4 Chyżość Historyczna, and Step 5 Quincunx Coherence Score.
  * @param {object} llmData Raw score dictionaries returned by Gemini prompts
- * @returns {object} Computed scores and diagnoses matching backend/analyzer.py
+ * @returns {object} Computed scores and diagnoses
  */
 export function calculateKonecznyMetrics(llmData) {
   // Wskaźniki opisujące zjawisko przeciwne (np. polygamy_exists) są odwracane przed uśrednieniem.

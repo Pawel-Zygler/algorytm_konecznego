@@ -1,20 +1,4 @@
-.PHONY: test-unit-pw test-integration test-pyramid start run stop test test-smoke test-regression test-resume test-repeat test-ui test-debug test-trace test-logs test-api-logs test-report test-e2e test-all
-
-start:
-	@echo "🏛️ Uruchamianie backendu Algorytmu Konecznego na porcie 8005..."
-	@python3 -m uvicorn backend.main:app --port 8005 --reload --log-config backend/log_config.json
-
-run: start
-
-stop:
-	@echo "🛑 Zatrzymywanie backendu Algorytmu Konecznego na porcie 8005..."
-	@PIDS=$$(lsof -ti :8005); \
-	if [ -n "$$PIDS" ]; then \
-		echo "$$PIDS" | xargs kill -9 2>/dev/null; \
-		echo "✅ Zatrzymano serwer (PID: $$(echo $$PIDS | tr '\n' ' '))."; \
-	else \
-		echo "ℹ️ Brak aktywnego serwera na porcie 8005."; \
-	fi
+.PHONY: test-unit-pw test-integration test-pyramid test test-smoke test-regression test-resume test-repeat test-ui test-debug test-trace test-logs test-api-logs test-report test-e2e test-all
 
 test:
 	@pytest tests/unit/
