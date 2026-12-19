@@ -72,7 +72,7 @@ test.describe('[unit] negatywne: jeden silnik v3, bez śladu dawnego', () => {
     const m = JSON.parse(read('extension/manifest.json'));
     const js: string[] = m.content_scripts[0].js;
     expect(js).toEqual(['services/fabPosition.js', 'services/analysisSession.js', 'services/stwierdzeniaV3.js',
-      'services/resultCardV3.js', 'services/resultViewV3.js', 'content.js']);
+      'services/resultCardV3.js', 'services/resultViewV3.js', 'services/sectionQueue.js', 'services/zrodlaSugestie.js', 'content.js']);
     for (const f of js) expect(fs.existsSync(path.join(EXT, f)), f).toBe(true);
     expect(m.background.service_worker).toBe('background.js');
   });
@@ -88,7 +88,7 @@ test.describe('[unit] negatywne: jeden silnik v3, bez śladu dawnego', () => {
   test('background.js importuje tylko klienta Gemini i moduły v3', () => {
     const imports = [...read('extension/background.js').matchAll(/^import .*?'(\.\/services\/[^']+)'/gm)].map((x) => x[1]).sort();
     expect(imports).toEqual(['./services/geminiClient.js', './services/konecznyModelV3.js', './services/llmV3.js',
-      './services/settingsMigration.js', './services/stwierdzeniaV3.js']);
+      './services/settingsMigration.js', './services/sourceFetch.js', './services/stwierdzeniaV3.js']);
   });
 
   test('popup nie ładuje żadnego skryptu poza popup.js', () => {

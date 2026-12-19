@@ -185,7 +185,125 @@ ${toKey(s.id)}: ${s.pytanie_do_tekstu}`;
     return { answers, plain, downgraded };
   }
 
-  const api = { buildTasks, buildFollowUpTask, verify, quoteInText, norm, toKey, fromKey, SYSTEM };
+  // ── Źródła per dział (Paweł 2026-12-19, makieta G) ──
+  // Jedno zapytanie = jeden dział: najpierw ta strona (ŹRÓDŁO 0), potem źródła dodane do działu, na końcu pytania.
+  // Ta strona jest zawsze na początku i wygląda tak samo w zapytaniu każdego działu, więc Gemini bierze ją
+  // z pamięci podręcznej (implicit caching); źródła działu i pytania idą po niej.
+
+  /** Prefiksy działów w kolejności z macierzy (TP, PP, QX, ET, SD, US, CZ). */
+  function sectionPrefixes() {
+    return groups().map((g) => g.prefix);
+  }
+
+  /** Nagłówek bloku tekstu źródła n (0 = ta strona). */
+  function sourceOpen(n, label, kind) {
+    const what = n === 0 ? 'TA STRONA' : String(label || `źródło ${n}`);
+    return `=== ŹRÓDŁO ${n}: ${what}${kind === 'pdf' ? ' (dokument PDF poniżej)' : ''} ===`;
+  }
+
+  function sourceTextBlock(n, label, text) {
+    return `${sourceOpen(n, label, 'text')}
+${text || ''}
+=== KONIEC ŹRÓDŁA ${n} ===`;
+  }
+
+  /**
+   * Pytania jednego działu do kilku źródeł. labels[0] = ta strona, labels[1..] = źródła dodane do działu.
+   * Gdy źródło jest jedno (sama strona), pytania są takie jak w buildTasks, tylko bez pola „zrodlo”.
+   */
+  function sectionHead(prefix, labels, id = null) {
+    const g = groups().find((x) => x.prefix === prefix);
+    if (!g) throw new Error(`Nieznany dział: ${prefix}`);
+    const items = id ? [BY_ID[id]] : g.items;
+    const many = labels.length > 1;
+    const legend = many
+      ? `Źródła powyżej: ${labels.map((l, i) => `${i} = ${i === 0 ? 'ta strona' : l}`).join('; ')}. W polu „zrodlo” podaj numer źródła, z którego pochodzi cytat (0, 1, 2…). Cytat musi pochodzić z jednego źródła. „Tekst” w pytaniach oznacza te źródła razem.
+
+`
+      : '';
+    const intro = id
+      ? `Tekst opisuje siły duchowe i fizyczne jako przemieszane. Rozstrzygnij, które przeważają. Odpowiedz na jedno pytanie o ${many ? 'powyższe źródła' : 'powyższy tekst'}.`
+      : `Wyznacznik: ${g.name}. Odpowiedz na każde pytanie o ${many ? 'powyższe źródła' : 'powyższy tekst'} (klucz pytania → obiekt odpowiedzi).`;
+    return `${legend}${intro}
+
+${id ? 'Pytanie' : 'Pytania'}:
+${questionList(items)}`;
+  }
+
+  function sectionSchema(prefix, labels, id = null) {
+    const g = groups().find((x) => x.prefix === prefix);
+    const schema = schemaFor(id ? [BY_ID[id]] : g.items);
+    if (labels.length > 1) {
+      for (const k of Object.keys(schema.properties)) {
+        schema.properties[k] = { ...schema.properties[k], properties: { ...schema.properties[k].properties, zrodlo: { type: 'INTEGER' } } };
+      }
+    }
+    return schema;
+  }
+
+  /**
+   * S-01 dla działu z kilkoma źródłami. sources[i] = { label, text } (text = null dla PDF, którego nie da się sprawdzić).
+   * Cytat znaleziony w tekście któregoś źródła = sprawdzony i przypisany do tego źródła. Cytat spoza tekstów:
+   * jeśli jest źródło PDF, zostaje niesprawdzony (zweryfikowany: false, źródło wg modelu), inaczej „?”.
+   */
+  function verifySection(raw, sources) {
+    const texts = sources.map((s) => (typeof s.text === 'string' ? s.text : null));
+    const hasPdf = texts.some((x) => x === null);
+    const joined = texts.filter((x) => x !== null).join('\n\n');
+    const allPdf = texts.every((x) => x === null);
+    const answers = {};
+    const plain = {};
+    const downgraded = [];
+    const found = (q) => Boolean(q) && texts.some((x) => x !== null && quoteInText(q, x));
+    for (const [k, v] of Object.entries(raw || {})) {
+      const id = fromKey(k);
+      if (!BY_ID[id] || !v || typeof v !== 'object') continue;
+      let odp = ANSWERS.includes(v.odp) ? v.odp : '?';
+      const rec = { odp };
+      if (odp !== '?') {
+        const pro = (v.cytat || '').trim();
+        const con = (v.cytat_przeciw || '').trim();
+        const inPro = found(pro);
+        const inCon = found(con);
+        const okPro = Boolean(pro) && (allPdf || inPro || hasPdf);
+        const okCon = Boolean(con) && (allPdf || inCon || hasPdf);
+        let reason = null;
+        if (odp === 'P') {
+          if (!okPro || !okCon) reason = !pro || !con ? 'P bez cytatu po obu stronach' : 'cytatu nie ma w tekście';
+        } else if (!okPro) {
+          reason = pro ? 'cytatu nie ma w tekście' : 'brak cytatu';
+        }
+        if (reason) {
+          downgraded.push({ id, odp, powod: reason, cytat: pro || undefined });
+          odp = '?';
+          rec.odp = '?';
+        } else {
+          rec.cytat = pro;
+          rec.strona = (v.strona || '—').trim() || '—';
+          if (odp === 'P') {
+            rec.cytat_przeciw = con;
+            rec.strona_przeciw = (v.strona_przeciw || '—').trim() || '—';
+          }
+          rec.zweryfikowany = inPro && (odp !== 'P' || inCon);
+          // źródło: to, w którego tekście jest cytat; przy PDF numer od modelu
+          let n = texts.findIndex((x) => x !== null && quoteInText(pro, x));
+          if (n < 0) {
+            const m = Number(v.zrodlo);
+            n = Number.isInteger(m) && m >= 0 && m < sources.length && texts[m] === null ? m : texts.findIndex((x) => x === null);
+          }
+          rec.zrodlo = n <= 0 ? 'ta strona' : String(sources[n].label || `źródło ${n}`);
+        }
+      }
+      answers[id] = rec;
+      plain[id] = odp;
+    }
+    return { answers, plain, downgraded, joinedChars: joined.length, hasPdf };
+  }
+
+  const api = {
+    buildTasks, buildFollowUpTask, verify, quoteInText, norm, toKey, fromKey, SYSTEM,
+    sectionPrefixes, sourceOpen, sourceTextBlock, sectionHead, sectionSchema, verifySection,
+  };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.LlmV3 = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

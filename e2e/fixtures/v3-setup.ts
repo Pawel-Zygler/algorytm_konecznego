@@ -62,6 +62,15 @@ export function v3Result(partyId = 'pis') {
   };
 }
 
+/**
+ * Głowa otwiera widok działów i źródeł (nic nie wysyła), „Analizuj wszystkie” puszcza 7 działów do kolejki
+ * (Paweł 2026-12-19, makieta G).
+ */
+export async function startAll(page: any) {
+  await page.locator('#koneczny-trigger').click();
+  await page.locator('#koneczny-run-all').click();
+}
+
 export type GeminiLog = { keys: string[]; v3: boolean }[];
 
 /**
@@ -82,7 +91,7 @@ export async function setup(context: any, page: any, storage: Record<string, any
   });
   await page.route(PAGE_URL, (route: any) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: pageHtml() }));
   await page.goto(PAGE_URL, { waitUntil: 'domcontentloaded' });
-  await page.locator('#koneczny-trigger').click();
+  await startAll(page);
   const dashboard = page.locator('.koneczny-dashboard');
   await expect(dashboard).toBeVisible({ timeout: 30000 });
   return log;
