@@ -19,7 +19,7 @@ The Extension is a research and educational text-analysis tool based on the comp
 - **No Background Tracking:** The extension does **not** passively monitor, record, log, or transmit your browsing history or keystrokes. Analysis is triggered only upon direct user request.
 
 ### C. Local History and Analysis Results
-- Analysis results, calculated scores, and timestamped URL entries are stored strictly locally in your browser (`chrome.storage.local`) to render charts and historical comparisons. You can clear this data at any time by clearing extension storage or uninstalling the extension.
+- Analysis results are kept only in the memory of the open tab until the page is reloaded or closed; they are not written to extension storage. `chrome.storage.local` holds only your settings (API key, language, position and visibility of the Koneczny button). Older versions kept a local history of results; it is deleted automatically when the extension starts.
 
 ## 3. Data Sharing & Third-Party Services
 - The only external service interacting with the extension is the **Google Gemini API** (`generativelanguage.googleapis.com`), operated by Google LLC. Data sent to Google is subject to Google's [API Terms of Service](https://ai.google.dev/terms) and [Privacy Policy](https://policies.google.com/privacy).

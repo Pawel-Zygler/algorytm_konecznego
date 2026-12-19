@@ -96,7 +96,7 @@ test.describe('[v3] Semantyka odpowiedzi (uzupelnienia.md, część B)', () => {
     expect(r.status).not.toBe('determined');
   });
 
-  test('S-08: siły mieszane z przewagą duchowych → łacińska „częściowa”, nie bizantyńska (błąd v2 ze scenariusza partii)', () => {
+  test('S-08: siły mieszane z przewagą duchowych → łacińska „częściowa”, nie bizantyńska (błąd dawnego silnika ze scenariusza partii)', () => {
     const r = loadV3().classify(latinWith({ 'SD-01': 'P', 'SD-02': 'F' }));
     expect(r.forces).toBe('mixed_spiritual');
     expect(r.key).toBe('latin');

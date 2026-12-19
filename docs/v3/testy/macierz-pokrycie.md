@@ -66,8 +66,8 @@ Te punkty nie są rozbieżnościami, tylko wyborem tam, gdzie diagram i S-xx nic
 
 - Q1: QX-13 = P to mieszanka jak F; QX-13 = ? idzie dalej (S-06, wyjątek).
 - Węzeł „albo” (Q2, Q8): T > P > F > ?, więc F przy „?” daje F. Węzeł „i” (Q4a, Q6, Q7): F > ? > P, T tylko gdy oba T.
-- Q2 = P bez SD-12 = T idzie do Q3. Q2a: PP-18 = P daje żydowską.
-- Q4: PP-03 = P jak T (do Q4a). Q4a = P daje bizantyńską. Q5: PP-02 = P idzie dalej. Q6–Q8: tylko T rozstrzyga, P idzie dalej (Q8 = P → nieokreślone).
+- Q2 ≠ T przy SD-12 = T idzie do Q2b (arabska, R0.3); bez SD-12 = T: P i F do Q3, „?” do S-06. Q2a = „albo” z PP-18 i US-18 (R0.2): P daje żydowską.
+- Q4: PP-03 = P jak T (do Q4a). Q4a = P daje bizantyńską; Q4a = F przy US-04 = T i US-01 = F daje mieszankę z kandydatem bizantyńskim i składnikiem turańskim (R7.6a). Q5: PP-02 = P idzie dalej. Q6–Q8: tylko T rozstrzyga, P idzie dalej (Q8 = P → nieokreślone).
 - S-06 (kandydat ze zgodności kolumn) obniża status do „częściowa”.
 - SD-01 = P z przewagą duchowych (`mixed_spiritual`) łamie weta „obecnosc→wyklucza” SD-01 (bizantyńska, turańska).
 - Rys. 2 krok 4 to trzy kolejne podkroki: wszystkie SD-*, potem US-*, potem CZ-*. Remis we wszystkich krokach przy kandydacie w puli daje krok 0 (zostaje kandydat). Obcy składnik nie obejmuje kandydata ani przewagi.
@@ -78,15 +78,17 @@ Te punkty nie są rozbieżnościami, tylko wyborem tam, gdzie diagram i S-xx nic
 
 Weto łamie tylko czystą postać cywilizacji; przewagę w mieszance wyznaczają wpływy w tekście według kroków rys. 2, łącznie z kandydatem, którego weto padło. Silnik już tak działa. Reguły ustroj R7.1, R7.4, prawo R-37 i etyka MIX-1, które mówiły inaczej, oznaczono jako opisowe (`docs/v3/reguly/*.md`, `uzupelnienia.md` S-14), a ich testy `bug:` zamieniono na zwykłe testy S-14 w `reguly.unit.spec.ts`.
 
-### Silnik ≠ reguły (testy `bug:` z `test.fail()`, `reguly.unit.spec.ts`)
+### Rozstrzygnięte: R0.2, R0.3, R7.6a wpisane w rys. 1 (2026-12-19)
 
-Silnik idzie za diagramem; reguły z plików `*-reguly.md` mówią coś innego. Silnika ani macierzy nie zmieniano.
+Dawne testy `bug:` R76A, R02 i R03 z `test.fail()` są zwykłymi testami w `reguly.unit.spec.ts`, każdy z testem negatywnym. Silnik i wyrocznia idą teraz za regułami ustroju:
 
-| Kod | Reguła | Przypadek | Reguła mówi | Silnik daje |
+| Kod | Reguła | Przypadek | Wynik dziś | Wcześniej |
 |---|---|---|---|---|
-| R76A | ustroj R7.6a | profil bizantyński, US-04 = T, US-01 = F | turańska składnikiem mieszanki | czysta bizantyńska „określona” |
-| R02 | ustroj R0.2 | profil żydowski, US-18 = T | bramińska (kasty) | żydowska (Q2a pyta o PP-18, nie US-18) |
-| R03 | ustroj R0.3 | profil łaciński, SD-12 = T | arabska półsakralna | łacińska „określona” (Q2 wymaga też SD-11/PP-08 = P) |
+| R76A | ustroj R7.6a | profil bizantyński, US-04 = T, US-01 = F | mieszanka, kandydat bizantyński, turańska obcym składnikiem (`mixture_reason: 'turanian_component'`) | czysta bizantyńska „określona” |
+| R02 | ustroj R0.2 | profil żydowski, US-18 = T | kandydat bramiński (Q2a pyta o PP-18 albo US-18) | żydowska |
+| R03 | ustroj R0.3 | profil łaciński, SD-12 = T | kandydat arabski (Q2b), mieszanka | łacińska „określona” |
+
+Testów `bug:` i `test.fail()` w macierzy nie ma.
 
 ### Silnik ≠ macierz w przypadkach generowanych
 

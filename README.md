@@ -69,63 +69,18 @@ The extension runs directly in your browser (Direct Chrome Mode) and connects to
 ---
 
 <details>
-<summary><b>5 Kroków Historiozoficznych (Indeksy)</b></summary>
+<summary><b>Jak działa analiza (algorytm 3.0)</b></summary>
 
-1. **Sakralność:** sacrum vs profanum (świeckość a teokracja).
-2. **Supremacja Ducha:** prymat etyki, dualizm prawny, wolność rodziny i własności.
-3. **Generalia Etyki:** 7 kategorii moralnych (Szereg Personalistyczny).
-4. **Stosunek do czasu:** jak daleko sięga rachuba czasu (kalendarz, cykle, era, historyzm; *O wielości cywilizacji*, s. 214–218, 236) — rodzaj, nie szczebel (s. 218).
-5. **Quincunx (Pięciomian Bytu):** współmierność sfer: Dobro, Prawda, Zdrowie, Dobrobyt, Piękno.
+Wtyczka ma jeden silnik: v3, oparty na macierzy v3.0 (131 stwierdzeń × 7 cywilizacji, 82 weta; `docs/v3/dane/stwierdzenia.json`).
 
-</details>
+1. **Pytania do tekstu:** service worker wysyła do Gemini 131 pytań w 7 porcjach (po jednej na wyznacznik: trójprawo, prawo publiczne i prywatne, quincunx, etyka w życiu publicznym, siły duchowe, ustrój, czas). Każda odpowiedź to T / F / P / ? z cytatem i stroną.
+2. **Weryfikacja cytatów (S-01):** odpowiedź, której cytatu nie ma w tekście strony, staje się „?”.
+3. **Klasyfikator v3:** rysunek 1 wybiera kandydata, rysunek 2 sprawdza jego weta; przy złamanym wecie wynik to „mieszanka z przewagą” (`docs/v3/diagram/przeplyw.md`).
+4. **Panel:** werdykt (cywilizacja, status, złamane weta), przewagi cywilizacji w działach, ścieżka diagramu przepływu i cztery szuflady odpowiedzi z cytatami.
 
-<details>
-<summary><b>Tryby Silnika: Mantis, Lite i Full</b></summary>
+Specyfikacja: [docs/v3/docs-index.md](docs/v3/docs-index.md).
 
-### 1. Mantis AI (Reguła Pareto 80/20)
-Szybka klasyfikacja przez 6 sekwencyjnych bramek decyzyjnych:
-
-```mermaid
-flowchart TD
-    Start([Badany tekst]) --> B1{1. Sakralność vs Świeckość\nSACRALITY_INDEX}
-    
-    B1 -- "Wysoka (>= 0.40)\nŚcieżka Sakralna" --> B6{6. Moralność Publiczna\nPUBLIC_MORALITY_TOTALITY}
-    B1 -- "Niska (< 0.40)\nŚcieżka Świecka" --> B2{2. Dualizm Prawny\nLEGAL_DUALISM_INDEX}
-    
-    B2 -- "Dualizm Prawny\nAutonomia prawa prywatnego" --> CivLatin["CYWILIZACJA ŁACIŃSKA"]
-    B2 -- "Monizm Prawny\nWładza pochłania prawo" --> B3{3. Władza - Religia - Duch\nCHURCH_INDEPENDENCE}
-    
-    B3 -- "Cezaropapizm / Etatyzm\nBiurokracja" --> B4{4. Status Sumienia\nCONSCIENCE_STATUS}
-    B3 -- "Monizm Siły / Wodza\nWładca właścicielem wszystkiego" --> B5{5. Podmiotowość Jednostki\nPERSONALISM_INDEX}
-    B3 -- "Areligijność / Kult Przodków\nUstrój Rodowy" --> CivChina["CYWILIZACJA CHIŃSKA"]
-    
-    B4 -- "Dwoistość Sumienia\n(Etyka prywatna vs racja stanu)" --> CivByz["CYWILIZACJA BIZANTYŃSKA"]
-    B5 -- "Ustrój Obozowy\nBrak własności prywatnej" --> CivTur["CYWILIZACJA TURAŃSKA"]
-    
-    B6 -- "Monizm Sakralny\nZasięg powszechny" --> CivArab["SAKRALNA UNIWERSALISTYCZNA\n(wg Konecznego: arabska)"]
-    B6 -- "Prawo sakralne wspólnoty" --> CivJew["SAKRALNA WSPÓLNOTOWO-RODOWA\n(wg Konecznego: żydowska)"]
-    B6 -- "Podział kastowy" --> CivBra["SAKRALNA KASTOWA\n(wg Konecznego: bramińska)"]
-    B6 -- "Brak danych / blisko progu" --> CivUnd["SAKRALNA\n(wariant nierozstrzygnięty)"]
-```
-
-- **Sakralność:** cywilizacje sakralne vs świecko-rozumowe.
-- **Dualizm prawny:** prymat etyki i autonomia prawa prywatnego.
-- **Niezależność Kościoła:** etatyzm vs siła vs kult rodu vs wolność sumienia.
-- **Status sumienia:** jedność etyczna vs podwójna moralność.
-- **Personalizm:** wolna osoba vs narzędzie władzy.
-- **Moralność publiczna:** czy prawo publiczne podlega etyce. Wariant sakralny (wspólnotowy = żydowska, kastowy = bramińska; arabska jest niesakralna, s. 234) rozstrzyga pytanie o fakt; przy braku danych lub wyniku blisko progu wariant jest nierozstrzygnięty.
-
-> Nazwy cywilizacji to terminy teorii Konecznego (lata 30. XX w.) opisujące typy ustroju prawnego. Nie opisują współczesnych narodów ani wyznawców religii, a niski wynik na skali oznacza inny model, nie gorszy.
-
----
-
-### 2. Lite Scan
-Szybki skan (1-3 prompty) kluczowych indeksów dający wstępny profil w parę sekund.
-
----
-
-### 3. Full Kosmos
-Pełna synteza: 25 indeksów (24 z pytaniami + 1 złożony), 13 pytań o fakty (klucz Konecznego, s. 234), radar Quincunxa i Szereg Personalistyczny.
+> Nazwy cywilizacji to terminy teorii Konecznego (lata 30. XX w.) opisujące typy ustroju prawnego. Nie opisują współczesnych narodów ani wyznawców religii, a inny wynik oznacza inny model, nie gorszy.
 
 </details>
 
@@ -137,7 +92,9 @@ Automatyzacja w TypeScript (`e2e/`). Testy uruchamiamy lokalnie; CI na GitHubie 
 - **Wznawianie:** `make test-resume` (wznawia tylko nieudane testy).
 - **Diagnostyka:** logi ze znacznikami czasu, zrzuty ekranu, HTML Shadow DOM i trace.
 - **Polecenia:**
-  - `make test-smoke` – szybki test wtyczki (domyślny)
+  - `npm run test:pyramid` – cała piramida (macierz v3, unit, integration, e2e)
+  - `npm run test:v3` – testy specyfikacji i silnika v3
+  - `make test-smoke` – szybki test wtyczki
   - `make test-logs` – uruchomienie z logami zdarzeń na żywo
   - `make test-resume` – wznowienie od błędu (`--last-failed`)
   - `make test-repeat` – 3 cykle powtórzeń (stabilność)
@@ -146,6 +103,6 @@ Automatyzacja w TypeScript (`e2e/`). Testy uruchamiamy lokalnie; CI na GitHubie 
   - `make test-report` – raport HTML
   - `make test-all` – testy jednostkowe + E2E
 
-Szczegóły: [e2e/README.md](e2e/README.md) oraz specyfikacja scenariuszy ISTQB w [docs/TEST_SCENARIOS.md](docs/TEST_SCENARIOS.md).
+Szczegóły: [e2e/README.md](e2e/README.md).
 
 </details>

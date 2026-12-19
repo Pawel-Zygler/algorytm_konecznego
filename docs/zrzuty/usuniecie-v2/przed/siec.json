@@ -1,0 +1,461 @@
+{
+  "summary": {
+    "extDir": "/home/user/before/extension",
+    "modelVersion": "v3",
+    "requests": 70,
+    "v2": 35,
+    "v3": 35,
+    "perPage": {
+      "konstytucja": {
+        "v2": 7,
+        "v3": 7
+      },
+      "github": {
+        "v2": 7,
+        "v3": 7
+      },
+      "nodejs": {
+        "v2": 7,
+        "v3": 7
+      },
+      "pypi": {
+        "v2": 7,
+        "v3": 7
+      },
+      "pis": {
+        "v2": 7,
+        "v3": 7
+      }
+    },
+    "storageKeys": [
+      "apiKey",
+      "konecznyLang",
+      "modelVersion"
+    ],
+    "errors": [
+      "nodejs: Failed to fetch"
+    ]
+  },
+  "log": [
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "TP_01,TP_02,TP_03,TP_04,…(19)"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "PP_01,PP_02,PP_03,PP_04,…(23)"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "sacrality_scores"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "legal_dualism_scores"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "QX_01,QX_02,QX_03,QX_04,…(16)"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "ET_01,ET_02,ET_03,ET_04,…(21)"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "church_independence_scores"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "conscience_status_scores"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "SD_01,SD_02,SD_03,SD_04,…(18)"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "US_01,US_02,US_03,US_04,…(21)"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "personalism_scores"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "public_morality_totality_scores"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "CZ_01,CZ_02,CZ_03,CZ_04,…(13)"
+    },
+    {
+      "page": "konstytucja",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "koneczny_facts"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "TP_01,TP_02,TP_03,TP_04,…(19)"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "PP_01,PP_02,PP_03,PP_04,…(23)"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "sacrality_scores"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "legal_dualism_scores"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "QX_01,QX_02,QX_03,QX_04,…(16)"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "ET_01,ET_02,ET_03,ET_04,…(21)"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "church_independence_scores"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "conscience_status_scores"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "SD_01,SD_02,SD_03,SD_04,…(18)"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "US_01,US_02,US_03,US_04,…(21)"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "personalism_scores"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "public_morality_totality_scores"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "CZ_01,CZ_02,CZ_03,CZ_04,…(13)"
+    },
+    {
+      "page": "github",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "koneczny_facts"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "TP_01,TP_02,TP_03,TP_04,…(19)"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "PP_01,PP_02,PP_03,PP_04,…(23)"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "sacrality_scores"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "legal_dualism_scores"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "QX_01,QX_02,QX_03,QX_04,…(16)"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "ET_01,ET_02,ET_03,ET_04,…(21)"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "church_independence_scores"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "conscience_status_scores"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "SD_01,SD_02,SD_03,SD_04,…(18)"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "US_01,US_02,US_03,US_04,…(21)"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "personalism_scores"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "public_morality_totality_scores"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "CZ_01,CZ_02,CZ_03,CZ_04,…(13)"
+    },
+    {
+      "page": "nodejs",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "koneczny_facts"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "TP_01,TP_02,TP_03,TP_04,…(19)"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "PP_01,PP_02,PP_03,PP_04,…(23)"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "sacrality_scores"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "legal_dualism_scores"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "QX_01,QX_02,QX_03,QX_04,…(16)"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "ET_01,ET_02,ET_03,ET_04,…(21)"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "church_independence_scores"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "conscience_status_scores"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "SD_01,SD_02,SD_03,SD_04,…(18)"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "US_01,US_02,US_03,US_04,…(21)"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "personalism_scores"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "public_morality_totality_scores"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "CZ_01,CZ_02,CZ_03,CZ_04,…(13)"
+    },
+    {
+      "page": "pypi",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "koneczny_facts"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "TP_01,TP_02,TP_03,TP_04,…(19)"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "PP_01,PP_02,PP_03,PP_04,…(23)"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "sacrality_scores"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "legal_dualism_scores"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "QX_01,QX_02,QX_03,QX_04,…(16)"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "ET_01,ET_02,ET_03,ET_04,…(21)"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "church_independence_scores"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "conscience_status_scores"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "SD_01,SD_02,SD_03,SD_04,…(18)"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "US_01,US_02,US_03,US_04,…(21)"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "personalism_scores"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "public_morality_totality_scores"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v3",
+      "keys": "CZ_01,CZ_02,CZ_03,CZ_04,…(13)"
+    },
+    {
+      "page": "pis",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=***",
+      "kind": "v2",
+      "keys": "koneczny_facts"
+    }
+  ]
+}

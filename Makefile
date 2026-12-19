@@ -1,15 +1,11 @@
-.PHONY: test-unit-pw test-integration test-pyramid test test-smoke test-regression test-resume test-repeat test-ui test-debug test-trace test-logs test-api-logs test-report test-e2e test-all
+.PHONY: test-unit-pw test-integration test-pyramid test test-smoke test-resume test-repeat test-ui test-debug test-trace test-logs test-api-logs test-report test-e2e test-all
 
 test:
 	@pytest tests/unit/
 
 test-smoke:
-	@echo "🧪 Uruchamianie Playwright Smoke Test (Kroki 1, 2, 3)..."
+	@echo "🧪 Uruchamianie Playwright Smoke Test (wtyczka, werdykt v3, nagłówek, język)..."
 	@npm run test:smoke
-
-test-regression:
-	@echo "🔄 Uruchamianie Playwright Regression Test (Kroki 1, 2, 3, 4, 5)..."
-	@npm run test:regression
 
 test-resume:
 	@echo "🔄 Wznawianie testów od ostatniego błędu (--last-failed)..."
@@ -44,7 +40,7 @@ test-report:
 	@npm run test:report
 
 test-e2e:
-	@echo "🎭 Uruchamianie pełnego Playwright E2E Suite..."
+	@echo "🎭 Uruchamianie wszystkich testów E2E wtyczki w Chromium..."
 	@npm run test:e2e
 
 test-all: test test-smoke

@@ -96,17 +96,6 @@ test.describe('Spec v3: plan migracji', () => {
     const p = plan();
     for (let n = 1; n <= 27; n++) expect(p, `poprawka ${n}`).toMatch(new RegExp(`^\\| ${n} \\|.*\\bPR\\d{2}\\b`, 'm'));
   });
-
-  test('plan opisuje mapę v2 → v3, przełącznik, porównanie i ryzyka', () => {
-    const p = plan();
-    for (const h of ['Mapa v2 → v3', 'Poprawki audytu', 'Przełącznik v2/v3', 'Porównanie wyników', 'Ryzyka']) expect(p).toContain(h);
-  });
-
-  test('wszystkie 13 faktów v2 ma odpowiednik w mapie v2 → v3', () => {
-    const facts = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared/koneczny_model.json'), 'utf8')).facts.map((f: any) => f.id);
-    expect(facts).toHaveLength(13);
-    for (const f of facts) expect(plan(), f).toContain('`' + f + '`');
-  });
 });
 
 test.describe('Spec v3: fikstury testów akceptacyjnych', () => {

@@ -25,7 +25,7 @@ async function shotAt(page: any, selector: string, name: string) {
 }
 
 async function openV3(context: any, page: any) {
-  await setup(context, page, 'v3');
+  await setup(context, page);
   await expect(page.locator('[data-v3-view]')).toBeVisible();
   // panel otwiera się animacją transform; czekamy, aż skończy
   await page.waitForTimeout(400);

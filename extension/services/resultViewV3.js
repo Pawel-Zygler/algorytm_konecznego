@@ -2,7 +2,7 @@
  * Algorytm Konecznego 3.0 — widok odpowiedzi v3 w dashboardzie (wariant A, wybór Pawła 2026-12-16).
  *
  * Makieta: https://claude.ai/artifact/3wxDMV9sN3MfnyniGusABD (A · Dwa panele obok siebie).
- * Pod sekcją „Cywilizacja” z v2 stoją obok siebie:
+ * Pod werdyktem („Cywilizacja”, content.js) stoją obok siebie:
  *   - ścieżka diagramu przepływu: węzły rys. 1 (Q1–Q8) i kroki rys. 2, przy każdym koraliki jego pytań;
  *     węzły, przez które przeszedł klasyfikator (result.path), są podświetlone;
  *   - cztery szuflady odpowiedzi: prawda, mieszanka, fałsz, nieznane; klik w krok zawęża je do tego kroku;
@@ -38,7 +38,7 @@
   const VALUE_PL = { T: 'tak', F: 'nie', P: 'częśc.', '?': '?' };
   /** Reguły spoza Konecznego (docs/v3/reguly/uzupelnienia.md; te same napisy co w resultCardV3.js). */
   const RULE_ORIGIN = { 'ET-19': 'poprawka Pawła', 'QX-07': 'etyka katolicka', 'SD-08': 'reguła Pawła' };
-  /** Kolory cywilizacji jak w dashboardzie v2 (content.js, civOptions). */
+  /** Kolory cywilizacji (te same w całej wtyczce). */
   const CIV_COLOR = { latin: '#6366f1', byzantine: '#0ea5e9', turanian: '#14b8a6', jewish: '#a855f7', brahmin: '#f59e0b', arab: '#22c55e', chinese: '#eab308' };
   /** Działy (wyznaczniki macierzy) w kolejności rys. 2, potem działy sprawdzane tylko jako weta. */
   const SECTIONS = [
@@ -65,7 +65,7 @@
   const FIG1 = [
     { node: 'Q1', ids: ['QX-13'], label: 'Jedna metoda we wszystkich działach?' },
     { node: 'Q2', ids: ['SD-11', 'PP-08'], label: 'Prawo religijne obejmuje całe życie?' },
-    { node: 'Q2a', ids: ['PP-18'], label: 'Autonomia kast?' },
+    { node: 'Q2a', ids: ['PP-18', 'US-18'], label: 'Kasty?' },
     { node: 'Q2b', ids: ['SD-12'], label: 'Półsakralna: prawo z Koranu?' },
     { node: 'Q3', ids: ['SD-01', 'SD-02'], label: 'Siły duchowe wyemancypowane i nadrzędne?' },
     { node: 'Q4', ids: ['PP-03'], label: 'Państwo pochłania prawo prywatne?' },

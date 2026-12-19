@@ -9,10 +9,8 @@
  */
 export interface Rozbieznosc { kod: string; opis: string }
 
+/** Dziś pusta: R76A, R02 i R03 naprawione 2026-12-19 (reguły ustroju wpisane w rys. 1). */
 export const ROZBIEZNOSCI = {
-  R76A: { kod: 'R76A', opis: 'ustroj R7.6a: US-04 = T przy US-01 = F to składnik turański mieszanki; silnik daje czystą bizantyńską „określoną”' },
-  R02: { kod: 'R02', opis: 'ustroj R0.2: kasty (US-18 = T) przy SD-11 = T → bramińska; węzeł Q2a diagramu pyta o PP-18, więc silnik daje żydowską' },
-  R03: { kod: 'R03', opis: 'ustroj R0.3: SD-12 = T → arabska półsakralna; diagram (Q2) wymaga też SD-11/PP-08 = P, więc silnik daje łacińską „określoną”' },
 } satisfies Record<string, Rozbieznosc>;
 
 /** id przypadku → kod rozbieżności z ROZBIEZNOSCI. */

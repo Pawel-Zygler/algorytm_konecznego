@@ -1,41 +1,42 @@
 /**
- * Chrome Extension MV3 Service Worker for Standalone Koneczny Civilization Analysis.
- * Orchestrates prompts -> Gemini REST API -> Koneczny math engine -> local history storage.
+ * Service worker wtyczki (Chrome MV3): tekst strony → 131 pytań v3 do Gemini (llmV3.js)
+ * → weryfikacja cytatów (S-01) → klasyfikator v3 (konecznyModelV3.js, macierz v3.0).
  */
 
-import { buildTasksForAnalysis } from './services/prompts.js';
 import { runTasksWithConcurrency, fetchPdfAsPart, isUserAbort, makeAbortError } from './services/geminiClient.js';
-import { calculateKonecznyMetrics, applyKonecznyClassifier, normalizeLlmData } from './services/konecznyEngine.js';
-import { recordAndGetHistoryStats } from './services/historyStorage.js';
-// v3 (UMD, kolejność ważna: dane → klasyfikator → etap LLM → przełącznik)
+// UMD, kolejność ważna: dane → klasyfikator → etap LLM → porządki w ustawieniach
 import './services/stwierdzeniaV3.js';
 import './services/konecznyModelV3.js';
 import './services/llmV3.js';
-import './services/modelSwitch.js';
+import './services/settingsMigration.js';
+
+// Stare ustawienia (przełącznik wersji, tryby i indeksy dawnego silnika, historia wyników) nic już nie znaczą:
+// usuwamy je przy każdym starcie service workera. Dowolna zapisana wartość wersji daje po prostu analizę v3.
+globalThis.KonecznySettings.cleanup(globalThis.chrome && chrome.storage && chrome.storage.local);
 
 /**
- * Etap v3: 131 pytań do tekstu (7 zadań po wyznaczniku) → weryfikacja cytatów (S-01) → klasyfikator v3.
- * Zwraca obiekt dla result.v3: { result, answers, mode, shown, downgraded, notes } albo { error }.
+ * 131 pytań do tekstu (7 zadań po wyznaczniku) → weryfikacja cytatów (S-01) → klasyfikator v3.
+ * Zwraca { result, answers, downgraded }.
  */
-async function runV3(text, isPdf, pdfPart, apiKey, mode, log, signal = null) {
+async function runV3(text, isPdf, pdfPart, apiKey, log, signal = null) {
   const L = globalThis.LlmV3;
   const V3 = globalThis.KonecznyModelV3;
   const notes = [];
   const tasks = L.buildTasks(text, isPdf);
   log('info', `[v3] Pytania do tekstu: ${tasks.length} porcji, 131 stwierdzeń`);
   const raw = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log, signal);
-  let ver = L.verify(raw, text, { isPdf });
+  const ver = L.verify(raw, text, { isPdf });
 
   // S-08: siły mieszane bez wskazanej przewagi → dopytaj o SD-02
   if (ver.plain['SD-01'] === 'P' && (ver.plain['SD-02'] || '?') === '?') {
     log('info', '[v3] SD-01 = P bez przewagi sił: dopytuję o SD-02 (S-08)');
     try {
       const extra = await runTasksWithConcurrency([L.buildFollowUpTask(text, isPdf, 'SD-02')], apiKey, 1, pdfPart, log, signal);
-      const v2 = L.verify(extra, text, { isPdf });
-      if (v2.answers['SD-02']) {
-        ver.answers['SD-02'] = v2.answers['SD-02'];
-        ver.plain['SD-02'] = v2.plain['SD-02'];
-        ver.downgraded.push(...v2.downgraded);
+      const more = L.verify(extra, text, { isPdf });
+      if (more.answers['SD-02']) {
+        ver.answers['SD-02'] = more.answers['SD-02'];
+        ver.plain['SD-02'] = more.plain['SD-02'];
+        ver.downgraded.push(...more.downgraded);
       }
     } catch (e) {
       if (isUserAbort(e, signal)) throw e;
@@ -55,7 +56,7 @@ async function runV3(text, isPdf, pdfPart, apiKey, mode, log, signal = null) {
   }
   if (isPdf) result.notes.push('Dokument PDF: cytatów nie sprawdzono z tekstem w przeglądarce (S-01).');
   log('info', `[v3] Wynik: ${result.key} (${result.status}), odpowiedzi z cytatem: ${result.answered}, zamienione na „?”: ${ver.downgraded.length}`);
-  return { result, answers: ver.answers, mode, shown: mode === 'v3', downgraded: ver.downgraded };
+  return { result, answers: ver.answers, downgraded: ver.downgraded };
 }
 
 async function handleAnalyzeText(payload, apiKey, onLog = null, signal = null) {
@@ -67,74 +68,24 @@ async function handleAnalyzeText(payload, apiKey, onLog = null, signal = null) {
     if (typeof onLog === 'function') onLog(level, message);
   };
 
-  const { text, pdf_url: pdfUrl, url, title, mode = 'mantis', target_indices: targetIndices } = payload || {};
+  const { text, pdf_url: pdfUrl, url, title } = payload || {};
 
   const isPdf = Boolean(pdfUrl && !text);
   if (!isPdf && (!text || text.trim().length < 50)) {
     throw new Error('Niewystarczająca ilość tekstu na stronie do analizy.');
   }
 
-  const normalizedMode = (mode || 'mantis').toLowerCase();
-  const isPartial = Array.isArray(targetIndices) && targetIndices.length > 0;
-  const tasks = buildTasksForAnalysis(text || '', normalizedMode, targetIndices, isPdf);
-
-  if (tasks.length === 0) {
-    throw new Error('Brak wybranych indeksów do analizy.');
-  }
-
-  log('info', `Start analizy: tryb=${normalizedMode}, typ=${isPdf ? 'PDF' : 'HTML'}, zadań=${tasks.length}`);
-
+  log('info', `Start analizy v3: typ=${isPdf ? 'PDF' : 'HTML'}`);
   const pdfPart = isPdf ? await fetchPdfAsPart(pdfUrl, apiKey, log, signal) : null;
-  const modelVersion = globalThis.ModelSwitch.resolveVersion({ modelVersion: payload?.model_version });
-  const wantV3 = modelVersion !== 'v2' && !isPartial;
-  // v2 i v3 równolegle; błąd v3 nie psuje wyniku v2
-  const v3Promise = wantV3
-    ? runV3(text || '', isPdf, pdfPart, apiKey, modelVersion, log, signal).catch((err) => {
-      if (isUserAbort(err, signal)) return { aborted: true, mode: modelVersion, shown: false };
-      log('error', `[v3] Błąd etapu v3: ${err?.message || err}`);
-      return { error: err?.message || String(err), mode: modelVersion, shown: false };
-    })
-    : Promise.resolve(null);
-  let llmData;
-  try {
-    llmData = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log, signal);
-  } catch (err) {
-    // Stop: poczekaj, aż etap v3 też przestanie (jego zapytania są zrywane tym samym sygnałem)
-    if (isUserAbort(err, signal)) await v3Promise;
-    throw err;
-  }
-
-  log('info', `Zebrano odpowiedzi dla ${Object.keys(llmData).length}/${tasks.length} sekcji. Liczę metryki Konecznego...`);
-  // Wskaźniki o przeciwnym kierunku są odwracane; raw_ratings przechowuje wyniki po odwróceniu
-  // (pole raw_score zachowuje odpowiedź modelu).
-  const ratings = normalizeLlmData(llmData);
-  let result = calculateKonecznyMetrics(ratings);
-  result.raw_ratings = ratings;
-
-  if (!isPartial) {
-    // Jeden klasyfikator 2.0 dla wszystkich trybów (klucz Konecznego, O wielości cywilizacji, s. 234).
-    result = applyKonecznyClassifier(text || title || '', result, ratings.koneczny_facts);
-  }
-  result.mode = normalizedMode === 'mantis' ? 'jmantis' : normalizedMode;
-
-  const v3 = await v3Promise;
+  const v3 = await runV3(text || '', isPdf, pdfPart, apiKey, log, signal);
   if (signal && signal.aborted) throw makeAbortError();
-  if (v3) {
-    if (v3.result) {
-      v3.comparison = globalThis.ModelSwitch.compare(
-        { key: result.civ_key, status: result.classification?.status }, v3.result);
-    }
-    result.v3 = v3;
-  }
-  result.model_version = modelVersion;
 
-  result.history_stats = await recordAndGetHistoryStats(url, result.quincunx_coherence_score);
-  result.source_url = url || '';
-  result.title = title || '';
-  result.analyzed_via = 'chrome-direct';
-
-  log('info', `Analiza zakończona: cywilizacja=${result.primary_civilization || 'brak'}, quincunx=${result.quincunx_coherence_score}`);
-  return result;
+  return {
+    v3,
+    source_url: url || '',
+    title: title || '',
+    analyzed_via: 'chrome-direct',
+  };
 }
 
 /**
