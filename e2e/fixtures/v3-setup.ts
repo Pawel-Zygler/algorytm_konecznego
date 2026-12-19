@@ -38,7 +38,11 @@ export function geminiBody(reqBody: any) {
   for (const k of schemaKeys(reqBody)) {
     if (V3_KEY.test(k)) out[k] = PIS[k.replace('_', '-')] || { odp: '?' };
   }
-  return { candidates: [{ content: { parts: [{ text: JSON.stringify(out) }] } }] };
+  // usageMetadata jak w prawdziwej odpowiedzi Gemini (konsola zapytań w panelu sumuje tokeny)
+  return {
+    candidates: [{ content: { parts: [{ text: JSON.stringify(out) }] } }],
+    usageMetadata: { promptTokenCount: 1000, cachedContentTokenCount: 600, candidatesTokenCount: 40, thoughtsTokenCount: 10 },
+  };
 }
 
 /**

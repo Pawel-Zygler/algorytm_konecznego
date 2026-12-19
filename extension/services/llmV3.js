@@ -72,20 +72,30 @@ Zasady:
     return items.map((s) => `${toKey(s.id)}: ${s.pytanie_do_tekstu}`).join('\n');
   }
 
+  /**
+   * Tekst NA POCZĄTKU zapytania, pytania wyznacznika za nim (Paweł 2026-12-19): wszystkie zapytania zaczynają się
+   * tym samym tekstem, więc Gemini bierze go z pamięci podręcznej (implicit caching) zamiast liczyć od nowa.
+   * PDF jest już na początku (część pliku przed promptem w geminiClient).
+   */
+  function withText(text, isPdf, head) {
+    return isPdf ? head : `=== TEKST DO ANALIZY ===
+${text || ''}
+=== KONIEC TEKSTU ===
+
+${head}`;
+  }
+
   /** Zadania dla geminiClient.runTasksWithConcurrency: po jednym na wyznacznik (7 zadań). */
   function buildTasks(text, isPdf) {
     return groups().map((g) => {
-      const head = `Wyznacznik: ${g.name}. Odpowiedz na każde pytanie o ${isPdf ? 'załączony dokument PDF' : 'poniższy tekst'} (klucz pytania → obiekt odpowiedzi).
+      const head = `Wyznacznik: ${g.name}. Odpowiedz na każde pytanie o ${isPdf ? 'załączony dokument PDF' : 'powyższy tekst'} (klucz pytania → obiekt odpowiedzi).
 
 Pytania:
 ${questionList(g.items)}`;
       return {
         indexId: `v3:${g.prefix}`,
         systemInstruction: SYSTEM,
-        prompt: isPdf ? head : `${head}
-
-=== TEKST DO ANALIZY ===
-${text || ''}`,
+        prompt: withText(text, isPdf, head),
         responseSchema: schemaFor(g.items),
       };
     });
@@ -94,17 +104,14 @@ ${text || ''}`,
   /** Dopytanie o przewagę sił, gdy SD-01 = P, a SD-02 = „?” (S-08). */
   function buildFollowUpTask(text, isPdf, id) {
     const s = BY_ID[id];
-    const head = `Tekst opisuje siły duchowe i fizyczne jako przemieszane. Rozstrzygnij, które przeważają. Odpowiedz na jedno pytanie o ${isPdf ? 'załączony dokument PDF' : 'poniższy tekst'}.
+    const head = `Tekst opisuje siły duchowe i fizyczne jako przemieszane. Rozstrzygnij, które przeważają. Odpowiedz na jedno pytanie o ${isPdf ? 'załączony dokument PDF' : 'powyższy tekst'}.
 
 Pytanie:
 ${toKey(s.id)}: ${s.pytanie_do_tekstu}`;
     return {
       indexId: `v3:${id}`,
       systemInstruction: SYSTEM,
-      prompt: isPdf ? head : `${head}
-
-=== TEKST DO ANALIZY ===
-${text || ''}`,
+      prompt: withText(text, isPdf, head),
       responseSchema: schemaFor([s]),
     };
   }

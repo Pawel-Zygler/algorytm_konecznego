@@ -33,6 +33,18 @@ test.describe('[v3] Etap LLM: zadania', () => {
     }
   });
 
+  test('tekst na początku każdego zapytania, pytania za nim: wspólny początek dla pamięci podręcznej Gemini (Paweł 2026-12-19)', () => {
+    const text = 'Program partii. '.repeat(200);
+    const tasks = [...L.buildTasks(text, false), L.buildFollowUpTask(text, false, 'SD-02')];
+    const prefix = `=== TEKST DO ANALIZY ===\n${text}\n=== KONIEC TEKSTU ===\n\n`;
+    for (const t of tasks) {
+      expect(t.prompt.startsWith(prefix)).toBe(true);
+      expect(t.systemInstruction).toBe(tasks[0].systemInstruction);
+    }
+    // negatywny: pytania nie stoją przed tekstem (inaczej każdy początek byłby inny i cache by nie działał)
+    for (const t of tasks) expect(t.prompt.indexOf('Pytani')).toBeGreaterThan(t.prompt.indexOf('=== KONIEC TEKSTU ==='));
+  });
+
   test('PDF: prompt nie wkleja tekstu, mówi o załączonym dokumencie', () => {
     const t = L.buildTasks('', true)[0];
     expect(t.prompt).not.toContain('=== TEKST DO ANALIZY ===');

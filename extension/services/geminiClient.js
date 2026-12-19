@@ -84,7 +84,22 @@ function arrayBufferToBase64(buffer) {
 /**
  * Downloads a PDF in the Service Worker and prepares a Gemini inlineData or fileData part.
  */
-export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null, signal = null) {
+/** Liczba stron PDF z samego pliku (bez parsera): /Count drzewa stron albo liczba obiektów /Type /Page. 0 = nie wiadomo. */
+export function countPdfPages(buffer) {
+  try {
+    const s = new TextDecoder('latin1').decode(buffer);
+    let max = 0;
+    for (const m of s.matchAll(/\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)|\/Count\s+(\d+)[^>]*?\/Type\s*\/Pages\b/g)) {
+      max = Math.max(max, Number(m[1] || m[2]) || 0);
+    }
+    if (max > 0) return max;
+    return (s.match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
+  } catch {
+    return 0;
+  }
+}
+
+export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null, signal = null, onMeta = null) {
   const log = typeof onLog === 'function' ? onLog : () => {};
   throwIfAborted(signal);
   log('info', `Pobieranie pliku PDF: ${pdfUrl}`);
@@ -103,11 +118,16 @@ export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null, signal = null
 
   const sizeKb = Math.round(buffer.byteLength / 1024);
   log('info', `Pobrano PDF (${sizeKb} KB). Przygotowywanie dla Gemini...`);
+  const meta = (upload) => {
+    if (typeof onMeta !== 'function') return;
+    try { onMeta({ kind: 'pdf', bytes: buffer.byteLength, pages: countPdfPages(buffer), upload }); } catch { /* tylko statystyka */ }
+  };
 
   // Use inlineData only for small PDFs (<= 1 MB); upload larger PDFs once via Files API
   // so 6-24 analysis tasks don't re-upload multi-megabyte base64 payloads repeatedly.
   if (buffer.byteLength <= 1024 * 1024) {
     log('info', `PDF <= 1 MB -> używam inlineData (${sizeKb} KB)`);
+    meta('inline');
     return {
       inlineData: {
         mimeType: 'application/pdf',
@@ -142,6 +162,7 @@ export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null, signal = null
     throw new Error('Gemini Files API nie zwróciło URI dla przesłanego pliku PDF.');
   }
   log('info', `PDF wgrany do Gemini Files API: ${fileUri}`);
+  meta('files');
   return {
     fileData: {
       mimeType: 'application/pdf',
@@ -153,8 +174,13 @@ export async function fetchPdfAsPart(pdfUrl, apiKey, onLog = null, signal = null
 /**
  * Calls Gemini generateContent endpoint with structured JSON output schema.
  */
-export async function callGeminiStructured({ apiKey, systemInstruction, prompt, responseSchema, pdfPart = null, taskLabel = '', onLog = null, signal = null }) {
+export async function callGeminiStructured({ apiKey, systemInstruction, prompt, responseSchema, pdfPart = null, taskLabel = '', onLog = null, signal = null, onRequest = null }) {
   const log = typeof onLog === 'function' ? onLog : () => {};
+  // Dziennik zapytań dla konsoli w panelu: każde wysłanie do Gemini (także ponowienia) = jeden wiersz
+  const report = (rec) => {
+    if (typeof onRequest !== 'function') return;
+    try { onRequest(rec); } catch { /* panel zamknięty: ignoruj */ }
+  };
   throwIfAborted(signal);
   if (!apiKey || !apiKey.trim()) {
     throw new Error('Brak klucza API Gemini. Wpisz klucz w ustawieniach wtyczki (popup).');
@@ -187,7 +213,16 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
     const model = modelsToTry[i];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(trimmedKey)}`;
     const t0 = Date.now();
+    const reqId = `${t0}-${Math.random().toString(36).slice(2, 8)}`;
+    let reported = false; // jedno zakończenie na wysłanie (błąd rzucony po HTTP nie dubluje wiersza)
+    const finish = (status, usage = null) => !reported && (reported = true) && report({
+      id: reqId, model, status, t0, ms: Date.now() - t0,
+      tokIn: usage ? usage.promptTokenCount ?? null : null,
+      cached: usage ? usage.cachedContentTokenCount ?? 0 : null,
+      tokOut: usage ? (usage.candidatesTokenCount || 0) + (usage.thoughtsTokenCount || 0) : null,
+    });
     log('info', `${taskLabel ? `[${taskLabel}] ` : ''}Zapytanie do modelu ${model}...`);
+    report({ id: reqId, model, status: 'pending', t0, ms: 0 });
 
     try {
       // Jeden sygnał: limit 35 s ALBO Stop użytkownika (zrywa połączenie z Gemini)
@@ -205,6 +240,7 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
       }
 
       if (!response.ok) {
+        finish(response.status);
         const errBody = await response.json().catch(() => ({}));
         const apiMsg = errBody?.error?.message || `HTTP ${response.status}`;
 
@@ -231,6 +267,7 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
       }
 
       const data = await response.json();
+      finish(response.status, data?.usageMetadata || null);
       const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!candidateText) {
         lastError = new Error(`Model ${model} zwrócił pustą odpowiedź.`);
@@ -243,6 +280,7 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
       return JSON.parse(candidateText);
     } catch (err) {
       if (isUserAbort(err, signal)) {
+        finish('stop');
         log('warn', `${taskLabel ? `[${taskLabel}] ` : ''}Przerwano zapytanie do ${model} (Stop).`);
         throw makeAbortError();
       }
@@ -250,8 +288,10 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
         throw err;
       }
       if (err.name === 'AbortError') {
+        finish('timeout');
         log('warn', `${taskLabel ? `[${taskLabel}] ` : ''}Model ${model} przekroczył limit czasu (35 s), próbuję kolejny...`);
       } else {
+        finish('sieć');
         log('warn', `${taskLabel ? `[${taskLabel}] ` : ''}Błąd sieci (${model}): ${err?.message || err}`);
       }
       lastError = err;
@@ -267,9 +307,9 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
 export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2, pdfPart = null, onLog = null, signal = null, onProgress = null) {
   const log = typeof onLog === 'function' ? onLog : () => {};
   // Postęp zadań dla panelu (start / done / error), bez wpływu na wynik
-  const progress = (task, state) => {
+  const progress = (task, state, info) => {
     if (typeof onProgress !== 'function') return;
-    try { onProgress(task.indexId, state); } catch { /* panel zamknięty: ignoruj */ }
+    try { onProgress(task.indexId, state, info); } catch { /* panel zamknięty: ignoruj */ }
   };
   const llmData = {};
   if (!Array.isArray(tasks) || tasks.length === 0) {
@@ -297,6 +337,7 @@ export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2,
           taskLabel: `${idx + 1}/${tasks.length}:${task.indexId}`,
           onLog: log,
           signal,
+          onRequest: (rec) => progress(task, 'request', rec),
         });
         if (res && typeof res === 'object') {
           Object.assign(llmData, res);
