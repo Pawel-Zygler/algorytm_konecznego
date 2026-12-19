@@ -1,0 +1,319 @@
+[
+  {
+    "ms": 176,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 177,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 178,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 179,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 185,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 185,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 185,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 186,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 188,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 196,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 198,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 201,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 202,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 202,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 205,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 206,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 210,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 210,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 210,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 215,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 217,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 220,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 220,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 222,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 222,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 225,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 225,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 233,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "event": "ZAMKNIĘCIE KRZYŻYKIEM"
+  },
+  {
+    "event": "PONOWNE OTWARCIE GŁOWĄ"
+  },
+  {
+    "event": "KLIK ANALIZUJ PONOWNIE"
+  },
+  {
+    "ms": 3074,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3079,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3080,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3082,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3083,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3083,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3085,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3086,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3088,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3089,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3093,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3093,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3094,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3096,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3096,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3101,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3101,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3102,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3103,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3104,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3105,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3106,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3107,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3107,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3109,
+    "event": "request",
+    "fromServiceWorker": true,
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3110,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3110,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  },
+  {
+    "ms": 3113,
+    "event": "requestfinished",
+    "url": "gemini-3-flash-preview:generateContent"
+  }
+]

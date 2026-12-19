@@ -6,6 +6,13 @@ Format opiera się na zasadach [Keep a Changelog](https://keepachangelog.com/pl/
 
 ## [Unreleased]
 
+### Stop analizy i wynik zachowany do odświeżenia strony (2026-12-19)
+- **Stop**: w trakcie analizy obok głowy Konecznego i w panelu jest czerwony przycisk „■ Stop”. Zrywa port `koneczny-analyze`; service worker przerywa wszystkie trwające `fetch` do Gemini (`AbortController`) i nie wysyła kolejnych zadań ani prób na innych modelach. Po Stop jednym kliknięciem „↻ Uruchom ponownie”. Odświeżenie lub zamknięcie karty w trakcie analizy też zrywa zapytania.
+- **Wynik zachowany**: gotowy wynik zostaje w pamięci content scriptu karty do odświeżenia strony. Zamknięcie panelu krzyżykiem lub głową i otwarcie popupu wtyczki nie kasują go; ponowne otwarcie pokazuje wynik bez zapytania. Nowa analiza tylko przyciskiem „↻ Analizuj ponownie” z informacją, kiedy powstał bieżący wynik.
+- **Stany głowy**: brak wyniku (klik = analiza, zużywa tokeny), w toku (niebieski znaczek, przycisk Stop), gotowy (zielony ✓), zatrzymano (■, „Uruchom ponownie”), błąd (czerwony !). Tylko w stanie „brak wyniku” kliknięcie głowy wydaje tokeny; podpowiedź głowy zawsze to mówi. Druga analiza w trakcie pierwszej jest niemożliwa.
+- Karta błędu czytelna na jasnym panelu, bez wzmianki o backendzie.
+- Nowy moduł `extension/services/analysisSession.js`; testy: `tests/pw/unit/analysisSession.unit.spec.ts`, `tests/pw/unit/geminiAbort.unit.spec.ts`, `tests/pw/integration/geminiAbort.int.spec.ts`, `e2e/specs/analysis-stop.spec.ts` (`npm run test:e2e:stop`, część `test:pyramid`).
+
 ## [3.0.0] - 2026-12-16
 
 ### Wersja 3.0: nowy dashboard v3 (wariant A, wybór Pawła 2026-12-16)

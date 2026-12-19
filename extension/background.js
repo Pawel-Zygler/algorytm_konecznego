@@ -4,7 +4,7 @@
  */
 
 import { buildTasksForAnalysis } from './services/prompts.js';
-import { runTasksWithConcurrency, fetchPdfAsPart } from './services/geminiClient.js';
+import { runTasksWithConcurrency, fetchPdfAsPart, isUserAbort, makeAbortError } from './services/geminiClient.js';
 import { calculateKonecznyMetrics, applyKonecznyClassifier, normalizeLlmData } from './services/konecznyEngine.js';
 import { recordAndGetHistoryStats } from './services/historyStorage.js';
 // v3 (UMD, kolejność ważna: dane → klasyfikator → etap LLM → przełącznik)
@@ -17,20 +17,20 @@ import './services/modelSwitch.js';
  * Etap v3: 131 pytań do tekstu (7 zadań po wyznaczniku) → weryfikacja cytatów (S-01) → klasyfikator v3.
  * Zwraca obiekt dla result.v3: { result, answers, mode, shown, downgraded, notes } albo { error }.
  */
-async function runV3(text, isPdf, pdfPart, apiKey, mode, log) {
+async function runV3(text, isPdf, pdfPart, apiKey, mode, log, signal = null) {
   const L = globalThis.LlmV3;
   const V3 = globalThis.KonecznyModelV3;
   const notes = [];
   const tasks = L.buildTasks(text, isPdf);
   log('info', `[v3] Pytania do tekstu: ${tasks.length} porcji, 131 stwierdzeń`);
-  const raw = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log);
+  const raw = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log, signal);
   let ver = L.verify(raw, text, { isPdf });
 
   // S-08: siły mieszane bez wskazanej przewagi → dopytaj o SD-02
   if (ver.plain['SD-01'] === 'P' && (ver.plain['SD-02'] || '?') === '?') {
     log('info', '[v3] SD-01 = P bez przewagi sił: dopytuję o SD-02 (S-08)');
     try {
-      const extra = await runTasksWithConcurrency([L.buildFollowUpTask(text, isPdf, 'SD-02')], apiKey, 1, pdfPart, log);
+      const extra = await runTasksWithConcurrency([L.buildFollowUpTask(text, isPdf, 'SD-02')], apiKey, 1, pdfPart, log, signal);
       const v2 = L.verify(extra, text, { isPdf });
       if (v2.answers['SD-02']) {
         ver.answers['SD-02'] = v2.answers['SD-02'];
@@ -38,6 +38,7 @@ async function runV3(text, isPdf, pdfPart, apiKey, mode, log) {
         ver.downgraded.push(...v2.downgraded);
       }
     } catch (e) {
+      if (isUserAbort(e, signal)) throw e;
       log('warn', `[v3] Dopytanie o SD-02 nie powiodło się: ${e?.message || e}`);
     }
     if ((ver.plain['SD-02'] || '?') === '?') {
@@ -57,7 +58,7 @@ async function runV3(text, isPdf, pdfPart, apiKey, mode, log) {
   return { result, answers: ver.answers, mode, shown: mode === 'v3', downgraded: ver.downgraded };
 }
 
-async function handleAnalyzeText(payload, apiKey, onLog = null) {
+async function handleAnalyzeText(payload, apiKey, onLog = null, signal = null) {
   const log = (level, message) => {
     const prefix = '[Koneczny SW]';
     if (level === 'error') console.error(prefix, message);
@@ -83,17 +84,25 @@ async function handleAnalyzeText(payload, apiKey, onLog = null) {
 
   log('info', `Start analizy: tryb=${normalizedMode}, typ=${isPdf ? 'PDF' : 'HTML'}, zadań=${tasks.length}`);
 
-  const pdfPart = isPdf ? await fetchPdfAsPart(pdfUrl, apiKey, log) : null;
+  const pdfPart = isPdf ? await fetchPdfAsPart(pdfUrl, apiKey, log, signal) : null;
   const modelVersion = globalThis.ModelSwitch.resolveVersion({ modelVersion: payload?.model_version });
   const wantV3 = modelVersion !== 'v2' && !isPartial;
   // v2 i v3 równolegle; błąd v3 nie psuje wyniku v2
   const v3Promise = wantV3
-    ? runV3(text || '', isPdf, pdfPart, apiKey, modelVersion, log).catch((err) => {
+    ? runV3(text || '', isPdf, pdfPart, apiKey, modelVersion, log, signal).catch((err) => {
+      if (isUserAbort(err, signal)) return { aborted: true, mode: modelVersion, shown: false };
       log('error', `[v3] Błąd etapu v3: ${err?.message || err}`);
       return { error: err?.message || String(err), mode: modelVersion, shown: false };
     })
     : Promise.resolve(null);
-  const llmData = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log);
+  let llmData;
+  try {
+    llmData = await runTasksWithConcurrency(tasks, apiKey, 2, pdfPart, log, signal);
+  } catch (err) {
+    // Stop: poczekaj, aż etap v3 też przestanie (jego zapytania są zrywane tym samym sygnałem)
+    if (isUserAbort(err, signal)) await v3Promise;
+    throw err;
+  }
 
   log('info', `Zebrano odpowiedzi dla ${Object.keys(llmData).length}/${tasks.length} sekcji. Liczę metryki Konecznego...`);
   // Wskaźniki o przeciwnym kierunku są odwracane; raw_ratings przechowuje wyniki po odwróceniu
@@ -109,6 +118,7 @@ async function handleAnalyzeText(payload, apiKey, onLog = null) {
   result.mode = normalizedMode === 'mantis' ? 'jmantis' : normalizedMode;
 
   const v3 = await v3Promise;
+  if (signal && signal.aborted) throw makeAbortError();
   if (v3) {
     if (v3.result) {
       v3.comparison = globalThis.ModelSwitch.compare(
@@ -133,14 +143,29 @@ if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onConnect)
 
     let disconnected = false;
     let keepaliveTimer = null;
+    // Jeden AbortController na port = na jedną analizę. Stop (CANCEL), rozłączenie portu
+    // (Stop w content.js, odświeżenie/zamknięcie karty) zrywa wszystkie trwające fetch do Gemini
+    // i blokuje wysłanie kolejnych zadań.
+    const controller = new AbortController();
+    const abort = (why) => {
+      if (controller.signal.aborted) return;
+      console.warn('[Koneczny SW]', `Przerywam analizę (${why}): zrywam połączenia z Gemini.`);
+      controller.abort();
+    };
 
     port.onDisconnect.addListener(() => {
       disconnected = true;
       if (keepaliveTimer) clearInterval(keepaliveTimer);
+      abort('port rozłączony');
     });
 
     port.onMessage.addListener((message) => {
-      if (!message || message.action !== 'ANALYZE_TEXT') return;
+      if (!message) return;
+      if (message.action === 'CANCEL') {
+        abort('Stop użytkownika');
+        return;
+      }
+      if (message.action !== 'ANALYZE_TEXT') return;
 
       keepaliveTimer = setInterval(() => {
         if (!disconnected) {
@@ -162,19 +187,26 @@ if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onConnect)
         }
       };
 
-      handleAnalyzeText(message.payload, message.apiKey, emitLog)
+      handleAnalyzeText(message.payload, message.apiKey, emitLog, controller.signal)
         .then((data) => {
           if (!disconnected) {
             port.postMessage({ type: 'RESULT', ok: true, data });
           }
         })
         .catch((err) => {
+          const aborted = isUserAbort(err, controller.signal);
+          if (aborted) console.warn('[Koneczny SW]', 'Analiza zatrzymana: nie wysyłam kolejnych zapytań do Gemini.');
           if (!disconnected) {
-            port.postMessage({
-              type: 'RESULT',
-              ok: false,
-              error: err?.message || 'Nieznany błąd analizy w trybie Chrome.',
-            });
+            try {
+              port.postMessage({
+                type: 'RESULT',
+                ok: false,
+                aborted,
+                error: err?.message || 'Nieznany błąd analizy w trybie Chrome.',
+              });
+            } catch {
+              // Ignore if port already closed
+            }
           }
         })
         .finally(() => {
