@@ -6,6 +6,17 @@ Format opiera się na zasadach [Keep a Changelog](https://keepachangelog.com/pl/
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-20
+
+### Kilka źródeł do każdego działu
+- Kliknięcie głowy otwiera listę 7 działów (Trójprawo, Prawo publiczne i prywatne, Pięciomian, Etyka w życiu publicznym, Supremacja sił duchowych, Ustrój zbiorowości, Stosunek do czasu) i nic nie wysyła. Analizę uruchamia „Start” przy dziale albo „Analizuj wszystkie”.
+- Do każdego działu można dodać kilka źródeł obok badanej strony: link do strony HTML lub PDF albo wklejony tekst (od 200 znaków). Dla frazy „Polska” wtyczka podpowiada po 3 akty prawne z ISAP (API Sejmu) na dział, dobrane do pytań działu.
+- Przycisk działu zmienia się w miejscu: Zapisz → Start / Do kolejki → W kolejce → Analizuje… → „N z M z cytatem ▸”. Najwyżej 2 działy naraz, Stop zostawia gotowe działy. Gotowy dział da się przeczytać, zanim skończą się inne.
+- Zapytanie działu: [ta strona][źródła działu][pytania]. Ta strona jest zawsze pierwsza, więc Gemini bierze ją z pamięci podręcznej. Źródło użyte w kilku działach i PDF strony są pobierane raz.
+- Cytat w odpowiedzi ma nazwę źródła. Cytaty z PDF są oznaczone jako niesprawdzone (S-01).
+- Po 7 działach dashboard z kolumną źródeł każdego działu. Źródła działów zostają zapamiętane dla adresu strony; wynik, jak dotąd, do odświeżenia strony.
+- Błąd Gemini (klucz, limit) wstrzymuje kolejkę; „Spróbuj ponownie” puszcza resztę.
+
 ### Jeden silnik: v3 (2026-12-19)
 - Wtyczka liczy już tylko algorytm v3 (macierz v3.0). Service worker wysyła do Gemini wyłącznie 7 porcji pytań v3 (131 stwierdzeń) i ewentualne dopytanie o SD-02; wcześniej każda analiza wysyłała drugie tyle zapytań dawnego silnika.
 - Panel: u góry werdykt v3 („Cywilizacja”: cywilizacja albo mieszanka z przewagą, status, liczba odpowiedzi z cytatem, złamane weta, uwagi klasyfikatora), pod nim przewagi w działach, ścieżka diagramu i szuflady odpowiedzi. Wcześniej sekcja „Cywilizacja” pokazywała wynik dawnego klasyfikatora, który mógł przeczyć widokowi v3 (np. program PiS: „Nierozstrzygnięta” nad odpowiedziami v3 dającymi mieszankę).

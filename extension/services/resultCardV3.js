@@ -33,7 +33,7 @@
   const GROUPS = [
     { prefix: 'TP', name: 'Trójprawo' },
     { prefix: 'PP', name: 'Prawo publ. i pryw.' },
-    { prefix: 'QX', name: 'Quincunx' },
+    { prefix: 'QX', name: 'Pięciomian' },
     { prefix: 'ET', name: 'Etyka publiczna' },
     { prefix: 'SD', name: 'Siły duchowe' },
     { prefix: 'US', name: 'Ustrój' },
