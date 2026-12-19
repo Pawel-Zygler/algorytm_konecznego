@@ -264,8 +264,13 @@ export async function callGeminiStructured({ apiKey, systemInstruction, prompt, 
 /**
  * Executes an array of prompt tasks with bounded concurrency and merges results into llmData.
  */
-export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2, pdfPart = null, onLog = null, signal = null) {
+export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2, pdfPart = null, onLog = null, signal = null, onProgress = null) {
   const log = typeof onLog === 'function' ? onLog : () => {};
+  // Postęp zadań dla panelu (start / done / error), bez wpływu na wynik
+  const progress = (task, state) => {
+    if (typeof onProgress !== 'function') return;
+    try { onProgress(task.indexId, state); } catch { /* panel zamknięty: ignoruj */ }
+  };
   const llmData = {};
   if (!Array.isArray(tasks) || tasks.length === 0) {
     return llmData;
@@ -281,6 +286,7 @@ export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2,
       const idx = cursor;
       cursor += 1;
       const task = tasks[idx];
+      progress(task, 'start');
       try {
         const res = await callGeminiStructured({
           apiKey,
@@ -295,8 +301,10 @@ export async function runTasksWithConcurrency(tasks, apiKey, maxConcurrency = 2,
         if (res && typeof res === 'object') {
           Object.assign(llmData, res);
         }
+        progress(task, 'done');
       } catch (err) {
         if (isUserAbort(err, signal)) return;
+        progress(task, 'error');
         log('error', `Błąd zadania ${task.indexId}: ${err?.message || err}`);
         if (!firstError) firstError = err;
       }

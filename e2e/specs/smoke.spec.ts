@@ -43,7 +43,7 @@ test.describe('Smoke: wtyczka i dashboard v3', () => {
   test('Krok 3: nagłówek — eksport JSON z werdyktem v3, licznik czasu, pełny ekran', async ({ page }) => {
     await openWithResult(page, 'pis');
     await expect(page.locator('.koneczny-verdict')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('#koneczny-header-timer')).toContainText('⏱️');
+    await expect(page.locator('#koneczny-header-timer')).toHaveText(/^\d+,\d s$/);
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
