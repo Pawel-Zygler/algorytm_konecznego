@@ -1,6 +1,6 @@
 # Algorytm Konecznego 3.0: specyfikacja
 
-Ten katalog to specyfikacja v3.0 w plikach tekstowych, które da się porównywać w diffie. Kod aplikacji jeszcze jej nie implementuje: testy akceptacyjne v3 są oznaczone `test.fail()` i zaczną przechodzić w kolejnych PR-ach (`PLAN-MIGRACJI.md`, część 3).
+Ten katalog to specyfikacja v3.0 w plikach tekstowych, które da się porównywać w diffie. Wtyczka (`extension/`) ma jeden silnik, który ją implementuje: `konecznyModelV3.js` z etapem LLM `llmV3.js`.
 
 Spis plików: `docs-index.md`.
 

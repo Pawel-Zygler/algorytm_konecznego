@@ -1,18 +1,18 @@
 # Algorytm Konecznego – Playwright E2E Automation Framework
 
-## Piramida testów (wersja 2.0)
+## Piramida testów
 
 | Poziom | Gdzie | Ile | Co sprawdza | Uruchomienie |
 | :--- | :--- | :--- | :--- | :--- |
 | **Unit** (podstawa) | `tests/pw/unit/*.unit.spec.ts` | dużo, milisekundy | czyste funkcje (`extension/services/*.js`) i reguły kodu (np. „stare przyciski info nie wracają”) | `npm run test:unit` |
 | **Integration** (środek) | `tests/pw/integration/*.int.spec.ts` | średnio | moduł + DOM + CSS w prawdziwym Chromium, bez wtyczki (hover, focus, pozycjonowanie, gradient) | `npm run test:integration` |
-| **E2E** (szczyt) | `e2e/specs/*.spec.ts` | mało | wtyczka załadowana w Chromium, wynik analizy podstawiony w service workerze (`mockAnalyzeFixture`) | `npm run test:smoke`, `npm run test:e2e:why` |
+| **E2E** (szczyt) | `e2e/specs/*.spec.ts` | mało | wtyczka załadowana w Chromium; Gemini z nagranymi odpowiedziami v3 w service workerze (`e2e/fixtures/v3-setup.ts`) albo gotowy wynik v3 (`mockAnalyzeResult` + `v3Result()`) | `npm run test:smoke`, `npm run test:e2e:stop`, `npm run test:e2e:v3`, `npm run test:e2e` (wszystkie) |
 
-Całość od dołu: `npm run test:pyramid` (lub `make test-pyramid`). Testy w Pythonie (`pytest tests/unit`) sprawdzają moduły wtyczki uruchamiane w Node i kontrakt zakładek.
+Całość od dołu: `npm run test:pyramid` (lub `make test-pyramid`): najpierw macierz v3 (`test:v3:macierz`, musi być w 100% zielona), potem unit, integration i e2e. Testy w Pythonie (`pytest tests/unit`) uruchamiają service worker i klienta Gemini w Node.
 
 ### Zasady
 1. **Każda funkcja ma nowy test** — logikę wydzielamy do czystego modułu w `extension/services/` i pokrywamy testem unit; zachowanie w DOM testem integration; jeden scenariusz użytkownika testem e2e.
-2. **Każdy bug = nowy test albo reguła** — nazwa testu zaczyna się od `bug:` (np. „bug: aktywna karta poza przewijanym rzędem”). Reguły kodu (statyczne) są w `tests/pw/unit/dashboardRules.unit.spec.ts`.
+2. **Każdy bug = nowy test albo reguła** — nazwa testu zaczyna się od `bug:`. Reguły kodu (statyczne) są w `tests/pw/unit/bezStaregoSilnika.unit.spec.ts` (jeden silnik v3, bez przełącznika wersji i dawnego dashboardu).
 3. **Testy pozytywne i negatywne** — każdy blok ma przypadki z prefiksem `negatywny:` (brak danych, `-1`, złe wejście, XSS).
 4. **Znany, nienaprawiony bug** — test z `test.fail()` i opisem; gdy ktoś go naprawi, test zrobi się czerwony i trzeba zdjąć oznaczenie.
 
@@ -62,7 +62,7 @@ Zaprojektowany według 4 fundamentalnych filarów inżynierii testów automatycz
   npm run test:resume
   ```
   *(Uruchamia wyłącznie te przypadki testowe, które zgłosiły błąd w poprzednim przebiegu).*
-- **Granularność testów:** Przypadki testowe w `e2e/specs/` są podzielone na niezależne jednostki (np. Krok 1: Inicjalizacja, Krok 2: Analiza i Zakładki, Krok 3: Eksport JSON). Awaria w Kroku 3 pozwala po poprawce wznowić tylko Krok 3 w czasie poniżej 6 sekund.
+- **Granularność testów:** Przypadki testowe w `e2e/specs/` są podzielone na niezależne jednostki (np. Krok 1: Inicjalizacja, Krok 2: Werdykt v3, Krok 3: Eksport JSON). Awaria w Kroku 3 pozwala po poprawce wznowić tylko Krok 3 w czasie poniżej 6 sekund.
 
 ---
 
@@ -87,8 +87,9 @@ Gdy jakikolwiek test nie przejdzie, w katalogu `test-results/` oraz w raporcie H
 
 | Zadanie | Makefile | NPM Script |
 |---|---|---|
-| **Smoke Suite (Kroki 1, 2, 3)** | `make test-smoke` | `npm test` lub `npm run test:smoke` |
-| **Regression Suite (Zaawansowane Use Cases)** | `make test-regression` | `npm run test:regression` lub `npm run test:e2e` |
+| **Cała piramida** | `make test-pyramid` | `npm test` lub `npm run test:pyramid` |
+| **Smoke Suite** | `make test-smoke` | `npm run test:smoke` |
+| **Wszystkie testy e2e wtyczki** | `make test-e2e` | `npm run test:e2e` |
 | **Uruchomienie z logami zdarzeń na żywo** | `make test-logs` | `npm run test:logs` |
 | **Uruchomienie z wewnętrznymi logami API silnika** | `make test-api-logs` | `npm run test:api-logs` |
 | **Wznowienie po poprawce błędu** | `make test-resume` | `npm run test:resume` |
@@ -106,11 +107,16 @@ Gdy jakikolwiek test nie przejdzie, w katalogu `test-results/` oraz w raporcie H
 ```
 e2e/
 ├── fixtures/
-│   ├── extension.fixture.ts                     # Zarządzanie profilem, izolacja, logi i zrzuty
-│   ├── mock_polska_result.json                  # Deterministyczny payload analizy Polski (Cyw. Łacińska)
-│   └── mock_german_confederation_result.json    # Deterministyczny payload German Confederation (Cyw. Bizantyńska)
+│   ├── extension.fixture.ts     # profil, izolacja, logi, zrzuty; mockAnalyzeResult (wynik w service workerze)
+│   ├── v3-setup.ts              # strona z cytatami PiS, Gemini z odpowiedziami v3, dziennik zapytań, v3Result()
+│   └── mock_polska.html         # strona testowa dla smoke
 ├── specs/
-│   ├── smoke.spec.ts                            # Smoke Scope (Kroki 1, 2, 3 - FAB, Dashboard, Eksport)
-│   └── regression.spec.ts                       # Regression Scope (German Confederation, cytaty NotebookLM, 5 zakładek)
-└── README.md                                    # Niniejsza dokumentacja (pełna specyfikacja ISTQB: docs/TEST_SCENARIOS.md)
+│   ├── smoke.spec.ts            # wtyczka, werdykt v3, nagłówek (JSON, licznik, pełny ekran), język
+│   ├── v3-engine.spec.ts        # cała droga v3, tylko zapytania v3, dawne ustawienia → v3
+│   ├── v3-macierz.spec.ts       # silnik w service workerze = wyrocznia macierzy (@macierz)
+│   ├── v3-visual.spec.ts        # visual regression panelu
+│   ├── popup.spec.ts            # popup bez przełącznika wersji, dawne ustawienia
+│   ├── analysis-stop.spec.ts    # Stop, wynik do odświeżenia strony
+│   └── fab-position.spec.ts     # przesuwanie i ukrywanie głowy
+└── README.md
 ```

@@ -13,7 +13,7 @@ const CIVS = ['latin', 'byzantine', 'turanian', 'jewish', 'brahmin', 'arab', 'ch
 const SHORT = { latin: 'łac', byzantine: 'biz', turanian: 'tur', jewish: 'żyd', brahmin: 'bra', arab: 'ara', chinese: 'chi' };
 
 // Węzły rysunku 1 (diagram/przeplyw.md). Spójność z diagramem sprawdza test unit.
-export const NODE_IDS = ['QX-13', 'SD-11', 'PP-08', 'PP-18', 'SD-12', 'SD-01', 'PP-03', 'US-01', 'US-04', 'PP-02', 'PP-17', 'PP-04', 'SD-13', 'TP-04', 'PP-19', 'TP-03'];
+export const NODE_IDS = ['QX-13', 'SD-11', 'PP-08', 'PP-18', 'US-18', 'SD-12', 'SD-01', 'PP-03', 'US-01', 'US-04', 'PP-02', 'PP-17', 'PP-04', 'SD-13', 'TP-04', 'PP-19', 'TP-03'];
 
 // Kolejne małe PR-y z PLAN-MIGRACJI.md (część 3). Tu tylko to, czego potrzebuje przypisanie stwierdzeń.
 export const PR = {

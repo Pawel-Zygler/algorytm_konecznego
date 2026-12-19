@@ -83,6 +83,3 @@ export function partyAnswers(p: PartyCase): Record<string, Answer> {
 export function loadV3(): any {
   return require(path.join(ROOT, 'extension/services/konecznyModelV3.js'));
 }
-export function loadSwitch(): any {
-  return require(path.join(ROOT, 'extension/services/modelSwitch.js'));
-}

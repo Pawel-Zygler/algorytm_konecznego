@@ -119,7 +119,7 @@ Każde stwierdzenie trafia do PR04 (dane v3 w runtime) i PR08 (pytanie do tekstu
 | US-15 | Ustrój zbiorowości | Jedność zbiorowości osiąga się przez ujednostajnienie: jedno prawo, jedna admin… | łac | — | ustroj R2.10; ustroj R5.4 | PR06 weta |
 | US-16 | Ustrój zbiorowości | Jedność w rozmaitości: wspólna metoda i cel przy różnorodności odmian, samorząd… | łac | — | ustroj R2.10; ustroj R5.4 | PR06 weta |
 | US-17 | Ustrój zbiorowości | Zbiorowość (zwłaszcza państwo) jest urządzona jako mechanizm: z planu, utrzymyw… | łac | — | ustroj R4.8; ustroj R5.5; ustroj R5.6 | PR06 weta |
-| US-18 | Ustrój zbiorowości | Zbiorowość jest podzielona na dziedziczne, sakralnie ustalone kasty z własną au… | bra | — | ustroj R0.2; ustroj R3.5 | PR06 weta |
+| US-18 | Ustrój zbiorowości | Zbiorowość jest podzielona na dziedziczne, sakralnie ustalone kasty z własną au… | bra | rys. 1 | ustroj R0.2; ustroj R3.5 | PR05 rys. 1: kandydat |
 | US-19 | Ustrój zbiorowości | Społeczeństwo nie ma legalnej drogi wpływu na państwo i umie tylko robić rewolu… | — | — | ustroj R4.8 | PR07 przewaga w mieszance i sygnały |
 | US-20 | Ustrój zbiorowości | Treść ma pierwszeństwo przed formą (obrzędem, procedurą, literą przepisu). | — | — | uzupelnienia U-11 | PR07 przewaga w mieszance i sygnały |
 | US-21 | Ustrój zbiorowości | Władza i urzędnicy odpowiadają przed społeczeństwem lub prawem. | — | — | uzupelnienia U-12 | PR07 przewaga w mieszance i sygnały |

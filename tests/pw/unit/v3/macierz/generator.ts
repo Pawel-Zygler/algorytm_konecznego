@@ -99,7 +99,7 @@ export function mieszanki(m: Macierz = M): Przypadek[] {
   return out;
 }
 
-/** Stwierdzenia, od których zależy krawędź węzła (Q2: SD-12 przy P; Q3: SD-02 przy P). */
+/** Stwierdzenia, od których zależy krawędź węzła (Q2: SD-12, ustroj R0.3; Q3: SD-02 przy P; Q4a: R7.6a w samych US-01, US-04). */
 export const NODE_IDS: Record<string, string[]> = {
   ...Object.fromEntries(Object.values(RYS1).map((n) => [n.node, n.ids])),
   Q2: ['SD-11', 'PP-08', 'SD-12'],

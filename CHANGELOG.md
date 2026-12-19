@@ -6,6 +6,16 @@ Format opiera się na zasadach [Keep a Changelog](https://keepachangelog.com/pl/
 
 ## [Unreleased]
 
+### Jeden silnik: v3 (2026-12-19)
+- Wtyczka liczy już tylko algorytm v3 (macierz v3.0). Service worker wysyła do Gemini wyłącznie 7 porcji pytań v3 (131 stwierdzeń) i ewentualne dopytanie o SD-02; wcześniej każda analiza wysyłała drugie tyle zapytań dawnego silnika.
+- Panel: u góry werdykt v3 („Cywilizacja”: cywilizacja albo mieszanka z przewagą, status, liczba odpowiedzi z cytatem, złamane weta, uwagi klasyfikatora), pod nim przewagi w działach, ścieżka diagramu i szuflady odpowiedzi. Wcześniej sekcja „Cywilizacja” pokazywała wynik dawnego klasyfikatora, który mógł przeczyć widokowi v3 (np. program PiS: „Nierozstrzygnięta” nad odpowiedziami v3 dającymi mieszankę).
+- Popup: tylko klucz API i ustawienia głowy. Zniknęły „Wersja algorytmu” oraz tryby Mantis / Lite / Pełna z wyborem indeksów.
+- Dawne ustawienia (`modelVersion`, `analysisMode`, `selectedIndices`, `koneczny_history`) są usuwane przy starcie service workera (`extension/services/settingsMigration.js`); zapisane „v2” albo „both” daje analizę v3.
+- Eksport JSON: `werdykt`, `odpowiedzi_tekstu`, `zamienione_na_nieznane` zamiast pól dawnego dashboardu.
+- Usunięte moduły: `modelSwitch.js`, `konecznyModel.js`, `konecznyEngine.js`, `prompts.js`, `resultCard.js`, `whyTooltip.js`, `historyStorage.js`; z `content.js` dashboard z zakładkami (sakralność, duch, generalia, chyżość, Quincunx), drzewa decyzyjne, tooltip „dlaczego”, natężenie cech, historia wyników i nieużywana animacja „czołgu”. Usunięte też `shared/koneczny_model.json`, skrypty synchronizacji, `ui_mockups/`, `examples/`, `preview_diagrams.html`, `DESIGN_DOC.md`, `docs/TEST_SCENARIOS.md`, `docs/v3/zrodla/algorytm-v2.md` i stare zrzuty v1.6.
+- **Zmiana metody (rys. 1)**: silnik i wyrocznia macierzy idą za trzema regułami ustroju, dotąd oznaczonymi jako znane rozbieżności (`test.fail()`): R0.2 — węzeł Q2a pyta o kasty przez PP-18 albo US-18; R0.3 — SD-12 = T prowadzi do arabskiej półsakralnej także bez SD-11/PP-08 = P; R7.6a — władca-właściciel bez obozu (US-04 = T, US-01 = F) daje mieszankę z kandydatem bizantyńskim i turańską jako składnikiem (`mixture_reason: 'turanian_component'`). Macierz nie ma już testów `bug:`.
+- Testy: usunięte testy dawnego silnika i dashboardu; nowe `tests/pw/unit/bezStaregoSilnika.unit.spec.ts`, `tests/pw/unit/settingsMigration.unit.spec.ts`, `e2e/specs/popup.spec.ts`, przepisane `e2e/specs/smoke.spec.ts` i `e2e/specs/v3-engine.spec.ts` (tylko zapytania v3, dawne ustawienia → v3).
+
 ### Stop analizy i wynik zachowany do odświeżenia strony (2026-12-19)
 - **Stop**: w trakcie analizy obok głowy Konecznego i w panelu jest czerwony przycisk „■ Stop”. Zrywa port `koneczny-analyze`; service worker przerywa wszystkie trwające `fetch` do Gemini (`AbortController`) i nie wysyła kolejnych zadań ani prób na innych modelach. Po Stop jednym kliknięciem „↻ Uruchom ponownie”. Odświeżenie lub zamknięcie karty w trakcie analizy też zrywa zapytania.
 - **Wynik zachowany**: gotowy wynik zostaje w pamięci content scriptu karty do odświeżenia strony. Zamknięcie panelu krzyżykiem lub głową i otwarcie popupu wtyczki nie kasują go; ponowne otwarcie pokazuje wynik bez zapytania. Nowa analiza tylko przyciskiem „↻ Analizuj ponownie” z informacją, kiedy powstał bieżący wynik.

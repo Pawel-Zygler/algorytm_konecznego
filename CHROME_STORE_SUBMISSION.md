@@ -16,16 +16,19 @@ Ten plik zawiera gotowe teksty do skopiowania w formularzu **Google Chrome Web S
 ```markdown
 Koneczny Civilization Analyzer to cyfrowe narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949).
 
-Wtyczka umożliwia analizę tekstów źródłowych (artykułów naukowych, aktów prawnych, konstytucji oraz dokumentów historycznych i publicznych) pod kątem klasycznych kategorii historiozoficznych:
-- Dwoistości prawa (prywatnego i publicznego),
-- Pięciomianu bytu społecznego (Quincunx: Dobro, Prawda, Zdrowie, Dobrobyt, Piękno),
-- Statusu i suwerenności autokrytyki sumienia oraz personalizmu,
-- Indeksu sakralności porządku prawnego i supremacji ducha.
+Wtyczka umożliwia analizę tekstów źródłowych (artykułów naukowych, aktów prawnych, konstytucji oraz dokumentów historycznych i publicznych) metodą Konecznego: 131 pytań do tekstu w siedmiu wyznacznikach cywilizacji:
+- trójprawa (rodzina, własność, dziedziczenie),
+- prawa publicznego i prywatnego,
+- Quincunxa (Dobro, Prawda, Zdrowie, Dobrobyt, Piękno),
+- etyki w życiu publicznym,
+- sił duchowych i religii,
+- ustroju zbiorowości,
+- stosunku do czasu.
 
 Główne cechy:
 - Działa bezpośrednio w przeglądarce (Direct Chrome Mode z użyciem klucza Google Gemini API).
 - Wspiera analizę stron HTML oraz dokumentów PDF.
-- Interaktywny panel z wykresami (radar Quincunxa, szczeble zrzeszenia cywilizacyjnego, drzewo mantis).
+- Interaktywny panel: werdykt z wetami, przewagi cywilizacji w działach, ścieżka diagramu przepływu i odpowiedzi tekstu z cytatami.
 - Eksport pełnych wyników badań i diagnozy do ustrukturyzowanego formatu JSON.
 
 Uwaga metodologiczna: Narzędzie służy wyłącznie do celów edukacyjnych, akademickich i badawczych. Klasyfikacje odnoszą się ściśle do struktur systemów prawnych i normatywnych opisanych w dziełach prof. Konecznego.

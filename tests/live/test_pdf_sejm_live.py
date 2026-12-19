@@ -65,7 +65,6 @@ const response = await new Promise((resolve) => {{
         pdf_url: {json.dumps(SEJM_DRUK_3003_PDF_URL)},
         url: {json.dumps(SEJM_DRUK_3003_PDF_URL)},
         title: 'Druk nr 3003 - Projekt ustawy o środkach ograniczających',
-        mode: 'mantis',
       }},
     }},
     {{}},
@@ -93,11 +92,9 @@ console.log(JSON.stringify(response));
         assert res.get("ok") is True, f"Analysis failed: {res.get('error')}"
         data = res["data"]
         assert data["analyzed_via"] == "chrome-direct"
-        assert data.get("primary_civilization")
-        assert len(data.get("mantis_gates", [])) == 5
-
-        raw_ratings = data.get("raw_ratings", {})
-        assert "sacrality_scores" in raw_ratings
-        assert "legal_dualism_scores" in raw_ratings
+        v3 = data["v3"]
+        assert v3["result"]["key"]
+        assert v3["result"]["status"]
+        assert len(v3["answers"]) > 0
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)

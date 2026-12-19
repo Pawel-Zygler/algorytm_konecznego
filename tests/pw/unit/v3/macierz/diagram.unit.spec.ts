@@ -41,7 +41,7 @@ const OCZEKIWANE_KRAWEDZIE = (() => {
     else if ('end' in out!) s.add(`${n.node}[${ans}]→nieokreślone`);
     else s.add(`${n.node}[${ans}]→S-06`);
   }
-  for (const e of ['Q2[P]→Q2b', 'Q2[P]→Q3', 'Q3[T]→latin', 'Q3[P]→latin', 'Q3[P]→Q4', 'Q3[F]→Q4', 'Q3[?]→S-06']) s.add(e);
+  for (const e of ['Q2[P]→Q2b', 'Q2[F]→Q2b', 'Q2[?]→Q2b', 'Q2[P]→Q3', 'Q4a[F]→mieszanka:turanian_component', 'Q3[T]→latin', 'Q3[P]→latin', 'Q3[P]→Q4', 'Q3[F]→Q4', 'Q3[?]→S-06']) s.add(e);
   return [...s].sort();
 })();
 
@@ -88,7 +88,7 @@ test.describe('[v3 macierz] Pokrycie diagramu', () => {
       'status:determined', 'status:partial', 'status:mixed', 'status:undetermined',
       ...['latin', 'byzantine', 'turanian', 'jewish', 'brahmin', 'arab', 'chinese', 'mixed', 'undetermined'].map((k) => `key:${k}`),
       'krok:1', 'krok:2', 'krok:3', 'krok:4', 'krok:5', 'krok:0',
-      'mieszanka:złamane weto', 'mieszanka:quincunx', 'mieszanka:turanian_background', 'mieszanka:no_monism',
+      'mieszanka:złamane weto', 'mieszanka:quincunx', 'mieszanka:turanian_background', 'mieszanka:turanian_component', 'mieszanka:no_monism',
       'mieszanka bez przewagi', 'mieszanka przy < 6 odpowiedziach (S-05)',
       'siły:spiritual', 'siły:physical', 'siły:mixed_spiritual', 'siły:mixed_physical', 'błąd S-08',
     ];

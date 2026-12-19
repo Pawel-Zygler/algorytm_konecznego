@@ -30,7 +30,7 @@ jobs:
           node -c extension/content.js
           node -c extension/popup.js
 
-      - name: Run Python unit tests (moduły wtyczki w Node, kontrakt zakładek)
+      - name: Run Python unit tests (service worker i klient Gemini w Node)
         continue-on-error: true
         env:
           PYTHONPATH: .
@@ -53,17 +53,14 @@ jobs:
       - name: Playwright Integration (moduły + DOM w Chromium, blokujący)
         run: npm run test:integration
 
-      - name: Playwright E2E - tooltip „dlaczego” i gradient natężenia (blokujący)
-        run: xvfb-run npm run test:e2e:why
-
-      - name: Run Playwright Smoke Test (Kroki 1, 2, 3 - BRAMKA BLOKUJĄCA CI/CD)
+      - name: Run Playwright Smoke Test (BRAMKA BLOKUJĄCA CI/CD)
         run: |
           xvfb-run npm run test:smoke
 
-      - name: Run Playwright Regression Test Suite (Kroki 1-5 - Non-blocking / Informational)
-        continue-on-error: true
+      - name: Playwright E2E - Stop analizy, silnik v3, popup, wygląd panelu (blokujący)
         run: |
-          xvfb-run npm run test:regression
+          xvfb-run npm run test:e2e:stop
+          xvfb-run npm run test:e2e:v3
 
       - name: Upload Playwright Report on Failure
         if: failure()

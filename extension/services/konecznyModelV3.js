@@ -127,7 +127,7 @@
 
   /**
    * Rys. 1: kandydat. Zwraca { candidate, mixture, foreign, path, fallback }.
-   * mixture: null | 'quincunx' | 'turanian_background' | 'no_monism'.
+   * mixture: null | 'quincunx' | 'turanian_background' | 'turanian_component' | 'no_monism'.
    */
   function figure1(a, forces) {
     const path = [];
@@ -148,14 +148,16 @@
     const sacral = any(a, ['SD-11', 'PP-08']);
     step('Q2', ['SD-11', 'PP-08'], sacral, 'OWC s. 179, 208–209, 219, 234; CZ s. 67–68', 'Prawo religijne obejmuje całe życie?');
     if (sacral === 'T') {
-      const caste = a['PP-18'];
-      step('Q2a', ['PP-18'], caste, 'OWC s. 220, 224, 239', 'Autonomia kast?');
+      // ustroj R0.2: kasty to autonomia kast (PP-18) albo kastowość społeczeństwa (US-18)
+      const caste = any(a, ['PP-18', 'US-18']);
+      step('Q2a', ['PP-18', 'US-18'], caste, 'OWC s. 220, 224, 239; ustroj.md R0.2', 'Kasty?');
       if (caste === 'T') return done('brahmin');
       if (caste === 'F' || caste === 'P') return done('jewish');
       return undecided();
     }
-    if (sacral === 'P' && a['SD-12'] === 'T') {
-      step('Q2b', ['SD-12'], 'T', 'OWC s. 194–195, 208; S-11', 'Półsakralna: prawo z Koranu?');
+    if (a['SD-12'] === 'T') {
+      // ustroj R0.3: pierwszy węzeł trójwartościowy, półsakralna (prawo publiczne z Koranu) → arabska
+      step('Q2b', ['SD-12'], 'T', 'OWC s. 194–195, 208; S-11; ustroj.md R0.3', 'Półsakralna: prawo z Koranu?');
       return done('arab');
     }
     if (sacral === '?') return undecided();
@@ -173,6 +175,8 @@
       step('Q4a', ['US-01', 'US-04'], camp, 'RMP s. 13; ustroj.md R7.6b', 'Obóz i władca-właściciel?');
       if (camp === 'T') return { candidate: null, mixture: 'turanian_background', foreign: ['turanian'], path, fallback: false };
       if (camp === '?') return undecided();
+      // ustroj R7.6a: władca-właściciel bez obozu (US-04 = T, US-01 = F) → turańska składnikiem mieszanki
+      if (a['US-04'] === 'T' && a['US-01'] === 'F') return { candidate: 'byzantine', mixture: 'turanian_component', foreign: ['turanian'], path, fallback: false };
       return done('byzantine');
     }
 

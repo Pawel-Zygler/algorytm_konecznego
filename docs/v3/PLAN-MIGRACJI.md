@@ -1,6 +1,6 @@
 # Plan migracji algorytmu Konecznego z v2.x do v3.0
 
-Stan: 2026-12-09. Ten plik opisuje, jak przejść z v2 do v3 małymi krokami, tak żeby w każdej chwili dało się porównać wyniki obu wersji i cofnąć zmianę.
+Stan: 2026-12-19, migracja zakończona. PR16 („usunięcie v2”) wykonany: wtyczka ma jeden silnik v3, bez przełącznika wersji, dawnego silnika, dashboardu z zakładkami i ich testów (szczegóły w `CHANGELOG.md`). Ten plik zostaje jako zapis tego, jak przechodziliśmy z v2 do v3; części 4 i 5 opisują już nieistniejący przełącznik i porównanie.
 
 Jedyne źródło prawdy dla v3 to `dane/stwierdzenia.json` (131 stwierdzeń × 7 cywilizacji, 82 weta) razem z regułami w `reguly/`, diagramem w `diagram/przeplyw.md` i kontraktem w `KONTRAKT.md`. Testy akceptacyjne v3 są już w repo jako `test.fail()`: opisują zachowanie docelowe i zaczną przechodzić dopiero wtedy, gdy kolejne PR-y je spełnią. Wtedy w tym samym PR zdejmuje się z nich `test.fail()`.
 

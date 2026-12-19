@@ -295,7 +295,7 @@
     else main = `<span style="${S.chip}background:#23295a;color:#c7c8ff;font-size:14px;">${esc(CIV_PL[key])}</span>`;
     const dom = key === 'mixed' && result.dominant && CIV_PL[result.dominant]
       ? `<span data-v3-dominant="${esc(result.dominant)}" style="font-size:14px;color:#c7c8ff;font-weight:600;">z przewagą cywilizacji ${esc(CIV_GEN[result.dominant] || CIV_PL[result.dominant])}</span>` : '';
-    const st = status && key !== 'mixed' ? `<span style="font-size:12px;color:#9aa6bf;">· ${esc(STATUS_PL[status] || status)}</span>` : '';
+    const st = status && key !== 'mixed' && key !== 'undetermined' && CIV_PL[key] ? `<span style="font-size:12px;color:#9aa6bf;">· ${esc(STATUS_PL[status] || status)}</span>` : '';
     const foreign = key === 'mixed' && Array.isArray(result.foreign) && result.foreign.length
       ? `<span style="font-size:12px;color:#9aa6bf;">· obce składniki: ${result.foreign.map(c => esc(CIV_PL[c] || c)).join(', ')}</span>` : '';
     return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${main}${dom}${st}${foreign}</div>`;
@@ -574,7 +574,7 @@
 
   const api = {
     CIVS, CIV_PL, GROUPS, RULE_ORIGIN, TP_PILLARS, QX_AREAS, DIAGRAM_FILES,
-    answerOf, vetoMatrix, trojprawo, quincunx, keyQuestions, answerGrid, countAnswered, render,
+    answerOf, vetoMatrix, trojprawo, quincunx, keyQuestions, answerGrid, countAnswered, verdictHtml, render,
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ResultCardV3 = api;

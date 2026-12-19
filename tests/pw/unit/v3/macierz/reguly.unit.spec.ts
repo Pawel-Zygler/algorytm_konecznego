@@ -1,17 +1,14 @@
 /**
  * @macierz — REGUŁY z ustroj-reguly.md, prawo-reguly.md i etyka-reguly.md (audyt-v3/macierz; w repo docs/v3/reguly/),
  * które mówią coś rozstrzygalnego o wyniku, a nie są zapisane w samym diagramie. R7.1, R7.4, R-37 i MIX-1 są od 2026-12-16
- * opisowe (S-14: weto łamie tylko czystość, przewaga z wpływów w tekście). Gdzie silnik idzie za diagramem
- * wbrew regule, test ma prefiks „bug:” i test.fail(): silnika ani macierzy tu nie poprawiamy (opis w raporcie
- * docs/v3/testy/macierz-pokrycie.md, „Rozbieżności”).
+ * opisowe (S-14: weto łamie tylko czystość, przewaga z wpływów w tekście). R0.2, R0.3 i R7.6a
+ * są od 2026-12-19 wpisane w rys. 1 (silnik i wyrocznia), więc zestaw nie ma już testów „bug:”.
  */
 import { test, expect } from '@playwright/test';
 import { engine, profile, type Answers } from './macierz';
 import { TAG } from './porownaj';
-import { ROZBIEZNOSCI } from './znane-rozbieznosci';
 
 const run = (patch: Answers, base: Parameters<typeof profile>[0] = 'latin') => engine().classify({ ...profile(base), ...patch });
-const bug = (kod: keyof typeof ROZBIEZNOSCI) => test.fail(true, `${kod}: ${ROZBIEZNOSCI[kod].opis}`);
 
 test.describe('[v3 macierz] Reguły zgodne z silnikiem', () => {
   test('R7.6b / R-39: monizm publiczny + obóz + władca-właściciel → mieszanka z tłem turańskim, nie czysta bizantyńska', TAG, () => {
@@ -69,21 +66,36 @@ test.describe('[v3 macierz] Reguły zgodne z silnikiem', () => {
   });
 });
 
-test.describe('[v3 macierz] Reguły, z którymi silnik się rozjeżdża (bug:)', () => {
-  test('bug: R76A — władca-właściciel bez obozu (US-04 = T, US-01 = F) czyni turańską składnikiem mieszanki (ustroj R7.6a)', TAG, () => {
-    bug('R76A');
+test.describe('[v3 macierz] Reguły ustroju wpisane w rys. 1 (2026-12-19)', () => {
+  test('R7.6a: władca-właściciel bez obozu (US-04 = T, US-01 = F) czyni turańską składnikiem mieszanki z bizantyńską', TAG, () => {
     const r = run({ 'US-04': 'T', 'US-01': 'F' }, 'byzantine');
     expect(r.key).toBe('mixed');
+    expect(r.mixture_reason).toBe('turanian_component');
+    expect(r.candidate).toBe('byzantine');
     expect(r.foreign).toContain('turanian');
   });
-  test('bug: R02 — sakralna z kastami (US-18 = T) to bramińska (ustroj R0.2); diagram pyta tylko o PP-18', TAG, () => {
-    bug('R02');
+  test('negatywny: R7.6a — przy US-04 = P (profil bizantyński) zostaje czysta bizantyńska', TAG, () => {
+    const r = run({}, 'byzantine');
+    expect(r.key).toBe('byzantine');
+    expect(r.mixture_reason).toBeNull();
+  });
+  test('R0.2: sakralna z kastami (US-18 = T) to bramińska, także gdy PP-18 = F', TAG, () => {
     const r = run({ 'US-18': 'T' }, 'jewish');
+    expect(r.candidate).toBe('brahmin');
     expect(r.key).not.toBe('jewish');
   });
-  test('bug: R03 — prawo z Koranu, z którego wywodzi się publiczne (SD-12 = T), to arabska półsakralna (ustroj R0.3); diagram wymaga też SD-11/PP-08 = P', TAG, () => {
-    bug('R03');
+  test('negatywny: R0.2 — sakralna bez kast (US-18 = PP-18 = F) zostaje żydowską', TAG, () => {
+    expect(run({}, 'jewish').key).toBe('jewish');
+  });
+  test('R0.3: SD-12 = T (prawo publiczne z Koranu) prowadzi do arabskiej także przy SD-11 = PP-08 = F', TAG, () => {
     const r = run({ 'SD-12': 'T' });
+    expect(r.candidate).toBe('arab');
+    expect(r.path.map((p: any) => p.node)).toContain('Q2b');
     expect(r.key).not.toBe('latin');
+  });
+  test('negatywny: R0.3 — bez SD-12 = T profil łaciński nie przechodzi przez Q2b', TAG, () => {
+    const r = run({});
+    expect(r.key).toBe('latin');
+    expect(r.path.map((p: any) => p.node)).not.toContain('Q2b');
   });
 });

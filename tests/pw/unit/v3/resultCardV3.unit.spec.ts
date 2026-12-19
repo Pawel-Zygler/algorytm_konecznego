@@ -194,9 +194,30 @@ test.describe('[v3] Karta we wtyczce: manifest, dane, diagram', () => {
     expect(require(path.join(ROOT, 'extension/services/stwierdzeniaV3.js')).stwierdzenia).toEqual(STATEMENTS);
   });
 
-  test('content.js rysuje kartę v3 tylko przy data.v3 i nie rusza panelu drzewa v2', () => {
+  test('content.js rysuje werdykt z ResultCardV3.verdictHtml i widok ResultViewV3 tylko przy data.v3', () => {
     expect(contentJs).toContain('data.v3 && data.v3.result');
-    expect(contentJs).toContain('ResultCardV3.render(');
-    expect(contentJs).toContain('id="decision-tree-container"');
+    expect(contentJs).toContain('RC.verdictHtml(res)');
+    expect(contentJs).toContain('globalThis.ResultViewV3.render(');
+    expect(contentJs).not.toContain('decision-tree-container');
+  });
+});
+
+test.describe('[v3] Werdykt w nagłówku dashboardu (verdictHtml)', () => {
+  const RC = require(path.join(ROOT, 'extension/services/resultCardV3.js'));
+  test('mieszanka: przewaga i obce składniki', () => {
+    const html = RC.verdictHtml({ key: 'mixed', status: 'mixed', dominant: 'latin', foreign: ['byzantine'] });
+    expect(html).toContain('Mieszanka');
+    expect(html).toContain('data-v3-dominant="latin"');
+    expect(html).toContain('obce składniki: bizantyńska');
+  });
+  test('cywilizacja ze statusem', () => {
+    const html = RC.verdictHtml({ key: 'latin', status: 'partial' });
+    expect(html).toContain('łacińska');
+    expect(html).toContain('częściowa');
+  });
+  test('negatywny: nieznany klucz i brak wyniku → „Nieokreślone”, bez wstrzyknięcia HTML', () => {
+    expect(RC.verdictHtml({ key: '<img src=x onerror=alert(1)>', status: 'x' })).toContain('Nieokreślone');
+    expect(RC.verdictHtml(null)).toContain('Nieokreślone');
+    expect(RC.verdictHtml({ key: 'mixed', dominant: '<b>', foreign: ['<script>'] })).not.toMatch(/<script>|<b>/);
   });
 });

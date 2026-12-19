@@ -29,9 +29,6 @@
         "<all_urls>"
       ],
       "js": [
-        "services/konecznyModel.js",
-        "services/whyTooltip.js",
-        "services/resultCard.js",
         "services/fabPosition.js",
         "services/analysisSession.js",
         "services/stwierdzeniaV3.js",

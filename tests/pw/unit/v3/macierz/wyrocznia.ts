@@ -88,7 +88,7 @@ function top(a: Answers, pool: Civ[], m: Macierz, minN: number, only?: (id: stri
 // ── Rysunek 1 jako tabela ──────────────────────────────────────────────────
 type Comb = 'one' | 'any' | 'all';
 /** Wyjście krawędzi: następny węzeł, kandydat, mieszanka, S-06 albo koniec bez kandydata. */
-type Out = { to: string } | { civ: Civ } | { mix: 'quincunx' | 'turanian_background' | 'no_monism' } | { s06: true } | { end: true };
+type Out = { to: string } | { civ: Civ } | { mix: 'quincunx' | 'turanian_background' | 'turanian_component' | 'no_monism'; cand?: Civ } | { s06: true } | { end: true };
 
 interface Node { node: string; ids: string[]; comb: Comb; edges: Partial<Record<Answer, Out>> }
 
@@ -104,11 +104,11 @@ export function combine(comb: Comb, vals: Answer[]): Answer {
   return vals.every((x) => x === 'T') ? 'T' : 'P';
 }
 
-/** Krawędzie zgodne z diagramem. Węzły Q2 (P zależy od SD-12) i Q3 (S-08) są obsłużone w kodzie poniżej. */
+/** Krawędzie zgodne z diagramem. Węzły Q2 (SD-12 = T → Q2b, ustroj R0.3), Q3 (S-08) i Q4a (R7.6a) są obsłużone w kodzie poniżej. */
 export const RYS1: Record<string, Node> = {
   Q1: { node: 'Q1', ids: ['QX-13'], comb: 'one', edges: { T: { to: 'Q2' }, '?': { to: 'Q2' }, F: { mix: 'quincunx' }, P: { mix: 'quincunx' } } },
   Q2: { node: 'Q2', ids: ['SD-11', 'PP-08'], comb: 'any', edges: { T: { to: 'Q2a' }, F: { to: 'Q3' }, '?': { s06: true } } },
-  Q2a: { node: 'Q2a', ids: ['PP-18'], comb: 'one', edges: { T: { civ: 'brahmin' }, F: { civ: 'jewish' }, P: { civ: 'jewish' }, '?': { s06: true } } },
+  Q2a: { node: 'Q2a', ids: ['PP-18', 'US-18'], comb: 'any', edges: { T: { civ: 'brahmin' }, F: { civ: 'jewish' }, P: { civ: 'jewish' }, '?': { s06: true } } },
   Q2b: { node: 'Q2b', ids: ['SD-12'], comb: 'one', edges: { T: { civ: 'arab' } } },
   Q4: { node: 'Q4', ids: ['PP-03'], comb: 'one', edges: { T: { to: 'Q4a' }, P: { to: 'Q4a' }, F: { to: 'Q5' }, '?': { s06: true } } },
   Q4a: { node: 'Q4a', ids: ['US-01', 'US-04'], comb: 'all', edges: { T: { mix: 'turanian_background' }, F: { civ: 'byzantine' }, P: { civ: 'byzantine' }, '?': { s06: true } } },
@@ -137,7 +137,10 @@ function rys1(a: Answers, f: Forces, m: Macierz): Rys1 {
       const n = RYS1[node];
       ans = combine(n.comb, n.ids.map((id) => a[id]));
       out = n.edges[ans];
-      if (node === 'Q2' && ans === 'P') out = a['SD-12'] === 'T' ? { to: 'Q2b' } : { to: 'Q3' }; // S-11
+      // S-11 i ustroj R0.3: pierwszy węzeł trójwartościowy, SD-12 = T (półsakralna) prowadzi do arabskiej
+      if (node === 'Q2' && ans !== 'T') out = a['SD-12'] === 'T' ? { to: 'Q2b' } : ans === '?' ? { s06: true } : { to: 'Q3' };
+      // ustroj R7.6a: władca-właściciel bez obozu → bizantyńska z turańską jako składnikiem mieszanki
+      if (node === 'Q4a' && out && 'civ' in out && a['US-04'] === 'T' && a['US-01'] === 'F') out = { mix: 'turanian_component', cand: 'byzantine' };
     }
     path.push(`${node}:${ans}`);
     if (!out) throw new Error(`wyrocznia: brak krawędzi ${node}[${ans}]`);
@@ -145,7 +148,7 @@ function rys1(a: Answers, f: Forces, m: Macierz): Rys1 {
     if ('civ' in out) { edges.push(`${node}[${ans}]→${out.civ}`); return { candidate: out.civ, mixture: null, foreign: [], fallback: false, path, edges }; }
     if ('mix' in out) {
       edges.push(`${node}[${ans}]→mieszanka:${out.mix}`);
-      return { candidate: null, mixture: out.mix, foreign: out.mix === 'turanian_background' ? ['turanian'] : [], fallback: false, path, edges };
+      return { candidate: out.cand ?? null, mixture: out.mix, foreign: out.mix.startsWith('turanian_') ? ['turanian'] : [], fallback: false, path, edges };
     }
     if ('end' in out) { edges.push(`${node}[${ans}]→nieokreślone`); return { candidate: null, mixture: null, foreign: [], fallback: false, path, edges }; }
     // S-06: kandydat z największej zgodności kolumn, co najmniej 6 porównań, bez remisu
