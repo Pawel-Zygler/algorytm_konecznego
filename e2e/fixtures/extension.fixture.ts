@@ -74,7 +74,7 @@ export const test = base.extend<ExtensionFixtures>({
       }
     });
 
-    // Log backend API calls
+    // Log API calls
     page.on('request', req => {
       if (req.url().includes('/api/') || req.url().includes('localhost') || req.url().includes('127.0.0.1')) {
         logEvent('HTTP REQ', `${req.method()} ${req.url()}`);
@@ -191,23 +191,38 @@ export async function mockHtmlFixture(
   });
 }
 
+/**
+ * Podstawia wynik analizy w service workerze wtyczki (zamiast wywołań Gemini).
+ * Wtyczka działa tylko w trybie bezpośrednim w Chrome, więc mock jest po stronie SW,
+ * a nie na poziomie sieci strony. `delayMs` opóźnia odpowiedź (test stanu ładowania).
+ */
+export async function mockAnalyzeResult(
+  page: Page,
+  data: Record<string, any>,
+  delayMs = 0
+): Promise<void> {
+  const context = page.context();
+  let sw = context.serviceWorkers()[0];
+  if (!sw) sw = await context.waitForEvent('serviceworker', { timeout: 10000 });
+  await sw.evaluate(({ result, delay }) => {
+    (globalThis as any).__konecznyE2eAnalyze = async () => {
+      if (delay) await new Promise((r) => setTimeout(r, delay));
+      return JSON.parse(JSON.stringify(result));
+    };
+  }, { result: data, delay: delayMs });
+}
+
 export async function mockAnalyzeFixture(
   page: Page,
-  jsonFixtureName: string
+  jsonFixtureName: string,
+  delayMs = 0
 ): Promise<void> {
   const jsonPath = path.resolve(__dirname, jsonFixtureName);
-  const jsonBody = fs.readFileSync(jsonPath, 'utf-8');
-  await page.route('**/api/analyze', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: jsonBody,
-    });
-  });
+  await mockAnalyzeResult(page, JSON.parse(fs.readFileSync(jsonPath, 'utf-8')), delayMs);
 }
 
 /**
- * Mockuje /api/analyze fixturą JSON zmodyfikowaną funkcją `patch` (np. inny wariant cywilizacji).
+ * Podstawia fixturę JSON zmodyfikowaną funkcją `patch` (np. inny wariant cywilizacji).
  */
 export async function mockAnalyzeFixturePatched(
   page: Page,
@@ -215,10 +230,7 @@ export async function mockAnalyzeFixturePatched(
   patch: (data: Record<string, any>) => Record<string, any>
 ): Promise<void> {
   const jsonPath = path.resolve(__dirname, jsonFixtureName);
-  const data = patch(JSON.parse(fs.readFileSync(jsonPath, 'utf-8')));
-  await page.route('**/api/analyze', async (route) => {
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
-  });
+  await mockAnalyzeResult(page, patch(JSON.parse(fs.readFileSync(jsonPath, 'utf-8'))));
 }
 
 export { expect } from '@playwright/test';

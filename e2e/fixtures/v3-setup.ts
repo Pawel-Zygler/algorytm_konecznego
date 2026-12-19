@@ -38,7 +38,7 @@ export async function setup(context: any, page: any, modelVersion: string) {
   let sw = context.serviceWorkers()[0];
   if (!sw) sw = await context.waitForEvent('serviceworker');
   await sw.evaluate((mv: string) => new Promise<void>((r) => (globalThis as any).chrome.storage.local.set(
-    { apiKey: 'test-key', executionMode: 'direct', modelVersion: mv }, () => r())), modelVersion);
+    { apiKey: 'test-key', modelVersion: mv }, () => r())), modelVersion);
   await context.route('https://generativelanguage.googleapis.com/**', async (route: any) => {
     const body = JSON.parse(route.request().postData() || '{}');
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(geminiBody(body)) });

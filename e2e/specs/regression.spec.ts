@@ -3,7 +3,7 @@ import { test, expect, mockHtmlFixture, mockAnalyzeFixture } from '../fixtures/e
 test.describe('Regression Suite: Zaawansowane Scenariusze Cywilizacyjne i Interfejsowe', () => {
 
   test('Scenariusz 1: German Confederation - weryfikacja profilu bizantyńskiego, radaru Quincunx i tooltipów „dlaczego taki wynik”', async ({ page }) => {
-    // 1. Mockowanie strony Wikipedii i odpowiedzi backendu (/api/analyze)
+    // 1. Mockowanie strony Wikipedii i wyniku analizy (service worker wtyczki)
     await mockHtmlFixture(page, 'https://en.wikipedia.org/wiki/German_Confederation', 'mock_german_confederation.html');
     await mockAnalyzeFixture(page, 'mock_german_confederation_result.json');
 

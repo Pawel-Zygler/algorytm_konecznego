@@ -6,8 +6,6 @@ import tempfile
 
 import pytest
 
-from backend.analyzer import calculate_koneczny_metrics
-
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXT_DIR = os.path.join(REPO_ROOT, "extension")
 
@@ -40,7 +38,7 @@ def _run_node_esm(js_code: str) -> dict:
 
 
 @pytest.mark.unit
-def test_js_engine_math_parity_with_python():
+def test_js_engine_math_and_mantis_gates():
     sample_llm_data = {
         "sacrality_scores": {"RELIGIOUS_LAW_SUPREMACY": {"score": 0.1}},
         "legal_dualism_scores": {"PRIVATE_RIGHTS_SPHERE": {"score": 0.9}},
@@ -61,8 +59,6 @@ def test_js_engine_math_parity_with_python():
         "work_ethos_scores": {"manual_work_dignity": 0.8},
     }
 
-    py_metrics = calculate_koneczny_metrics(sample_llm_data)
-
     js_out = _run_node_esm(f"""
 import {{ calculateKonecznyMetrics, applyMantisGates }} from './services/konecznyEngine.js';
 const sample = {json.dumps(sample_llm_data)};
@@ -80,11 +76,9 @@ console.log(JSON.stringify({{ jsMetrics, mantis }}));
         "mixture_alert",
         "time_mastery_efficiency_score",
         "quincunx_coherence_score",
+        "quincunx_categories",
     ]:
-        assert js_metrics[key] == py_metrics[key], f"Mismatch for {key}: JS={js_metrics[key]} vs PY={py_metrics[key]}"
-
-    for cat_key, cat_val in py_metrics["quincunx_categories"].items():
-        assert js_metrics["quincunx_categories"][cat_key] == pytest.approx(cat_val, abs=0.011)
+        assert key in js_metrics, f"Brak {key} w wyniku silnika JS"
 
     assert js_out["mantis"]["primary_civilization"] == "Łacińska"
     assert len(js_out["mantis"]["mantis_gates"]) == 5

@@ -18,7 +18,7 @@ async function prepare(context: any, page: any, opts: { hold?: boolean; status?:
   let sw = context.serviceWorkers()[0];
   if (!sw) sw = await context.waitForEvent('serviceworker');
   await sw.evaluate(() => new Promise<void>((r) => (globalThis as any).chrome.storage.local.set(
-    { apiKey: 'test-key', executionMode: 'direct', modelVersion: 'v3' }, () => r())));
+    { apiKey: 'test-key', modelVersion: 'v3' }, () => r())));
   const waiting: Array<() => void> = [];
   const net: Net = {
     log: [], sent: [], failed: [], hold: Boolean(opts.hold), status: opts.status || 200,

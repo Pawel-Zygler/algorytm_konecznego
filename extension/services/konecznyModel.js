@@ -2,8 +2,7 @@
  * Algorytm Konecznego 2.0 — model metody (klasyfikator, podobieństwo, kroki rozwoju, wiersze dashboardu).
  *
  * Jedno źródło reguł: shared/koneczny_model.json (osadzone niżej przez scripts/sync_koneczny_model.py).
- * Backend (backend/koneczny_model.py) czyta ten sam JSON i realizuje te same reguły; wspólne przypadki
- * testowe są w tests/fixtures/koneczny_model_cases.json.
+ * Przypadki testowe są w tests/fixtures/koneczny_model_cases.json.
  *
  * Czysty moduł bez zależności. Działa jako:
  *  - content script wtyczki (manifest.json, przed content.js) → globalThis.KonecznyModel
@@ -22,7 +21,7 @@
   /* MODEL-DATA:BEGIN */
   const MODEL = {
     "version": "2.0.0",
-    "about": "Jedno źródło reguł Algorytmu Konecznego 2.0: pytania faktowe, klucz klasyfikacji (O wielości cywilizacji, Kraków 1935, s. 234), profile cywilizacji (s. 234–237), kroki rozwoju (O ład w historii, Londyn 1977, s. 14–16) i kierunek wskaźników. Wtyczka (extension/services/konecznyModel.js) i backend (backend/koneczny_model.py) czytają te same dane. Po zmianie uruchom: python3 scripts/sync_koneczny_model.py",
+    "about": "Jedno źródło reguł Algorytmu Konecznego 2.0: pytania faktowe, klucz klasyfikacji (O wielości cywilizacji, Kraków 1935, s. 234), profile cywilizacji (s. 234–237), kroki rozwoju (O ład w historii, Londyn 1977, s. 14–16) i kierunek wskaźników. Wtyczka osadza te dane w extension/services/konecznyModel.js. Po zmianie uruchom: python3 scripts/sync_koneczny_model.py",
     "thresholds": {
       "sacral": 0.45,
       "margin": 0.02,
@@ -1127,7 +1126,7 @@
   /** Pełna analiza modelu na wyniku silnika (używana przez content.js i silnik). */
   function analyze(result) {
     const r = result || {};
-    // Fakty już rozstrzygnięte przez silnik (background / backend) mają pierwszeństwo — jedna prawda w całym UI.
+    // Fakty już rozstrzygnięte przez silnik (service worker) mają pierwszeństwo — jedna prawda w całym UI.
     const pre = r.koneczny_facts_resolved;
     const facts = (pre && typeof pre === 'object' && Object.keys(pre).length > 0)
       ? pre

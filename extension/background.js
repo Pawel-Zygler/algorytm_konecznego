@@ -137,6 +137,16 @@ async function handleAnalyzeText(payload, apiKey, onLog = null, signal = null) {
   return result;
 }
 
+/**
+ * Testy E2E podstawiają gotowy wynik analizy przez globalThis.__konecznyE2eAnalyze
+ * (ustawiane w service workerze z Playwrighta, e2e/fixtures/extension.fixture.ts).
+ * Strona ani content script nie mają dostępu do zmiennych globalnych service workera.
+ */
+function analyzeEntry(payload, apiKey, log, signal) {
+  const stub = globalThis.__konecznyE2eAnalyze;
+  return typeof stub === 'function' ? stub(payload, apiKey, log, signal) : handleAnalyzeText(payload, apiKey, log, signal);
+}
+
 if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onConnect) {
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name !== 'koneczny-analyze') return;
@@ -187,7 +197,7 @@ if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onConnect)
         }
       };
 
-      handleAnalyzeText(message.payload, message.apiKey, emitLog, controller.signal)
+      analyzeEntry(message.payload, message.apiKey, emitLog, controller.signal)
         .then((data) => {
           if (!disconnected) {
             port.postMessage({ type: 'RESULT', ok: true, data });
@@ -227,7 +237,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (message.action === 'ANALYZE_TEXT') {
-    handleAnalyzeText(message.payload, message.apiKey)
+    analyzeEntry(message.payload, message.apiKey)
       .then((data) => sendResponse({ ok: true, data }))
       .catch((err) => sendResponse({ ok: false, error: err?.message || 'Nieznany błąd analizy w trybie Chrome.' }));
     return true; // Keep message channel open for async response

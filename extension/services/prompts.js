@@ -1,6 +1,6 @@
 /**
  * Koneczny Methodological Context, Index Schemas, and Prompt Builder for Direct Chrome Mode.
- * Replaces ChromaDB RAG + backend/analyzer.py prompts with compact static definitions.
+ * Compact static prompt definitions.
  * Wersja 2.0: pytania faktowe (koneczny_facts) i kierunek wskaźników pochodzą z jednego źródła
  * (shared/koneczny_model.json → konecznyModel.js).
  */

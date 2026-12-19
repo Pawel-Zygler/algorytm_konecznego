@@ -1,10 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const DEFAULT_BACKEND_URL = 'http://localhost:8005';
-  
-  const executionModeSelect = document.getElementById('executionMode');
   const modelVersionSelect = document.getElementById('modelVersion');
-  const backendUrlGroup = document.getElementById('backendUrlGroup');
-  const backendUrlInput = document.getElementById('backendUrl');
   const apiKeyInput = document.getElementById('apiKey');
   const settingsForm = document.getElementById('settingsForm');
   const saveBtn = document.getElementById('saveBtn');
@@ -47,58 +42,24 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnTabLite) btnTabLite.addEventListener('click', () => switchTab('lite'));
   if (btnTabFull) btnTabFull.addEventListener('click', () => switchTab('full'));
 
-  function updateExecutionModeUI(mode) {
-    const isDirect = mode !== 'backend';
-    if (backendUrlGroup) {
-      backendUrlGroup.style.display = isDirect ? 'none' : '';
+  function refreshStatusBadge(key) {
+    statusDot.className = 'status-dot';
+    if (key && key.trim()) {
+      statusDot.classList.add('connected');
+      statusText.textContent = 'Tryb Chrome (gotowy)';
+    } else {
+      statusDot.classList.add('error');
+      statusText.textContent = 'Wpisz klucz Gemini API';
     }
-    if (backendUrlInput) {
-      backendUrlInput.required = !isDirect;
-    }
-  }
-
-  function refreshStatusBadge(mode, url, key) {
-    if (mode !== 'backend') {
-      statusDot.className = 'status-dot';
-      if (key && key.trim()) {
-        statusDot.classList.add('connected');
-        statusText.textContent = 'Tryb Chrome (gotowy)';
-      } else {
-        statusDot.classList.add('error');
-        statusText.textContent = 'Wpisz klucz Gemini API';
-      }
-      return;
-    }
-    checkServerHealth(url);
-  }
-
-  if (executionModeSelect) {
-    executionModeSelect.addEventListener('change', () => {
-      const mode = executionModeSelect.value;
-      updateExecutionModeUI(mode);
-      refreshStatusBadge(mode, backendUrlInput.value.trim() || DEFAULT_BACKEND_URL, apiKeyInput.value.trim());
-    });
   }
 
   // Load configuration from Chrome local storage
-  chrome.storage.local.get(['executionMode', 'backendUrl', 'apiKey', 'selectedIndices', 'analysisMode', 'modelVersion'], (res) => {
+  chrome.storage.local.get(['apiKey', 'selectedIndices', 'analysisMode', 'modelVersion'], (res) => {
     if (modelVersionSelect && globalThis.ModelSwitch) {
       modelVersionSelect.value = globalThis.ModelSwitch.resolveVersion(res || {});
     }
-    let url = res?.backendUrl || DEFAULT_BACKEND_URL;
-    if (url.includes(':8000')) {
-      url = url.replace(':8000', ':8005');
-      chrome.storage.local.set({ backendUrl: url });
-    }
-    backendUrlInput.value = url;
     const savedKey = res?.apiKey || '';
     apiKeyInput.value = savedKey;
-
-    const savedExecutionMode = res?.executionMode || 'direct';
-    if (executionModeSelect) {
-      executionModeSelect.value = savedExecutionMode;
-    }
-    updateExecutionModeUI(savedExecutionMode);
 
     const savedMode = res?.analysisMode || 'mantis';
     switchTab(savedMode);
@@ -111,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
       cb.checked = savedIndices.includes(cb.value);
     });
 
-    refreshStatusBadge(savedExecutionMode, url, savedKey);
+    refreshStatusBadge(savedKey);
   });
 
   // Głowa Konecznego na stronach: widoczność i pozycja (zapisywane od razu, bez "Zapisz")
@@ -161,17 +122,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Handle form submission with state class modifiers
   settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const url = backendUrlInput.value.trim() || DEFAULT_BACKEND_URL;
     const key = apiKeyInput.value.trim();
 
     const checkedBoxes = document.querySelectorAll('input[name="selectedIndices"]:checked');
     const selectedIndices = Array.from(checkedBoxes).map(cb => cb.value);
 
-    const execMode = executionModeSelect ? executionModeSelect.value : 'direct';
-
     chrome.storage.local.set({
-      executionMode: execMode,
-      backendUrl: url,
       apiKey: key,
       selectedIndices: selectedIndices,
       analysisMode: activeMode,
@@ -185,53 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
         saveBtn.classList.remove('btn-saved');
       }, 1500);
 
-      refreshStatusBadge(execMode, url, key);
+      refreshStatusBadge(key);
     });
   });
-
-  // Async server health check
-  async function checkServerHealth(url) {
-    statusDot.className = 'status-dot';
-    statusText.textContent = 'Sprawdzanie...';
-
-    let cleanUrl = (url || DEFAULT_BACKEND_URL).trim().replace(/\/+$/, '');
-
-    try {
-      let response;
-      try {
-        response = await fetch(`${cleanUrl}/api/health`, {
-          method: 'GET',
-          signal: AbortSignal.timeout(5000)
-        });
-      } catch (err) {
-        if (cleanUrl.includes('localhost')) {
-          const fallbackUrl = cleanUrl.replace('localhost', '127.0.0.1');
-          response = await fetch(`${fallbackUrl}/api/health`, {
-            method: 'GET',
-            signal: AbortSignal.timeout(5000)
-          });
-        } else if (cleanUrl.includes('127.0.0.1')) {
-          const fallbackUrl = cleanUrl.replace('127.0.0.1', 'localhost');
-          response = await fetch(`${fallbackUrl}/api/health`, {
-            method: 'GET',
-            signal: AbortSignal.timeout(5000)
-          });
-        } else {
-          throw err;
-        }
-      }
-
-      if (!response || !response.ok) {
-        statusDot.classList.add('error');
-        statusText.textContent = 'Błąd statusu';
-        return;
-      }
-
-      statusDot.classList.add('connected');
-      statusText.textContent = 'Połączono';
-    } catch {
-      statusDot.classList.add('error');
-      statusText.textContent = 'Brak połączenia';
-    }
-  }
 });

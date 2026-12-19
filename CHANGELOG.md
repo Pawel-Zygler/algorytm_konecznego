@@ -13,6 +13,11 @@ Format opiera się na zasadach [Keep a Changelog](https://keepachangelog.com/pl/
 - Karta błędu czytelna na jasnym panelu, bez wzmianki o backendzie.
 - Nowy moduł `extension/services/analysisSession.js`; testy: `tests/pw/unit/analysisSession.unit.spec.ts`, `tests/pw/unit/geminiAbort.unit.spec.ts`, `tests/pw/integration/geminiAbort.int.spec.ts`, `e2e/specs/analysis-stop.spec.ts` (`npm run test:e2e:stop`, część `test:pyramid`).
 
+### Usunięty backend w Pythonie (2026-12-19)
+- Wtyczka działa tylko w trybie bezpośrednim w Chrome (klucz Gemini w popupie). Z popupu zniknęły „Tryb Uruchomienia” i „Adres URL Backendu”, a z `content.js` ścieżka `POST /api/analyze`.
+- Usunięte: katalog `backend/` (FastAPI, RAG, historia SQLite, `run_ocr.py`), `start.py`, `start.sh`, `stop.sh`, cele `make start/stop`, testy w Pythonie wymagające backendu i stare skrypty `test_*.py` z katalogu głównego.
+- Testy E2E podstawiają wynik analizy w service workerze (`mockAnalyzeFixture` → `globalThis.__konecznyE2eAnalyze`) zamiast mockować `/api/analyze`.
+
 ## [3.0.0] - 2026-12-16
 
 ### Wersja 3.0: nowy dashboard v3 (wariant A, wybór Pawła 2026-12-16)

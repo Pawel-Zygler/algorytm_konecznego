@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "about": "Jedno źródło reguł Algorytmu Konecznego 2.0: pytania faktowe, klucz klasyfikacji (O wielości cywilizacji, Kraków 1935, s. 234), profile cywilizacji (s. 234–237), kroki rozwoju (O ład w historii, Londyn 1977, s. 14–16) i kierunek wskaźników. Wtyczka (extension/services/konecznyModel.js) i backend (backend/koneczny_model.py) czytają te same dane. Po zmianie uruchom: python3 scripts/sync_koneczny_model.py",
+  "about": "Jedno źródło reguł Algorytmu Konecznego 2.0: pytania faktowe, klucz klasyfikacji (O wielości cywilizacji, Kraków 1935, s. 234), profile cywilizacji (s. 234–237), kroki rozwoju (O ład w historii, Londyn 1977, s. 14–16) i kierunek wskaźników. Wtyczka osadza te dane w extension/services/konecznyModel.js. Po zmianie uruchom: python3 scripts/sync_koneczny_model.py",
   "thresholds": {
     "sacral": 0.45,
     "margin": 0.02,

@@ -1,5 +1,5 @@
 /**
- * Local analysis history stored in chrome.storage.local (replaces SQLite backend history).
+ * Local analysis history stored in chrome.storage.local.
  */
 
 const HISTORY_STORAGE_KEY = 'koneczny_history';

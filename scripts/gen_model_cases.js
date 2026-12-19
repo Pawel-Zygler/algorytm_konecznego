@@ -1,6 +1,6 @@
 // Generuje tests/fixtures/koneczny_model_cases.json z wejść w tests/fixtures/koneczny_model_cases.input.json
 // przy pomocy modelu JS. Wyniki trzeba przejrzeć ręcznie względem klucza z O wielości cywilizacji, s. 234;
-// pytest sprawdza, że backend daje te same wyniki.
+// Playwright (tests/pw/unit/konecznyModel.unit.spec.ts) sprawdza te przypadki.
 const fs = require('fs');
 const path = require('path');
 const M = require('../extension/services/konecznyModel.js');

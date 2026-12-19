@@ -1,7 +1,7 @@
 /**
  * TESTY JEDNOSTKOWE — Algorytm Konecznego 2.0: extension/services/konecznyModel.js (+ silnik i prompty).
  * Klucz klasyfikacji: F. Koneczny, „O wielości cywilizacji”, Kraków 1935, s. 234 (sakralne tylko dwie, s. 208).
- * Wspólne przypadki z backendem: tests/fixtures/koneczny_model_cases.json (pytest sprawdza te same wyniki).
+ * Przypadki: tests/fixtures/koneczny_model_cases.json.
  */
 import { test, expect } from '@playwright/test';
 import path from 'path';
@@ -68,7 +68,7 @@ test.describe('Jedno źródło reguł', () => {
   });
 });
 
-test.describe('Klasyfikator: wspólne przypadki z backendem (s. 234)', () => {
+test.describe('Klasyfikator: tabela przypadków (s. 234)', () => {
   for (const c of CASES) {
     test(c.name, () => {
       const f = KM.resolveFacts(llm(c.facts), c.metrics || {}, c.raw_ratings || {});
