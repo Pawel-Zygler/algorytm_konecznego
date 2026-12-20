@@ -48,7 +48,7 @@
     { key: 'US', name: 'Ustrój zbiorowości' },
     { key: 'CZ', name: 'Stosunek do czasu' },
     { key: 'PP', name: 'Prawo publiczne i prywatne' },
-    { key: 'QX', name: 'Quincunx' },
+    { key: 'QX', name: 'Pięciomian' },
   ];
   /** Najmniej odpowiedzi w dziale, by wskazać jego przewagę (założenie makiety 2026-12-16). */
   const MIN_SECTION_ANSWERS = 3;
@@ -83,7 +83,7 @@
     { node: 'K4', step: 4, label: 'Ustrój', f: (id) => id.startsWith('US-') },
     { node: 'K4', step: 4, label: 'Czas', f: (id) => id.startsWith('CZ-') },
     { node: 'W0', step: null, label: 'Prawo publiczne i prywatne (tylko weta)', f: (id) => id.startsWith('PP-') },
-    { node: 'W0', step: null, label: 'Quincunx (tylko weta)', f: (id) => id.startsWith('QX-') },
+    { node: 'W0', step: null, label: 'Pięciomian (tylko weta)', f: (id) => id.startsWith('QX-') },
   ];
 
   function esc(value) {

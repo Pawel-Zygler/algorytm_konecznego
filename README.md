@@ -1,6 +1,8 @@
 # Algorytm Konecznego
 Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949). Teoria cywilizacji Feliksa Konecznego w formie aplikacji i wtyczki do przeglądarki która podda analizie dowolnie wybrany tekst. Wyświetli ocenę metody cywilizacyjnej.
 
+![Analiza Algorytmem Konecznego v3.1.0 - analiza Wikipedii „Polska” z własnymi źródłami do każdego działu (Konstytucja, kodeksy, Konkordat, ustawy z ISAP): działy w kolejce, gotowe działy z liczbą odpowiedzi z cytatem](docs/zrzuty/zrodla-dzialow/polska-dzialy-w-toku.png)
+![Analiza Algorytmem Konecznego v3.1.0 - wynik analizy „Polska” z kilkoma źródłami na dział: werdykt, kolumna źródeł każdego działu i przewagi cywilizacji w działach](docs/zrzuty/zrodla-dzialow/polska-wynik-ze-zrodlami.png)
 ![Analiza Algorytmem Konecznego v3.0.0 - wynik na artykule Wikipedii „Polska”: przewagi cywilizacji w działach, ścieżka diagramu przepływu i odpowiedzi tekstu](docs/zrzuty/czarno-zolty/wynik.png)
 ![Analiza Algorytmem Konecznego v3.0.0 - analiza w toku: postęp 7 wyznaczników i zapytania do Gemini](docs/zrzuty/czarno-zolty/analiza-w-toku.png)
 ![Analiza Algorytmem Konecznego v3.0.0 - wynik na PDF „Dzieje Polski za Piastów” (413 stron): mieszanka z przewagą cywilizacji turańskiej, przewagi w działach i ścieżka diagramu](docs/zrzuty/czarno-zolty/wynik-dzieje-polski-pdf.png)
@@ -31,8 +33,9 @@ Wtyczka działa w przeglądarce i łączy się z modelem Gemini.
    - [Polska](https://pl.wikipedia.org/wiki/Polska)
    - [German Confederation](https://en.wikipedia.org/wiki/German_Confederation)
    - lub dowolny dokument PDF
-2. Kliknij **portret prof. Feliksa Konecznego** w prawym dolnym rogu strony.
-3. Panel boczny przeprowadzi analizę metodą historiozoficzną i wyświetli dashboard cywilizacyjny po około 1m.
+2. Kliknij **portret prof. Feliksa Konecznego** w prawym dolnym rogu strony. Otworzy się lista 7 działów (samo otwarcie nic nie wysyła).
+3. Opcjonalnie dodaj do działu własne źródła: link do strony albo PDF, albo wklejony tekst. Dla frazy „Polska” wtyczka podpowiada po 3 akty prawne z ISAP na dział. Kliknij **Zapisz**, potem **Start** przy dziale albo **Analizuj wszystkie**.
+4. Gotowy dział rozwiniesz zielonym przyciskiem „N z M z cytatem”, zanim skończą się inne. Po 7 działach panel pokazuje dashboard cywilizacyjny z kolumną źródeł.
 
 <details>
 <summary><b>Quick Start Guide (English)</b></summary>
@@ -62,8 +65,9 @@ The extension runs directly in your browser (Direct Chrome Mode) and connects to
    - [Polska](https://pl.wikipedia.org/wiki/Polska)
    - [German Confederation](https://en.wikipedia.org/wiki/German_Confederation)
    - or any PDF document
-2. Click the floating **portrait of Prof. Feliks Koneczny** in the bottom-right corner of the page.
-3. The side panel will run the historiosophical analysis and present the civilizational dashboard in about 1 minute.
+2. Click the floating **portrait of Prof. Feliks Koneczny** in the bottom-right corner of the page. A list of the 7 sections opens (opening sends nothing).
+3. Optionally add your own sources to a section: a link to a page or PDF, or pasted text. Click **Zapisz** (Save), then **Start** on a section or **Analizuj wszystkie** (Analyse all).
+4. Open a finished section with its green „N z M z cytatem” button while others run. After all 7 sections the panel shows the civilizational dashboard with a sources column.
 
 </details>
 

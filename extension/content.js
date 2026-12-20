@@ -571,7 +571,7 @@
           <div style="min-width: 0;">
             <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
               <div class="header-title">Analiza Algorytmem Konecznego</div>
-              <span class="hd-meta">v${chrome.runtime?.getManifest?.()?.version || '3.0.0'}</span>
+              <span class="hd-meta">v${chrome.runtime?.getManifest?.()?.version || '3.1.0'}</span>
               <span id="koneczny-header-timer" class="hd-timer" title="Czas analizy">0.0 s</span>
             </div>
             <div class="header-subtitle" title="Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949)">Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949)</div>
@@ -1139,7 +1139,7 @@
       meta: {
         aplikacja: "Algorytm Konecznego - Analiza Cywilizacyjna",
         metoda: "Historiozoficzna metoda Feliksa Konecznego",
-        wersja: chrome.runtime?.getManifest?.()?.version || "3.0.0",
+        wersja: chrome.runtime?.getManifest?.()?.version || "3.1.0",
         wersja_danych_macierzy: res.version || null,
         data_analizy: new Date().toISOString(),
         czas_analizy_sekundy: data.analysis_duration_seconds !== undefined ? data.analysis_duration_seconds : null,
