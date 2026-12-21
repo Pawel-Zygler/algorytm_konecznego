@@ -1,8 +1,8 @@
 # Algorytm Konecznego
 Narzędzie badawczo-edukacyjne oparte na historyczno-filozoficznej metodzie porównawczej prof. Feliksa Konecznego (1862–1949). Teoria cywilizacji Feliksa Konecznego w formie aplikacji i wtyczki do przeglądarki która podda analizie dowolnie wybrany tekst. Wyświetli ocenę metody cywilizacyjnej.
 
-![Analiza Algorytmem Konecznego v3.1.0 - analiza Wikipedii „Polska” z własnymi źródłami do każdego działu (Konstytucja, kodeksy, Konkordat, ustawy z ISAP): działy w kolejce, gotowe działy z liczbą odpowiedzi z cytatem](docs/zrzuty/zrodla-dzialow/polska-dzialy-w-toku.png)
 ![Analiza Algorytmem Konecznego v3.1.0 - wynik analizy „Polska” z kilkoma źródłami na dział: werdykt, kolumna źródeł każdego działu i przewagi cywilizacji w działach](docs/zrzuty/zrodla-dzialow/polska-wynik-ze-zrodlami.png)
+![Analiza Algorytmem Konecznego v3.1.0 - analiza Wikipedii „Polska” z własnymi źródłami do każdego działu (Konstytucja, kodeksy, Konkordat, ustawy z ISAP): działy w kolejce, gotowe działy z liczbą odpowiedzi z cytatem](docs/zrzuty/zrodla-dzialow/polska-dzialy-w-toku.png)
 ![Analiza Algorytmem Konecznego v3.0.0 - wynik na artykule Wikipedii „Polska”: przewagi cywilizacji w działach, ścieżka diagramu przepływu i odpowiedzi tekstu](docs/zrzuty/czarno-zolty/wynik.png)
 ![Analiza Algorytmem Konecznego v3.0.0 - analiza w toku: postęp 7 wyznaczników i zapytania do Gemini](docs/zrzuty/czarno-zolty/analiza-w-toku.png)
 ![Analiza Algorytmem Konecznego v3.0.0 - wynik na PDF „Dzieje Polski za Piastów” (413 stron): mieszanka z przewagą cywilizacji turańskiej, przewagi w działach i ścieżka diagramu](docs/zrzuty/czarno-zolty/wynik-dzieje-polski-pdf.png)
